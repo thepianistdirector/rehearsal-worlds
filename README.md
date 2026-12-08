@@ -6,8 +6,8 @@ Rehearsal Worlds is an open-source practice environment and reproducible benchma
 
 ## Current Status
 
-- **Stage:** Launch-ready foundation (`M0` complete; `W1`–`W3` v0.1 TypeScript runtime actively in progress).
-- **What is in the repo today:** Owner-aligned [roadmap](ROADMAP.md), agent guidelines ([AGENTS.md](AGENTS.md)), 10 contributor-ready quests ([tanduna/quests.json](tanduna/quests.json)), quest/repo validation script (`scripts/validate-quests.mjs`), domain validation skill ([rehearsal-worlds-validation](.agents/skills/rehearsal-worlds-validation/SKILL.md)), and GitHub Actions CI.
+- **Stage:** `M0` — Contributor-ready launch foundation (in progress via PR #2; no TypeScript runtime code merged to `main` yet).
+- **What is in the repo today:** Owner-aligned [roadmap](ROADMAP.md), agent guidelines ([AGENTS.md](AGENTS.md)), 11 contributor-ready quests ([tanduna/quests.json](tanduna/quests.json)), quest/repo validation script (`scripts/validate-quests.mjs`), domain validation skill ([rehearsal-worlds-validation](.agents/skills/rehearsal-worlds-validation/SKILL.md)), and GitHub Actions CI.
 - **What v0.1 proves next:** A runnable TypeScript customer-return world across Support, Inventory, and Orders with shared API + minimal UI, deterministic seeded reset and event replay, and a state evaluator that fails persuasive-but-wrong agent answers.
 - **Track live progress:** See [PROGRESS.md](PROGRESS.md) and [Roadmap Tracking Issue #1](https://github.com/thepianistdirector/rehearsal-worlds/issues/1).
 

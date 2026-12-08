@@ -59,38 +59,45 @@ if (existsSync(questsPath)) {
       const ids = new Set();
 
       for (const [idx, q] of quests.entries()) {
-        const label = `quests[${idx}] (${q?.id ?? "unknown"})`;
+        if (!q || typeof q !== "object" || Array.isArray(q)) {
+          errors.push(`quests[${idx}] must be a non-null object.`);
+          continue;
+        }
+        const label = `quests[${idx}] (${q.id ?? "unknown"})`;
         const requiredStrings = ["id", "title", "milestone", "difficulty", "objective", "test_command", "expected_deliverable"];
         for (const field of requiredStrings) {
-          if (typeof q?.[field] !== "string" || q[field].trim().length === 0) {
+          if (typeof q[field] !== "string" || q[field].trim().length === 0) {
             errors.push(`${label} missing non-empty string field '${field}'.`);
           }
         }
-        if (typeof q?.id === "string") {
+        if (typeof q.id === "string") {
           if (ids.has(q.id)) {
             errors.push(`Duplicate quest id: ${q.id}`);
           }
           ids.add(q.id);
         }
-        if (!validDifficulties.has(q?.difficulty)) {
-          errors.push(`${label} has invalid difficulty '${q?.difficulty}' (expected easy|medium|hard).`);
+        if (!validDifficulties.has(q.difficulty)) {
+          errors.push(`${label} has invalid difficulty '${q.difficulty}' (expected easy|medium|hard).`);
         }
-        if (!Array.isArray(q?.acceptance_criteria) || q.acceptance_criteria.length === 0 || q.acceptance_criteria.some((c) => typeof c !== "string" || c.trim().length === 0)) {
+        if (!Array.isArray(q.acceptance_criteria) || q.acceptance_criteria.length === 0 || q.acceptance_criteria.some((c) => typeof c !== "string" || c.trim().length === 0)) {
           errors.push(`${label} must have a non-empty array of acceptance_criteria strings.`);
         }
-        if (!Array.isArray(q?.scope_paths) || q.scope_paths.length === 0 || q.scope_paths.some((p) => typeof p !== "string" || p.trim().length === 0)) {
+        if (!Array.isArray(q.scope_paths) || q.scope_paths.length === 0 || q.scope_paths.some((p) => typeof p !== "string" || p.trim().length === 0)) {
           errors.push(`${label} must have a non-empty array of scope_paths strings.`);
         }
-        if (!Array.isArray(q?.depends_on) || q.depends_on.some((d) => typeof d !== "string" || d.trim().length === 0)) {
+        if (!Array.isArray(q.depends_on) || q.depends_on.some((d) => typeof d !== "string" || d.trim().length === 0)) {
           errors.push(`${label} must have a depends_on array of strings.`);
         }
-        if (typeof q?.good_first_issue !== "boolean") {
+        if (typeof q.good_first_issue !== "boolean") {
           errors.push(`${label} must have boolean field 'good_first_issue'.`);
+        } else if (q.good_first_issue && Array.isArray(q.depends_on) && q.depends_on.length > 0) {
+          errors.push(`${label} marked good_first_issue=true must not have unmet depends_on (${q.depends_on.join(", ")}).`);
         }
       }
 
-      const byId = new Map(quests.map((q) => [q.id, q]));
-      for (const q of quests) {
+      const validObjects = quests.filter((q) => q && typeof q === "object" && !Array.isArray(q) && typeof q.id === "string");
+      const byId = new Map(validObjects.map((q) => [q.id, q]));
+      for (const q of validObjects) {
         if (!Array.isArray(q.depends_on)) continue;
         for (const dep of q.depends_on) {
           if (!byId.has(dep)) {

@@ -1,10 +1,12 @@
 name: CI
 
+# Public open-source repository: runs on free GitHub-hosted ubuntu-latest runners
+# ($0 cost, zero InstaBox starts per owner rule 2026-12-08-global-instabox-starts-efficiency-c7e182,
+# and works for external contributor fork PRs without modifying GitHub repo settings).
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,8 +24,8 @@ jobs:
       - name: Validate repository contracts and Tanduna quests
         run: node scripts/validate-quests.mjs
 
-      - name: Install, typecheck, and test TypeScript workspace (when present)
-        if: hashFiles('package.json') != ''
+      - name: Install, typecheck, and test TypeScript workspace (when lockfile present)
+        if: hashFiles('package-lock.json') != ''
         run: |
           npm ci
           npm run typecheck

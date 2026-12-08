@@ -36,6 +36,6 @@ Project-specific instructions for coding agents and maintainers working in `thep
 - **Checks:**
   - Always run `node scripts/validate-quests.mjs` when modifying docs or quests.
   - Once `package.json` is present, run `npm run typecheck && npm test` in CI or a dedicated Linux build box (never run heavy builds/test suites on the owner's local Mac).
-- **Cross-family review:** Every PR requires review approval bound to the current head SHA (`review-bound` comment format; see `.github/review-models.json`) and green CI before merge.
+- **Cross-family review:** Every PR requires two cross-family reviewer `APPROVE` verdict comments bound to the current head SHA (`review-bound v1` comment format; allowlist in `.github/review-models.json`) and green CI before merge. Because this repository does not yet have an automated `review-bound` workflow or branch protection enabled, the root maintainer verifies green CI and both `APPROVE` verdict comments manually before merging.
 - **Language:** Write all repository files, code, comments, commit messages, issues, and PR descriptions in English.
 - **No spend / no external posts:** Never incur paid API spend, deploy paid cloud infrastructure, or publish external announcements without explicit owner approval.

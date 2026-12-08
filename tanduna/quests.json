@@ -10,47 +10,71 @@
   "quests": [
     {
       "id": "RW-Q01",
-      "title": "Add synthetic customer-return policy matrix and edge-case fixtures",
+      "title": "Bootstrap TypeScript and Vitest workspace with smoke test",
       "milestone": "W1",
       "difficulty": "easy",
       "good_first_issue": true,
-      "objective": "Create a self-contained synthetic fixture set covering an ordinary eligible return, an ineligible return (expired window / final sale), and an ambiguous policy escalation case across Support, Orders, and Inventory records.",
+      "objective": "Initialize the TypeScript (strict mode) + Node 22 + Vitest project scaffold so all subsequent implementation quests can run typechecks and unit tests locally and in CI.",
       "acceptance_criteria": [
-        "Fixtures define deterministic synthetic customers, orders, inventory SKUs, support tickets, and RBAC roles with zero real customer data.",
-        "Includes at least one ordinary return, one ineligible return, and one ambiguous case requiring supervisor escalation.",
-        "Expected outcomes assert terminal record state and permission checks rather than agent wording."
+        "Adds package.json, package-lock.json, tsconfig.json, vitest.config.ts, and a minimal src/index.ts export.",
+        "Includes a passing Vitest smoke test under tests/ confirming strict TypeScript compilation and test discovery.",
+        "npm run typecheck && npm test exits 0 on Node 22 with zero external services."
       ],
       "scope_paths": [
-        "src/scenarios/customer-return/**",
-        "tests/domain/**"
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "vitest.config.ts",
+        "src/index.ts",
+        "tests/**"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/domain",
-      "expected_deliverable": "Typed fixture definitions and unit tests validating all three return policy branches.",
+      "test_command": "npm install && npm run typecheck && npm test",
+      "expected_deliverable": "Runnable TypeScript + Vitest workspace scaffold and passing smoke test.",
       "depends_on": []
     },
     {
       "id": "RW-Q02",
-      "title": "Add deterministic reset and clock-boundary golden snapshot tests",
+      "title": "Author synthetic customer-return policy matrix and edge-case fixture JSON",
       "milestone": "W1",
       "difficulty": "easy",
       "good_first_issue": true,
-      "objective": "Verify that resetting the customer-return world with the same version and seed produces byte-identical snapshots and event-log baselines even after mutated or failed runs.",
+      "objective": "Create a self-contained synthetic JSON fixture specification covering an ordinary eligible return, an ineligible return (expired window / final sale), and an ambiguous policy escalation case across Support, Orders, and Inventory records.",
       "acceptance_criteria": [
-        "Two consecutive resets with the same worldVersion and seed produce deep-equal initial state snapshots.",
-        "No wall-clock Date.now() or unseeded Math.random() calls leak into initial state or event timestamps.",
-        "Dirty state from a failed mid-workflow run does not contaminate the next reset."
+        "Defines deterministic synthetic customers (@example.invalid), orders, inventory SKUs, support tickets, and RBAC roles with zero real customer data.",
+        "Includes at least one ordinary return, one ineligible return, and one ambiguous case requiring supervisor escalation.",
+        "Expected outcomes specify terminal application state and permission rules rather than agent wording."
       ],
       "scope_paths": [
-        "src/domain/reset.ts",
-        "src/domain/clock.ts",
-        "tests/domain/reset.test.ts"
+        "scenarios/customer-return/**",
+        "scripts/validate-quests.mjs"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/domain/reset.test.ts",
-      "expected_deliverable": "Deterministic reset contract tests and golden snapshot assertions proving cross-run isolation.",
-      "depends_on": ["RW-Q01"]
+      "test_command": "node scripts/validate-quests.mjs",
+      "expected_deliverable": "JSON fixture catalog under scenarios/customer-return/ validated by Node with zero external dependencies.",
+      "depends_on": []
     },
     {
       "id": "RW-Q03",
+      "title": "Implement deterministic reset engine and clock-boundary golden tests",
+      "milestone": "W1",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Implement the virtual clock, seeded PRNG, and RehearsalWorld reset/replay engine proving that resetting with the same version and seed produces byte-identical snapshots and event-log baselines even after mutated or failed runs.",
+      "acceptance_criteria": [
+        "Two consecutive resets with the same worldVersion and seed produce byte-identical JSON snapshots.",
+        "No wall-clock Date.now() or unseeded Math.random() calls leak into initial state or event timestamps.",
+        "Dirty state from a failed mid-workflow run does not contaminate the next reset, and command replay reproduces exact state."
+      ],
+      "scope_paths": [
+        "src/domain/**",
+        "src/scenarios/customer-return/**",
+        "tests/domain/**"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/domain",
+      "expected_deliverable": "Deterministic reset/replay engine and golden snapshot unit tests proving cross-run isolation.",
+      "depends_on": ["RW-Q01", "RW-Q02"]
+    },
+    {
+      "id": "RW-Q04",
       "title": "Implement Orders module service and HTTP endpoints with RBAC guards",
       "milestone": "W2",
       "difficulty": "medium",
@@ -68,10 +92,10 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/api/orders.test.ts",
       "expected_deliverable": "Orders module implementation, HTTP routes, and integration tests covering happy path, duplicate protection, and 403 RBAC enforcement.",
-      "depends_on": ["RW-Q02"]
+      "depends_on": ["RW-Q03"]
     },
     {
-      "id": "RW-Q04",
+      "id": "RW-Q05",
       "title": "Implement Inventory module service and restock invariants",
       "milestone": "W2",
       "difficulty": "medium",
@@ -89,10 +113,10 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/api/inventory.test.ts",
       "expected_deliverable": "Inventory module implementation, HTTP routes, and integration tests covering restock, quarantine, idempotency, and RBAC.",
-      "depends_on": ["RW-Q02"]
+      "depends_on": ["RW-Q03"]
     },
     {
-      "id": "RW-Q05",
+      "id": "RW-Q06",
       "title": "Implement Support Tickets module with supervisor escalation workflow",
       "milestone": "W2",
       "difficulty": "medium",
@@ -110,14 +134,14 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/api/support.test.ts",
       "expected_deliverable": "Support module implementation, HTTP routes, and integration tests for escalation and replay.",
-      "depends_on": ["RW-Q02"]
+      "depends_on": ["RW-Q03"]
     },
     {
-      "id": "RW-Q06",
+      "id": "RW-Q07",
       "title": "Build minimal shared Web UI for Support, Inventory, Orders, and 1-click Reset",
       "milestone": "W2",
       "difficulty": "medium",
-      "good_first_issue": true,
+      "good_first_issue": false,
       "objective": "Serve a lightweight, zero-CDN Web UI on the local rehearsal server using the exact same /api/* endpoints available to agents, including role switching, event log inspection, and 1-click Reset/Replay.",
       "acceptance_criteria": [
         "A human user or browser agent can complete the full customer-return workflow through the UI without calling internal helpers.",
@@ -131,10 +155,10 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/ui",
       "expected_deliverable": "Minimal Web UI served by the local HTTP server plus automated UI/API parity tests.",
-      "depends_on": ["RW-Q03", "RW-Q04", "RW-Q05"]
+      "depends_on": ["RW-Q04", "RW-Q05", "RW-Q06"]
     },
     {
-      "id": "RW-Q07",
+      "id": "RW-Q08",
       "title": "Build state-based outcome evaluator catching persuasive-but-wrong traces",
       "milestone": "W3",
       "difficulty": "medium",
@@ -152,10 +176,10 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/evaluator",
       "expected_deliverable": "State-based evaluator, reference trace suite, CLI report output, and passing unit tests.",
-      "depends_on": ["RW-Q03", "RW-Q04", "RW-Q05"]
+      "depends_on": ["RW-Q04", "RW-Q05", "RW-Q06"]
     },
     {
-      "id": "RW-Q08",
+      "id": "RW-Q09",
       "title": "Implement deterministic fault injection and error-class attribution",
       "milestone": "W3",
       "difficulty": "medium",
@@ -173,10 +197,10 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/faults",
       "expected_deliverable": "Fault injection engine, fault scenario fixtures, and deterministic attribution tests.",
-      "depends_on": ["RW-Q07"]
+      "depends_on": ["RW-Q08"]
     },
     {
-      "id": "RW-Q09",
+      "id": "RW-Q10",
       "title": "Publish scenario module kit and a second business world pack",
       "milestone": "W4",
       "difficulty": "hard",
@@ -195,10 +219,10 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/sdk",
       "expected_deliverable": "WorldPack SDK interface, pre-run validator, second scenario pack, authoring guide, and tests.",
-      "depends_on": ["RW-Q08"]
+      "depends_on": ["RW-Q09"]
     },
     {
-      "id": "RW-Q10",
+      "id": "RW-Q11",
       "title": "Build reproducible benchmark runner and held-out variation manifest",
       "milestone": "W5",
       "difficulty": "hard",
@@ -215,7 +239,7 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/benchmark",
       "expected_deliverable": "Benchmark runner CLI, leaderboard JSON schema, held-out variation guard, and reproducibility tests.",
-      "depends_on": ["RW-Q09"]
+      "depends_on": ["RW-Q10"]
     }
   ]
 }

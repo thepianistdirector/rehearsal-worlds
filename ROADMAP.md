@@ -38,7 +38,7 @@ Milestones advance only when their observable outcomes are verified in code and 
 ### M0 — Contributor-Ready Launch Foundation
 **Observable outcomes:**
 - Repository has an owner-aligned roadmap, `AGENTS.md`, `CONTRIBUTING.md`, `PROGRESS.md`, `BLOCKERS.md`, and `AGPL-3.0` license detection.
-- 10 scoped Tanduna quests live in `tanduna/quests.json` and matching GitHub issues, validated in CI by `node scripts/validate-quests.mjs`.
+- 11 scoped Tanduna quests live in `tanduna/quests.json` and matching GitHub issues, validated in CI by `node scripts/validate-quests.mjs`.
 
 ### W1 — One Company You Can Reset (v0.1 Foundation)
 **Observable outcomes:**
