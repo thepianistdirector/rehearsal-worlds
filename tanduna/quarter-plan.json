@@ -1,0 +1,249 @@
+{
+  "note": "Intended 6-wave grouping for the quarter. Apply with Tanduna re-plan once it ships; quest ids map to tanduna_task_id in quarter-1.json.",
+  "waves": [
+    {
+      "name": "Wave 1 · Dec 8–21: Any agent can plug in",
+      "dates": "Dec 8–21",
+      "quests": [
+        {
+          "id": "RW-Q13",
+          "taskId": "tsk_88d32647f12ebee017a4f955850a1930"
+        },
+        {
+          "id": "RW-Q06",
+          "taskId": "tsk_6c9597c7429d4197929eae32c946c4f5"
+        },
+        {
+          "id": "RW-Q14",
+          "taskId": "tsk_c82dd1619a3f67bf812d5e9b851d1200"
+        },
+        {
+          "id": "RW-Q15",
+          "taskId": "tsk_d54de4584e2f47fb17f6288a1221fab7"
+        },
+        {
+          "id": "RW-Q16",
+          "taskId": "tsk_5c8d60c71101fc0de0ac1a3907d21565"
+        },
+        {
+          "id": "RW-Q17",
+          "taskId": "tsk_322afdbf8cce37543211a71be3ed6d0b"
+        },
+        {
+          "id": "RW-Q07",
+          "taskId": "tsk_636e91323a9ecf8e238071084439883a"
+        },
+        {
+          "id": "RW-Q09",
+          "taskId": "tsk_2a49dea6a9f2cef458afb13cfcfda7db"
+        }
+      ]
+    },
+    {
+      "name": "Wave 2 · Dec 22–Jan 4: Watch every step of a run",
+      "dates": "Dec 22–Jan 4",
+      "quests": [
+        {
+          "id": "RW-Q18",
+          "taskId": "tsk_c7054c15f134936490ff6ff7a96f94d6"
+        },
+        {
+          "id": "RW-Q19",
+          "taskId": "tsk_dbd4b2a5e1d74af8f58d26307323ad5b"
+        },
+        {
+          "id": "RW-Q20",
+          "taskId": "tsk_18c57a2bb44d94562c13f8a4df1d7ea4"
+        },
+        {
+          "id": "RW-Q21",
+          "taskId": "tsk_334f70664b82e5da2df490a1884fec35"
+        },
+        {
+          "id": "RW-Q24",
+          "taskId": "tsk_374811574e58281841792134d3d43037"
+        },
+        {
+          "id": "RW-Q25",
+          "taskId": "tsk_9676babcbc7620d349d090ab3b6dce8e"
+        },
+        {
+          "id": "RW-Q26",
+          "taskId": "tsk_232f4fb15506e9bf85b3ad63302f82de"
+        },
+        {
+          "id": "RW-Q27",
+          "taskId": "tsk_16fc46c80c2cb81e43134610ce0023ed"
+        }
+      ]
+    },
+    {
+      "name": "Wave 3 · Jan 5–18: Trouble on demand and harder returns",
+      "dates": "Jan 5–18",
+      "quests": [
+        {
+          "id": "RW-Q22",
+          "taskId": "tsk_e9e527eef10f6b000cbfc6e26e41a494"
+        },
+        {
+          "id": "RW-Q23",
+          "taskId": "tsk_401f942b09a23e30ac10e67d2671ac37"
+        },
+        {
+          "id": "RW-Q28",
+          "taskId": "tsk_5a34b2968a596c445b54b4a27c05e114"
+        },
+        {
+          "id": "RW-Q29",
+          "taskId": "tsk_75c6668cce8d19e8cbae021e0b69915b"
+        },
+        {
+          "id": "RW-Q30",
+          "taskId": "tsk_ae1a3fe836899a00794215fd849a5a32"
+        },
+        {
+          "id": "RW-Q31",
+          "taskId": "tsk_35a6370c2e30c7d0daf81cd0bb9815a2"
+        },
+        {
+          "id": "RW-Q32",
+          "taskId": "tsk_620aa1a7cb56a544bcf114fbb95e2c1b"
+        },
+        {
+          "id": "RW-Q33",
+          "taskId": "tsk_bc91d1666511a7601f52f38005d92467"
+        }
+      ]
+    },
+    {
+      "name": "Wave 4 · Jan 19–Feb 1: One command rehearses any agent",
+      "dates": "Jan 19–Feb 1",
+      "quests": [
+        {
+          "id": "RW-Q34",
+          "taskId": "tsk_89b8f11f31b45aa84eb276bd84d59af9"
+        },
+        {
+          "id": "RW-Q35",
+          "taskId": "tsk_27b10f15496c7ea4f0788e6a33120888"
+        },
+        {
+          "id": "RW-Q36",
+          "taskId": "tsk_1ea84d4326982691df7b051463525682"
+        },
+        {
+          "id": "RW-Q37",
+          "taskId": "tsk_5dc4efddf7260380643a1709dcc58a28"
+        },
+        {
+          "id": "RW-Q38",
+          "taskId": "tsk_ab72f11d9b5ebbe2de85940a63256f03"
+        },
+        {
+          "id": "RW-Q46",
+          "taskId": "tsk_dd7b831435c8a5c28337998c49685927"
+        },
+        {
+          "id": "RW-Q50",
+          "taskId": "tsk_081d800d8b99aad168a72efe95c1bdf7"
+        },
+        {
+          "id": "RW-Q55",
+          "taskId": "tsk_a78ac9e48ab36c23c66460f8990ca3d1"
+        },
+        {
+          "id": "RW-Q56",
+          "taskId": "tsk_55c484f9dcf15f3fc4586ab6480d23f7"
+        }
+      ]
+    },
+    {
+      "name": "Wave 5 · Feb 2–15: Reports and a demo anyone can try",
+      "dates": "Feb 2–15",
+      "quests": [
+        {
+          "id": "RW-Q39",
+          "taskId": "tsk_41ef149574c96741a729adad206935fc"
+        },
+        {
+          "id": "RW-Q40",
+          "taskId": "tsk_2759948a1fa2ee86c11f028c1a47a313"
+        },
+        {
+          "id": "RW-Q41",
+          "taskId": "tsk_3f38f4a7b0a6c64b875e3e249ac1afcf"
+        },
+        {
+          "id": "RW-Q42",
+          "taskId": "tsk_a61777c90d9dfa53f304ad469f4ef559"
+        },
+        {
+          "id": "RW-Q43",
+          "taskId": "tsk_bd0b472a03acd478c9e4d8326785b7d0"
+        },
+        {
+          "id": "RW-Q44",
+          "taskId": "tsk_b33e1e9f2157343ff2ba78cc72191842"
+        },
+        {
+          "id": "RW-Q45",
+          "taskId": "tsk_98b40acd73cd62b30964e0dc920d711e"
+        },
+        {
+          "id": "RW-Q58",
+          "taskId": "tsk_917204f36a10f3e1cebbc0aed4d7164c"
+        },
+        {
+          "id": "RW-Q59",
+          "taskId": "tsk_39d6c0ad35dfeedfb7da0ead3c1257cb"
+        },
+        {
+          "id": "RW-Q60",
+          "taskId": "tsk_c45c21b0fd47768097681c290d9eebde"
+        },
+        {
+          "id": "RW-Q61",
+          "taskId": "tsk_68b860ec224e0574a66d67c96878d6d6"
+        }
+      ]
+    },
+    {
+      "name": "Wave 6 · Feb 16–Mar 1: Ready for new worlds, release 0.2",
+      "dates": "Feb 16–Mar 1",
+      "quests": [
+        {
+          "id": "RW-Q47",
+          "taskId": "tsk_fe4219cb65aee9ee3b62aaae8f13289d"
+        },
+        {
+          "id": "RW-Q48",
+          "taskId": "tsk_68816f536fb04deb255bf9a9951b9e3d"
+        },
+        {
+          "id": "RW-Q49",
+          "taskId": "tsk_a670f7fa60a4fd64e6a4d4e8da0b9ff6"
+        },
+        {
+          "id": "RW-Q52",
+          "taskId": "tsk_4a6aaad712c5947f2d41e5b939f2c8f8"
+        },
+        {
+          "id": "RW-Q53",
+          "taskId": "tsk_c5c7582b82e641605ffc842f677a3f05"
+        },
+        {
+          "id": "RW-Q54",
+          "taskId": "tsk_12cf1b98e5272ec4a180284f983583be"
+        },
+        {
+          "id": "RW-Q57",
+          "taskId": "tsk_e30827433adc921ee53e16a91b2092ad"
+        },
+        {
+          "id": "RW-Q51",
+          "taskId": "tsk_c71b15c4b02826dcd42c19326245e552"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,13 @@
 
 Decisions or external actions that only the repository owner (Lucas) or external platform readiness can unblock. Entries are ordered newest first and removed once resolved.
 
+## 2026-12-08 — Quarter plan (52 quests) cannot be published: review asked for changes and the tasks are frozen
+Task/PR: Quarter 1 plan (`tanduna/quarter-1.json`)   Branch: `docs/quarter-1-plan`
+Done: 52 quests in six two-week waves were created on Tanduna and submitted as one plan (proposal `prp_faeb7802…`, publication `tpub_f9c355a1ab8fc95486b27a856885cca1`). The plan review timed out twice on Tanduna's side (`review.reason: "timeout"`, not counted) and then returned `CHANGES_REQUESTED`, with 3 blocking findings (allowed-path gaps in RW-Q31, RW-Q54, RW-Q55) and 12 advisory ones. Fixed versions of the three tasks exist (`tsk_35a6370c…`, `tsk_12cf1b98…`, `tsk_a78ac9e4…`, all COMPLETE), and a revised poll `prp_41742b02…` was opened.
+Blocked on: `tanduna.task_plans.save_draft` on `prp_41742b02…` (`expectedRevision: null`, a plan with 6 waves, 52 task ids and 44 dependency entries covering 154 dependency edges) fails with `INVALID_STATE: Only unclaimed draft tasks can be assigned to this plan`, because the other 49 tasks are frozen in the submitted publication. Saving on the original poll fails with `INVALID_STATE: This poll plan is frozen or voting has opened`. No tool withdraws a submitted publication or releases its tasks.
+Options: (a) Tanduna's coming re-plan or edit feature covers a submitted publication with CHANGES_REQUESTED, so these tasks can be moved into a reviewed plan using the 6-wave grouping in `tanduna/quarter-plan.json` / (b) Publish `tpub_f9c355a1…` as it stands and supersede the 3 flagged quests before anyone claims them (this overrides a blocking review). Recreating the 49 quests is ruled out (owner, 2026-12-08: no duplicate quests).   Recommendation: (a).
+Evidence: `tanduna.task_publications.get` on `tpub_f9c355a1…` shows `review.status: CHANGES_REQUESTED`. The findings are summarised in the PR that added this entry.
+
 ## 2026-12-08 — Confirm the contributor model policy and the later Tanduna waves
 Task/PR: M0 Launch Readiness / Tracking Issue #1   Branch: `main`
 Done: wave 1 (`RW-Q01`, `RW-Q02`, `RW-Q03`, `RW-Q04`, `RW-Q05`, `RW-Q08`) is published on tanduna.com/projects/rehearsal-worlds. The plan passed Tanduna's textual review with advisory findings only and was approved under the owner's publish delegation: proposal `prp_5c32f2541f1f41b8c447fb6d48c3d31e`, option `yes`, publication `tpub_f119bff076c8dc0e737ec025f75bba76`. The tasks are pinned to repository connection `repo_5be9b801…` at base `d747ed2`.

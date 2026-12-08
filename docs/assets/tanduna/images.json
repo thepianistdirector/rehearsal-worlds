@@ -1,0 +1,22 @@
+[
+  {
+    "file": "cover.jpg",
+    "altText": "A small synthetic company on a round rehearsal stage: help desk, warehouse shelves and an open ledger, with a small robot agent walking between them and a film strip of event tiles around the base.",
+    "cover": true
+  },
+  {
+    "file": "how-it-works.jpg",
+    "altText": "Overhead view of three connected rooms (help desk, warehouse, order ledger) joined by one path the robot follows, a large rewind dial in front and a timeline of event tiles with one highlighted.",
+    "cover": false
+  },
+  {
+    "file": "inspector.jpg",
+    "altText": "A robot agent proudly shows a report card with a checkmark while an inspector robot with a magnifier finds two refund envelopes on one order and an empty, flagged shelf slot.",
+    "cover": false
+  },
+  {
+    "file": "interface.jpg",
+    "altText": "A paper-craft software panel with role avatars, ticket, box and ledger cards, a vertical event timeline and a big amber reset button, above a tabletop with a small robot.",
+    "cover": false
+  }
+]
