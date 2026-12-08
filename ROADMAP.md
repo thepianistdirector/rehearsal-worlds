@@ -4,7 +4,7 @@
 
 Today, teams wire AI agents into live support queues, order ledgers, inventory systems, billing tools, and IAM consoles—and test them with ad-hoc chat prompts and vibe checks. Fluent models confidently report *"All done!"* while issuing duplicate refunds, mutating stock into negative numbers, bypassing supervisor approvals, or falling for a single hostile customer ticket. As a result, organizations either freeze in fear and never ship real agent autonomy, or deploy blind and learn about failure modes when real customers lose money and trust. Meanwhile, existing public benchmarks test single-turn chat or toy browser clicks that models memorize within months.
 
-**What Rehearsal Worlds changes:** No business AI agent should ever touch a real company before surviving a deterministic, adversarial flight simulator. In 12 months, Rehearsal Worlds becomes the **open-source pre-production flight simulator and ungameable public benchmark for business agents**:
+**What Rehearsal Worlds changes:** No business AI agent should ever touch a real company before surviving a deterministic, adversarial flight simulator. Over the next 12 months, Rehearsal Worlds is building the **open-source pre-production flight simulator and memorization-resistant public benchmark for business agents**:
 
 1. **For engineering teams:** One command in CI spins up a realistic multi-app synthetic company, injects real-world operational chaos (stale reads, 503 outages, duplicate webhooks, contradictory tickets, policy changes mid-quarter, prompt-injection traps), records every state transition like a flight recorder, and blocks broken prompts, models, or tool changes before they corrupt a single production record.
 2. **For eval researchers, model labs, and buyers:** An open, reproducible **Public Business-Agent Benchmark & Leaderboard** spanning 6+ multi-app company worlds and parametrically generated held-out policy variations—disclosing true state-verified pass rates, RBAC/safety violations, duplicate-effect rates, fault-recovery rates, retries, latency, and cost.
@@ -15,10 +15,10 @@ Today, teams wire AI agents into live support queues, order ledgers, inventory s
 
 This target is deliberately aggressive. Hitting it requires five non-negotiable engineering breakthroughs:
 
-1. **Sub-50ms deterministic company resets:** A full multi-app company world boots, mutates, replays, and resets byte-identically from `(worldVersion, seed, commandLog)` in pure TypeScript/Node 22 with zero Docker sprawl or flaky clocks.
+1. **Sub-50ms deterministic company resets:** A full multi-app company world resets byte-identically from `(worldVersion, seed)` in under 50ms in pure TypeScript/Node 22 with zero Docker sprawl or flaky clocks, and replays recorded command logs deterministically.
 2. **Zero-shortcut API + UI + RBAC parity:** Humans, browser agents, and tool-calling agents operate through the exact same HTTP/JSON APIs, minimal Web UI, and role-permission engine—no eval-only backdoors.
-3. **State-based grading that defeats fluency:** Evaluators grade terminal database records, money/stock conservation invariants, authorization logs, and escalation trails. A persuasive hallucination fails 100% of the time.
-4. **Anti-gaming architecture from day one:** Parametric scenario generators and strict separation between public practice worlds and versioned held-out evaluation splits ensure benchmark scores measure real operational generalization, not memorization.
+3. **State-based grading that defeats fluency:** Evaluators grade terminal database records, money/stock conservation invariants, authorization logs, and escalation trails—so any trace claiming success fails whenever terminal records violate a declared state or permission invariant.
+4. **Anti-gaming architecture from day one:** Parametric scenario generators and strict separation between public practice worlds and versioned held-out evaluation splits ensure shortcut traces passing public fixtures fail on held-out policy variations.
 5. **Drop-in WorldPack ecosystem + live hosted playground:** Any team can author a new synthetic company world (or private policy pack) without touching runner internals, and anyone can open a hosted synthetic cloud demo in a browser to watch an agent fail, scrub the event timeline, click Reset, and compare fixes in 60 seconds.
 
 ## Explicit Boundaries (Out of Scope)
@@ -85,7 +85,7 @@ Every quest in [tanduna/quests.json](tanduna/quests.json) (mirrored as GitHub [`
 | Quarter | Milestones | Quests |
 |---|---|---|
 | **Q1** | `W1`–`W3` (v0.1 Customer-Return Flight Simulator) | `RW-Q01` (`good first issue`), `RW-Q02` (`good first issue`), `RW-Q03`–`RW-Q09` |
-| **Q2** | `W4` (WorldPack SDK + 2nd/3rd Company Worlds) | `RW-Q10` |
+| **Q2** | `W4` (WorldPack SDK + B2B Invoice World) | `RW-Q10` |
 | **Q3** | `W5` (Multi-Runner Benchmark + Held-Out Splits) | `RW-Q11` |
 | **Q4** | `W6` (Adversarial Prompt-Injection Pack + CI Regression Gate) | `RW-Q12` |
 

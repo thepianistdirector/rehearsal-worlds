@@ -1,6 +1,6 @@
 # Rehearsal Worlds
 
-**The open-source flight simulator and ungameable public benchmark for business AI agents.** Before an AI agent touches a real support queue, order ledger, inventory system, or approval workflow, Rehearsal Worlds lets engineering teams and eval researchers run it through deterministic, resettable multi-app synthetic companies—complete with shared APIs, minimal Web UI, controlled operational chaos, flight-recorder replay, and state-based grading that fails fluent hallucinations every time.
+**Building the open-source flight simulator and memorization-resistant public benchmark for business AI agents.** Before an AI agent touches a real support queue, order ledger, inventory system, or approval workflow, Rehearsal Worlds is designed to let engineering teams and eval researchers test it inside deterministic, resettable multi-app synthetic companies—with shared APIs, minimal Web UI, controlled operational chaos, flight-recorder replay, and state-based grading where any trace claiming success fails if terminal records violate declared state or permission invariants.
 
 ![Rehearsal Worlds: aspirational concept, not a screenshot of the current build](assets/vision-concept.png)
 
@@ -10,7 +10,7 @@ Teams today either freeze and never ship autonomous workflows, or deploy agents 
 
 ## Current Status
 
-- **Stage:** `M0` Launch Foundation landed on `main` (PR #2); `W1` (v0.1 TypeScript Customer-Return World & deterministic reset engine) in active development. No TypeScript runtime code is merged to `main` yet.
+- **Stage:** `M0` Launch Foundation landed on `main` (PR #2); `W1` (v0.1 TypeScript Customer-Return World & deterministic reset engine) is queued next. No TypeScript runtime code is merged to `main` yet.
 - **What is live in the repo today:** Full 12-month vision and quarterly [roadmap](ROADMAP.md), [AGENTS.md](AGENTS.md), 12 contributor-ready quests ([tanduna/quests.json](tanduna/quests.json)) mirrored as GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest), contract validator (`scripts/validate-quests.mjs`), domain validation skill ([rehearsal-worlds-validation](.agents/skills/rehearsal-worlds-validation/SKILL.md)), and GitHub Actions CI.
 - **What v0.1 proves first (Q1):** A complete synthetic customer-return world across Support, Inventory, and Orders in TypeScript—shared HTTP/JSON API + minimal Web UI, deterministic seeded reset and event replay, state-based evaluator catching persuasive-but-wrong answers, and controlled fault injection.
 - **Live tracker:** See [PROGRESS.md](PROGRESS.md) and [Roadmap Tracking Issue #1](https://github.com/thepianistdirector/rehearsal-worlds/issues/1).

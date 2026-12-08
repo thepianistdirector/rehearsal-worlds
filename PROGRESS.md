@@ -4,10 +4,10 @@ Factual log of repository state, merged work, and ready-to-pick contributor ques
 
 ## Current Snapshot (2026-12-08)
 
-- **Milestone:** `M0 — Contributor-Ready Launch Foundation` merged (`PR #2`); upgrading launch docs and quest catalog to the full 12-month Q1–Q4 ambition roadmap (`AMBITION.md` directive) while `W1` (`T2`: TypeScript scaffold + Customer-Return World + deterministic reset/replay) is built and verified on `t3-lab`.
-- **Owner alignment:** Completed 2026-12-08 interview + `AMBITION.md` directive with Lucas; recorded north star, first users, v0.1 proof target, out-of-scope boundary (with early hosted synthetic demo allowed), `ubuntu-latest` public-OSS CI exception, and aggressive 12-month ambition directive in `owner-model`.
+- **Milestone:** `M0 — Contributor-Ready Launch Foundation` merged (`PR #2`); upgrading launch docs and quest catalog to the full 12-month Q1–Q4 ambition roadmap (`PR #15`).
+- **Owner alignment:** Completed 2026-12-08 alignment with Lucas; recorded north star, first users, v0.1 proof target, out-of-scope boundary (with early hosted synthetic demo allowed), `ubuntu-latest` public-OSS CI exception, and aggressive 12-month ambition directive in `owner-model`.
 - **License status:** `LICENSE` is verbatim `GNU AGPL-3.0`, detected by GitHub API as `AGPL-3.0`.
-- **Implementation status:** No TypeScript runtime code merged to `main` yet; `T2` (`W1` domain model + deterministic reset/replay) is queued next immediately after the ambition roadmap PR.
+- **Implementation status:** No TypeScript runtime code merged to `main` yet; `W1` (`T2`: TypeScript scaffold + Customer-Return World + deterministic reset/replay) is queued next immediately after `PR #15`.
 
 ## Merged Milestones / PRs
 

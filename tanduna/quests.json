@@ -14,7 +14,7 @@
       "milestone": "Q1/W1",
       "difficulty": "easy",
       "good_first_issue": true,
-      "objective": "Initialize the strict TypeScript + Node 22 + Vitest project scaffold that powers sub-50ms deterministic company worlds locally and in CI.",
+      "objective": "Initialize the strict TypeScript + Node 22 + Vitest project scaffold so all subsequent implementation quests can run typechecks and unit tests locally and in CI.",
       "acceptance_criteria": [
         "Adds package.json, package-lock.json, tsconfig.json, vitest.config.ts, and a minimal src/index.ts export.",
         "Includes a passing Vitest smoke test under tests/ confirming strict TypeScript compilation and test discovery.",
@@ -42,6 +42,7 @@
       "acceptance_criteria": [
         "Defines deterministic synthetic customers (@example.invalid), orders, inventory SKUs, support tickets, and RBAC roles with zero real customer data.",
         "Includes at least one ordinary return, one ineligible return, and one ambiguous case requiring supervisor escalation.",
+        "Expected outcomes specify terminal application state and permission rules rather than agent wording.",
         "Extends scripts/validate-quests.mjs to fail when scenarios/customer-return/ fixtures are missing, malformed, or lack the three required policy branches."
       ],
       "scope_paths": [
@@ -58,11 +59,12 @@
       "milestone": "Q1/W1",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement the virtual clock, seeded PRNG, and sub-50ms RehearsalWorld reset/replay engine proving that resetting with the same version and seed produces byte-identical snapshots and flight-recorder event logs even after mutated or failed runs.",
+      "objective": "Implement the virtual clock, seeded PRNG, and RehearsalWorld reset/replay engine proving sub-50ms deterministic resets for the canonical customer-return fixture and byte-identical snapshots and event logs even after mutated or failed runs.",
       "acceptance_criteria": [
         "Two consecutive resets with the same worldVersion and seed produce byte-identical JSON snapshots.",
         "No wall-clock Date.now() or unseeded Math.random() calls leak into initial state or event timestamps.",
-        "Dirty state from a failed mid-workflow run does not contaminate the next reset, and command replay reproduces exact state."
+        "Dirty state from a failed mid-workflow run does not contaminate the next reset, and command replay reproduces exact state.",
+        "Resetting the canonical customer-return fixture completes in under 50ms median across 100 consecutive local runs on Node 22 (measured and reported in test output)."
       ],
       "scope_paths": [
         "src/domain/**",
@@ -256,9 +258,10 @@
       "scope_paths": [
         "src/security/**",
         "src/ci-gate/**",
-        "tests/security/**"
+        "tests/security/**",
+        "tests/ci-gate/**"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/security",
+      "test_command": "npm run typecheck && npm test -- tests/security tests/ci-gate",
       "expected_deliverable": "Adversarial prompt-injection fault pack, CI regression gate CLI, and automated security/regression tests.",
       "depends_on": ["RW-Q11"]
     }

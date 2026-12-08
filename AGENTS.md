@@ -4,7 +4,7 @@ Project-specific instructions for coding agents and maintainers working in `thep
 
 ## Project Identity & 12-Month Ambition
 
-- **Purpose:** Make it unthinkable to deploy a business AI agent without first surviving an adversarial, deterministic rehearsal. Rehearsal Worlds is building the **open-source pre-production flight simulator and ungameable public benchmark for business agents** (see [ROADMAP.md](ROADMAP.md) for the full 4-quarter arc from v0.1 Customer-Return World to 6+ company worlds, WorldPack SDK, hosted synthetic playground, adversarial prompt-injection packs, public reproducible leaderboard, and CI regression gate).
+- **Purpose:** Make it unthinkable to deploy a business AI agent without first surviving an adversarial, deterministic rehearsal. Rehearsal Worlds is building the **open-source pre-production flight simulator and memorization-resistant public benchmark for business agents** (see [ROADMAP.md](ROADMAP.md) for the full 4-quarter arc from v0.1 Customer-Return World to 6+ company worlds, WorldPack SDK, hosted synthetic playground, adversarial prompt-injection packs, public reproducible leaderboard, and CI regression gate).
 - **License:** `GNU AGPL-3.0` (`LICENSE`). Keep verbatim; never change license terms without explicit owner approval.
 - **Recorded Owner Decisions (2026-12-08, Lucas):**
   - **12-month north star:** Combine an extensible practice-world platform (CLI + UI + scenario packs + evaluators + fault injection for CI pre-production agent testing) with an open public business-agent benchmark featuring a reproducible leaderboard and held-out variations (`owner: 2026-12-08-rehearsal-worlds-rehearsal-worlds-north-star-ee2155`).
