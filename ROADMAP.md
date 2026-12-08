@@ -46,7 +46,7 @@ Milestones advance only when their observable outcomes are verified in code, tes
 
 ### Q1 · Dec 2026–Feb 2027 (now) — Any agent can rehearse a customer return, and anyone can watch it happen
 
-The customer-return company becomes a complete rehearsal. Agents plug in through typed tools and an MCP server; people see the same help desk, warehouse and orders screens with a flight-recorder timeline; trouble can be switched on by preset; harder returns arrive (partial returns, exchanges, requests that need a clarifying question). One command, `rehearse run`, rehearses an agent and writes a run record, a report and JUnit output. A demo anyone can try, and release 0.2 with the world-pack contract and a second company, close the quarter.
+The customer-return company becomes a complete rehearsal. Agents plug in through typed tools and an MCP server; people see the same help desk, warehouse and orders screens with a flight-recorder timeline; trouble can be switched on by preset; harder returns arrive (partial returns, exchanges, requests that need a clarifying question). One command, `rehearse run`, rehearses an agent and writes a run record, a report and JUnit output. The quarter closes with a demo anyone can try and with release 0.2, which brings the world-pack contract and a second company.
 
 By the end of Q1 a user can:
 
@@ -60,7 +60,7 @@ Already merged before the quarter: `M0` launch foundation (PR #2, #15), `W1` det
 
 ### Q2 · Mar–May 2027 (next) — Build your own company world in a day
 
-The world-pack SDK becomes the way every world is built: teams author a company world, its roles, rules and graders without touching the core, and a validator rejects broken packs before a run. Account provisioning (with access-control traps) and procurement join customer returns and invoice approval; private policy packs let teams rehearse their own procedures with synthetic data only; a side-by-side diff shows how two runs of the same seed and trouble schedule differ; and a hosted synthetic playground with per-session reset opens to anyone.
+The world-pack SDK becomes the way every world is built: teams author a company world, its roles, rules and graders without touching the core, and a validator rejects broken packs before a run. Account provisioning (with access-control traps) and procurement join customer returns and invoice approval, for four complete worlds; private policy packs let teams rehearse their own procedures with synthetic data only; a side-by-side diff shows how two runs of the same seed and trouble schedule differ; and a hosted synthetic playground with per-session reset opens to anyone.
 
 ### Q3 · Jun–Aug 2027 (later) — A public benchmark agents cannot memorise
 
