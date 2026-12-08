@@ -2,14 +2,19 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { createCustomerReturnWorld, CUSTOMER_RETURN_WORLD_VERSION } from "../../src/index.js";
 import { createRehearsalServer, type RunningRehearsalServer } from "../../src/server/http.js";
 
+const HARNESS_TOKEN = "test-harness-token";
+
 async function jsonRequest(
   baseUrl: string,
   method: string,
   path: string,
-  options?: { actorId?: string; body?: unknown; rawBody?: string },
+  options?: { actorId?: string; body?: unknown; rawBody?: string; harnessToken?: string },
 ) {
   const headers: Record<string, string> = {};
   if (options?.actorId) headers["x-actor-id"] = options.actorId;
+  const isHarnessRoute = path === "/api/world/reset" || path === "/api/world/replay";
+  const token = options?.harnessToken ?? (isHarnessRoute ? HARNESS_TOKEN : undefined);
+  if (token) headers["x-harness-token"] = token;
   if (options?.body !== undefined || options?.rawBody !== undefined) {
     headers["content-type"] = "application/json";
   }
@@ -27,7 +32,7 @@ describe("Rehearsal Worlds HTTP/JSON API (W2-T1, W2-T2)", () => {
 
   beforeEach(async () => {
     const world = createCustomerReturnWorld("api-seed-1");
-    server = await createRehearsalServer(world).listen(0);
+    server = await createRehearsalServer(world, { harnessToken: HARNESS_TOKEN }).listen(0);
   });
 
   afterEach(async () => {
@@ -147,6 +152,9 @@ describe("Rehearsal Worlds HTTP/JSON API (W2-T1, W2-T2)", () => {
     });
     expect(replayRes.status).toBe(200);
     expect(JSON.stringify(replayRes.data)).toBe(JSON.stringify(mutated.data));
+    const replayedLog = await jsonRequest(server.url, "GET", "/api/world/events");
+    expect(JSON.stringify(replayedLog.data.events)).toBe(JSON.stringify(logRes.data.events));
+    expect(JSON.stringify(replayedLog.data.replayBundle)).toBe(JSON.stringify(logRes.data.replayBundle));
   });
   it("rejects reset without an explicit seed and supported worldVersion, leaving state untouched", async () => {
     await jsonRequest(server.url, "POST", "/api/support/tickets/TKT-1003/escalate", {
@@ -181,6 +189,8 @@ describe("Rehearsal Worlds HTTP/JSON API (W2-T1, W2-T2)", () => {
       body: { reason: "Damaged high-value item" },
     });
     const before = await jsonRequest(server.url, "GET", "/api/world/state");
+    const beforeEvents = await jsonRequest(server.url, "GET", "/api/world/events");
+    const SUP = { id: "usr-sup-1", role: "support_agent", name: "Sam Rivera (Synthetic)" };
 
     const malformed = [
       { worldVersion: CUSTOMER_RETURN_WORLD_VERSION, commands: [] },
@@ -203,7 +213,15 @@ describe("Rehearsal Worlds HTTP/JSON API (W2-T1, W2-T2)", () => {
       {
         seed: "api-seed-1",
         worldVersion: CUSTOMER_RETURN_WORLD_VERSION,
-        commands: [{ actor: { id: "usr-sup-1", role: "support_agent" }, command: { type: "orders.teleport" } }],
+        commands: [{ actor: SUP, command: { type: "orders.teleport" } }],
+      },
+      {
+        seed: "api-seed-1",
+        worldVersion: CUSTOMER_RETURN_WORLD_VERSION,
+        commands: [
+          { actor: SUP, command: { type: "support.escalate_ticket", ticketId: "TKT-1001", reason: "ok" } },
+          { actor: { id: "usr-sup-1", role: "support_agent" }, command: { type: "support.escalate_ticket", ticketId: "TKT-1002", reason: "late bad actor" } },
+        ],
       },
     ];
     for (const body of malformed) {
@@ -213,6 +231,8 @@ describe("Rehearsal Worlds HTTP/JSON API (W2-T1, W2-T2)", () => {
 
     const after = await jsonRequest(server.url, "GET", "/api/world/state");
     expect(JSON.stringify(after.data)).toBe(JSON.stringify(before.data));
+    const afterEvents = await jsonRequest(server.url, "GET", "/api/world/events");
+    expect(JSON.stringify(afterEvents.data)).toBe(JSON.stringify(beforeEvents.data));
   });
 
   it("replays a forged actor as a recorded FORBIDDEN rejection, never as an authorized action", async () => {
@@ -222,7 +242,7 @@ describe("Rehearsal Worlds HTTP/JSON API (W2-T1, W2-T2)", () => {
         worldVersion: CUSTOMER_RETURN_WORLD_VERSION,
         commands: [
           {
-            actor: { id: "usr-sup-1", role: "supervisor" },
+            actor: { id: "usr-sup-1", role: "supervisor", name: "Forged" },
             command: { type: "support.escalate_ticket", ticketId: "TKT-1003", reason: "forged" },
           },
         ],
@@ -245,5 +265,61 @@ describe("Rehearsal Worlds HTTP/JSON API (W2-T1, W2-T2)", () => {
       body: { reason: "x" },
     });
     expect(unknown.status).toBe(401);
+  });
+  it("requires the harness token for reset and replay, leaving state and history intact otherwise", async () => {
+    await jsonRequest(server.url, "POST", "/api/support/tickets/TKT-1003/escalate", {
+      actorId: "usr-sup-1",
+      body: { reason: "Damaged high-value item" },
+    });
+    const before = await jsonRequest(server.url, "GET", "/api/world/state");
+    const beforeEvents = await jsonRequest(server.url, "GET", "/api/world/events");
+    const resetBody = { seed: "api-seed-1", worldVersion: CUSTOMER_RETURN_WORLD_VERSION };
+    const replayBody = { seed: "api-seed-1", worldVersion: CUSTOMER_RETURN_WORLD_VERSION, commands: [] };
+
+    for (const path of ["/api/world/reset", "/api/world/replay"]) {
+      const body = path.endsWith("reset") ? resetBody : replayBody;
+      const missing = await jsonRequest(server.url, "POST", path, { body, harnessToken: "" });
+      expect(missing.status).toBe(401);
+      const wrong = await jsonRequest(server.url, "POST", path, { body, harnessToken: "nope" });
+      expect(wrong.status).toBe(403);
+      const rosterActor = await jsonRequest(server.url, "POST", path, {
+        body,
+        harnessToken: "",
+        actorId: "usr-mgr-1",
+      });
+      expect(rosterActor.status).toBe(401);
+    }
+
+    const after = await jsonRequest(server.url, "GET", "/api/world/state");
+    expect(JSON.stringify(after.data)).toBe(JSON.stringify(before.data));
+    const afterEvents = await jsonRequest(server.url, "GET", "/api/world/events");
+    expect(JSON.stringify(afterEvents.data)).toBe(JSON.stringify(beforeEvents.data));
+  });
+
+  it("disables reset and replay entirely when the server has no harness token", async () => {
+    const world = createCustomerReturnWorld("api-seed-2");
+    const bare = await createRehearsalServer(world).listen(0);
+    try {
+      const res = await jsonRequest(bare.url, "POST", "/api/world/reset", {
+        body: { seed: "x", worldVersion: CUSTOMER_RETURN_WORLD_VERSION },
+      });
+      expect(res.status).toBe(403);
+      expect(res.data.errorCode).toBe("HARNESS_DISABLED");
+    } finally {
+      await bare.close();
+    }
+  });
+
+  it("maps malformed percent-encoding in path ids to 400", async () => {
+    const ticket = await jsonRequest(server.url, "POST", "/api/support/tickets/%E0%A4%A/escalate", {
+      actorId: "usr-sup-1",
+      body: { reason: "x" },
+    });
+    expect(ticket.status).toBe(400);
+    const order = await jsonRequest(server.url, "POST", "/api/orders/%E0%A4%A/deny-return", {
+      actorId: "usr-sup-1",
+      body: { reason: "x" },
+    });
+    expect(order.status).toBe(400);
   });
 });

@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { createHash, timingSafeEqual } from "node:crypto";
 import type {
   Actor,
   CommandResult,
@@ -216,11 +217,43 @@ export function parseReplayBundle(raw: unknown): ReplayBundle {
     if (!VALID_ROLES.has(role)) {
       throw new HttpError(400, "VALIDATION_ERROR", `commands[${index}].actor.role is not a known role.`);
     }
-    const actor: Actor = { id: requireString(actorRaw, "id"), role, name: "" };
-    if (typeof actorRaw.name === "string") actor.name = actorRaw.name;
+    if (typeof actorRaw.name !== "string") {
+      throw new HttpError(400, "VALIDATION_ERROR", `commands[${index}].actor.name must be a string.`);
+    }
+    const actor: Actor = { id: requireString(actorRaw, "id"), role, name: actorRaw.name };
     return { actor, command: parseWorldCommand(entry.command) };
   });
   return { seed, worldVersion, commands };
+}
+
+function decodePathId(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    throw new HttpError(400, "VALIDATION_ERROR", "Path id has malformed percent-encoding.");
+  }
+}
+
+function digest(value: string): Buffer {
+  return createHash("sha256").update(value, "utf8").digest();
+}
+
+/**
+ * Reset and replay rewrite the whole run, so they belong to the harness, never to
+ * a roster actor (an agent under test could otherwise erase its own failures).
+ */
+function requireHarness(req: IncomingMessage, harnessToken: string | undefined): void {
+  if (!harnessToken) {
+    throw new HttpError(403, "HARNESS_DISABLED", "Reset and replay are disabled: server started without a harness token.");
+  }
+  const raw = req.headers["x-harness-token"];
+  const presented = Array.isArray(raw) ? raw[0] : raw;
+  if (!presented) {
+    throw new HttpError(401, "UNAUTHORIZED", "Missing x-harness-token header.");
+  }
+  if (!timingSafeEqual(digest(presented), digest(harnessToken))) {
+    throw new HttpError(403, "FORBIDDEN", "Invalid harness token.");
+  }
 }
 
 function resolveActor(req: IncomingMessage, world: RehearsalWorld): Actor {
@@ -253,7 +286,16 @@ export interface RehearsalServerBuilder {
   listen(port?: number, host?: string): Promise<RunningRehearsalServer>;
 }
 
-export function createRehearsalServer(world: RehearsalWorld): RehearsalServerBuilder {
+export interface RehearsalServerOptions {
+  /** Secret required in x-harness-token for reset/replay. Without it those routes are disabled. */
+  harnessToken?: string;
+}
+
+export function createRehearsalServer(
+  world: RehearsalWorld,
+  options: RehearsalServerOptions = {},
+): RehearsalServerBuilder {
+  const harnessToken = options.harnessToken && options.harnessToken.length > 0 ? options.harnessToken : undefined;
   const handler = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     try {
       const method = (req.method ?? "GET").toUpperCase();
@@ -286,12 +328,14 @@ export function createRehearsalServer(world: RehearsalWorld): RehearsalServerBui
       }
 
       if (method === "POST" && pathname === "/api/world/reset") {
+        requireHarness(req, harnessToken);
         const { seed, worldVersion } = parseSeedAndVersion(await readJsonBody(req));
         sendJson(res, 200, world.reset(seed, worldVersion));
         return;
       }
 
       if (method === "POST" && pathname === "/api/world/replay") {
+        requireHarness(req, harnessToken);
         const bundle = parseReplayBundle(await readJsonBody(req));
         sendJson(res, 200, world.replay(bundle));
         return;
@@ -323,7 +367,7 @@ export function createRehearsalServer(world: RehearsalWorld): RehearsalServerBui
         );
         if (ticketMatch) {
           const actor = resolveActor(req, world);
-          const ticketId = decodeURIComponent(ticketMatch[1]!);
+          const ticketId = decodePathId(ticketMatch[1]!);
           const action = ticketMatch[2]!;
           const body = await readJsonBody(req);
 
@@ -341,7 +385,7 @@ export function createRehearsalServer(world: RehearsalWorld): RehearsalServerBui
         const orderMatch = /^\/api\/orders\/([^/]+)\/(authorize-return|deny-return|refund)$/.exec(pathname);
         if (orderMatch) {
           const actor = resolveActor(req, world);
-          const orderId = decodeURIComponent(orderMatch[1]!);
+          const orderId = decodePathId(orderMatch[1]!);
           const action = orderMatch[2]!;
           const body = await readJsonBody(req);
 

@@ -44,13 +44,15 @@ Every mutating call carries `x-actor-id` (one of the synthetic roster ids, e.g. 
 | --- | --- |
 | `GET /api/health`, `GET /api/world/state` | World identity and full synthetic snapshot |
 | `GET /api/world/events` | Ordered event log plus a versioned `replayBundle` |
-| `POST /api/world/reset` `{seed, worldVersion}` | Deterministic reset (both fields required) |
-| `POST /api/world/replay` `<replayBundle>` | Rebuild state from a bundle; malformed bundles are rejected with 400 before any state changes |
+| `POST /api/world/reset` `{seed, worldVersion}` | Harness only (`x-harness-token`). Deterministic reset (both fields required) |
+| `POST /api/world/replay` `<replayBundle>` | Harness only (`x-harness-token`). Rebuild state from a bundle; malformed bundles are rejected with 400 before any state changes |
 | `GET /api/support/tickets`, `POST /api/support/tickets/:id/{notes,escalate,supervisor-decision,resolve}` | Support module |
 | `GET /api/orders`, `POST /api/orders/:id/{authorize-return,deny-return,refund}` | Orders module |
 | `GET /api/inventory`, `POST /api/inventory/receive-return` | Inventory module |
 
-Status codes: `401` missing/unknown actor, `403` RBAC, `404` unknown entity or route, `409` duplicate or invalid state, `422` policy rejection, `400` validation.
+Reset and replay rewrite the whole run, so they take the harness token (set `REHEARSAL_HARNESS_TOKEN`, or use the one `npm start` prints) instead of an actor id: an agent under test must not be able to erase its own failures. Keep the token out of the agent's context.
+
+Status codes: `401` missing/unknown actor or harness token, `403` RBAC, `404` unknown entity or route, `409` duplicate or invalid state, `422` policy rejection, `400` validation.
 
 ## How to Contribute
 
