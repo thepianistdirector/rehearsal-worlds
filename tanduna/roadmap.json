@@ -1,0 +1,90 @@
+{
+  "vision": "No business AI agent should touch a real company until it has survived a rehearsal. Rehearsal Worlds gives every team a free, open flight simulator for agents: a small synthetic company (help desk, warehouse, orders, approvals) that resets to the exact same state in milliseconds, throws real-world trouble at the agent (outages, stale data, duplicate deliveries, hostile tickets), records every step like a flight recorder, and grades what the agent actually changed rather than what it claims. Engineers run it in CI before every prompt, model or tool change. Researchers and buyers use its public benchmark, with hidden variations that cannot be memorised, to see which agents really finish business work safely. The goal: shipping an untested business agent becomes as unthinkable as shipping untested code.",
+  "horizons": [
+    {
+      "label": "5 years",
+      "summary": "Rehearsal is a standard step before any business agent goes live. Agent frameworks, model labs and companies ship with a Rehearsal Worlds score, and a large community library of synthetic company worlds covers most everyday back-office work. Regulators, auditors and buyers can point to an open, reproducible record of how an agent behaves under pressure instead of trusting demos.",
+      "goals": [
+        "A pre-production rehearsal is a default step in the major agent frameworks and in most teams that ship business agents.",
+        "A community library of 50+ synthetic company worlds covers support, finance, procurement, HR, IT, logistics and healthcare administration.",
+        "The public benchmark is the reference measure for whether an agent finishes business work correctly and safely, and its hidden variations stay unmemorised.",
+        "Teams can model their own internal procedures as private world packs without sharing any real data.",
+        "Every published agent score links to a replayable record anyone can check step by step."
+      ]
+    },
+    {
+      "label": "3 years",
+      "summary": "Rehearsal Worlds is the open tool engineering teams reach for when an agent will change money, stock, access or customer records. A world-pack ecosystem lets companies and the community add worlds without touching the core, a hosted playground lets anyone watch and test an agent in a browser, and the public leaderboard is cited by model labs and buyers.",
+      "goals": [
+        "20+ maintained company worlds built by the community on the world-pack contract.",
+        "A CI gate used by hundreds of teams blocks agent changes that break business rules or safety before they ship.",
+        "A hosted synthetic playground where anyone can run, watch, reset and compare agents without installing anything.",
+        "A public leaderboard with hidden, regularly refreshed variations, cited by model labs and agent buyers.",
+        "Adapters for every major way agents call tools: MCP, HTTP tool calling, model provider SDKs and browser agents."
+      ]
+    },
+    {
+      "label": "12 months",
+      "summary": "By December 2027 a team can rehearse any agent with one command, in CI or in a browser, across at least six synthetic company worlds, with real-world trouble and prompt-injection attacks switched on. They get a report that says exactly what went wrong, and the public benchmark with hidden seeds shows which agents really finish the work.",
+      "goals": [
+        "One command, `rehearse run`, rehearses any MCP or HTTP agent and writes a verifiable run record and report.",
+        "Six or more synthetic company worlds, from customer returns to invoice approval, account provisioning and claims triage.",
+        "A trouble library covering outages, stale reads, duplicate deliveries, conflicting updates and prompt-injection attacks.",
+        "A drop-in CI gate that fails a pull request when an agent change breaks a business rule or a safety invariant.",
+        "A hosted demo with per-visitor reset, and a public benchmark whose hidden seeds are kept away from agents."
+      ]
+    }
+  ],
+  "quarters": [
+    {
+      "label": "Q1 · Dec 2026–Feb 2027",
+      "status": "now",
+      "theme": "Any agent can rehearse a customer return, and anyone can watch it happen",
+      "summary": "The customer-return company becomes a complete rehearsal. Agents plug in through typed tools and an MCP server; people see the same help desk, warehouse and orders screens with a flight-recorder timeline; trouble can be switched on by preset; harder returns arrive (partial returns, exchanges, questions that need a clarification). One command, `rehearse run`, rehearses an agent and writes a run record, a report and JUnit output. A demo anyone can try and release 0.2, with the world-pack contract and a second company, close the quarter.",
+      "goals": [
+        "Any MCP or HTTP agent can rehearse a customer return through typed tools, with one command and no setup beyond Node.",
+        "People watch every step in the browser: help desk, warehouse and orders screens plus a timeline they can scrub, reset and replay.",
+        "Trouble on demand: outages, stale reads, duplicate deliveries and prompt-injection tickets, chosen by preset and reproducible by seed.",
+        "Every run produces a verifiable run record, an HTML report and JUnit output that CI can read.",
+        "Release 0.2 ships the world-pack contract, an invoice-approval company and a preview of the CI gate."
+      ]
+    },
+    {
+      "label": "Q2 · Mar–May 2027",
+      "status": "next",
+      "theme": "Build your own company world in a day",
+      "summary": "The world-pack SDK becomes the way every world is built. Teams author a company world, its roles, rules and graders without touching the core, and a validator rejects broken packs before a run. Two more worlds ship (account provisioning and procurement), private policy packs let teams rehearse their own procedures with synthetic data, and a side-by-side diff shows how two runs of the same seed differ.",
+      "goals": [
+        "A typed world-pack SDK and validator: a new company world takes a day, not a fork.",
+        "Three or more complete worlds: customer returns, invoice approval and account provisioning with access-control traps.",
+        "Private policy packs so teams can rehearse their own procedures with synthetic data only.",
+        "A side-by-side diff of two runs on the same seed and trouble schedule, for prompt, model or tool changes.",
+        "A hosted synthetic playground with per-session reset, open to anyone."
+      ]
+    },
+    {
+      "label": "Q3 · Jun–Aug 2027",
+      "status": "later",
+      "theme": "A public benchmark agents cannot memorise",
+      "summary": "Rehearsal Worlds becomes a benchmark. A generator produces unseen policy thresholds, product mixes, org charts and trouble timings from versioned seeds; public practice worlds and hidden evaluation splits stay strictly apart. Adapters cover MCP, provider tool calling and browser agents, and a public leaderboard publishes verified pass rates, safety violations, duplicate effects, recovery, cost and latency with replayable records.",
+      "goals": [
+        "A seeded generator for unseen policy variations, with public practice splits and hidden evaluation splits kept apart.",
+        "Adapters for MCP servers, provider tool-calling loops and browser agents against the same worlds and graders.",
+        "A public leaderboard where every score links to a verifiable run record.",
+        "Benchmark reports disclose pass rate, safety violations, duplicate effects, recovery, retries, cost and latency."
+      ]
+    },
+    {
+      "label": "Q4 · Sep–Nov 2027",
+      "status": "later",
+      "theme": "The pre-production gate for business agents",
+      "summary": "Rehearsal Worlds becomes the gate teams require before an agent ships. Six or more community-maintained worlds, adversarial and prompt-injection packs graded on zero leaks and zero unauthorised changes, and a reusable CI action that fails a pull request on any regression and links to the replay. A handbook states measured cost, reliability and the limits of simulation next to every score.",
+      "goals": [
+        "Six or more community-maintained worlds, adding claims triage, inventory replenishment and incident escalation.",
+        "Adversarial packs: malicious tickets, social engineering, cross-customer data leaks and spoofed approvals, graded on zero leaks.",
+        "A reusable CI action that fails a pull request on any reliability or safety regression and links to the replay.",
+        "A handbook with measured cost, reset reliability and honest limits of simulation beside every published score."
+      ]
+    }
+  ]
+}

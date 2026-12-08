@@ -19,6 +19,8 @@ Factual log of repository state, merged work, and ready-to-pick contributor ques
 - **PR #18** (`6908bcc`) and **PR #19** (`d747ed2`), merged 2026-12-08: re-scoped `RW-Q01`–`RW-Q06` onto the W1/W2 foundation; recorded the Tanduna publication state.
 - **Tanduna wave 1 published** (2026-12-08): `RW-Q01`, `RW-Q02`, `RW-Q03`, `RW-Q04`, `RW-Q05` and `RW-Q08` are claimable on [Tanduna](https://tanduna.com/projects/rehearsal-worlds) (publication `tpub_f119bff0…`, base `d747ed2`).
 
+- **Quarter 1 plan** (2026-12-08): 52 quests in six two-week waves (8/8/8/9/11/8) are defined in [tanduna/quarter-1.json](tanduna/quarter-1.json) and created on Tanduna. Publication is blocked (see [BLOCKERS.md](BLOCKERS.md)). The 5-year, 3-year, 12-month and quarterly roadmap now lives in [tanduna/roadmap.json](tanduna/roadmap.json), mirrored in prose in [ROADMAP.md](ROADMAP.md). Project images are in [docs/assets/](docs/assets/IMAGES.md).
+
 ## Ready for Contributors Now
 
 - Wave 1 (`RW-Q01`–`RW-Q05`, `RW-Q08`) is published on [Tanduna](https://tanduna.com/projects/rehearsal-worlds); later quests follow as their dependencies land.

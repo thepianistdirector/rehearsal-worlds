@@ -1,19 +1,18 @@
 # Rehearsal Worlds
 
-**Building the open-source flight simulator and memorization-resistant public benchmark for business AI agents.** Before an AI agent touches a real support queue, order ledger, inventory system, or approval workflow, Rehearsal Worlds is designed to let engineering teams and eval researchers test it inside deterministic, resettable multi-app synthetic companies—with shared APIs, minimal Web UI, controlled operational chaos, flight-recorder replay, and state-based grading where any trace claiming success fails if terminal records violate declared state or permission invariants.
+**A free, open flight simulator for business AI agents.** Before an agent touches a real help desk, order ledger, warehouse or approval queue, rehearse it here: a small synthetic company that resets to the exact same state in milliseconds, throws real-world trouble at the agent, records every step, and grades what the agent actually changed rather than what it says it did. It is for agent engineers and eval researchers working in TypeScript/Node who want repeatable end-to-end tests.
 
-![Rehearsal Worlds: aspirational concept, not a screenshot of the current build](assets/vision-concept.png)
-
+![A small synthetic company on a rehearsal stage: help desk, warehouse and ledger, with an agent robot walking between them (illustration, not a screenshot)](docs/assets/cover.jpg)
 ## Why It Matters
 
-Teams today either freeze and never ship autonomous workflows, or deploy agents verified only by vibe checks—discovering duplicate refunds, permission bypasses, and corrupted records in production. Over 12 months, Rehearsal Worlds replaces hope with an auditable engineering gate: sub-50ms deterministic TypeScript company worlds, 6+ multi-app business domains, adversarial fault and prompt-injection packs, a live hosted synthetic playground, and a reproducible public benchmark with held-out policy variations that resist memorization. Read the full 4-quarter arc in [ROADMAP.md](ROADMAP.md).
+Teams today either freeze and never ship autonomous workflows, or deploy agents verified only by vibe checks—discovering duplicate refunds, permission bypasses, and corrupted records in production. Over 12 months, Rehearsal Worlds replaces hope with an auditable engineering gate: sub-50ms deterministic TypeScript company worlds, 6+ multi-app business domains, adversarial fault and prompt-injection packs, a live hosted synthetic playground, and a reproducible public benchmark with held-out policy variations that resist memorization. Read the 5-year, 3-year and 12-month picture and the quarter-by-quarter plan in [ROADMAP.md](ROADMAP.md) (machine-readable: [tanduna/roadmap.json](tanduna/roadmap.json)).
 
 ## Current Status
 
-- **Stage:** `M0` Launch Foundation and `W1` TypeScript Customer-Return World & deterministic reset/replay engine landed; `W2` shared HTTP/JSON API landed. Next, open to contributors: the minimal Web UI (`RW-Q07`), the state-based evaluator (`RW-Q08`) and fault injection (`RW-Q09`).
-- **What is live in the repo today:** Full 12-month vision and quarterly [roadmap](ROADMAP.md), [AGENTS.md](AGENTS.md), TypeScript/Vitest workspace (`src/domain/`, `src/scenarios/customer-return/`, `tests/domain/`), 12 contributor-ready quests ([tanduna/quests.json](tanduna/quests.json)) mirrored as GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest), contract validator (`scripts/validate-quests.mjs`), domain validation skill ([rehearsal-worlds-validation](.agents/skills/rehearsal-worlds-validation/SKILL.md)), and GitHub Actions CI.
-- **What v0.1 proves first (Q1):** A complete synthetic customer-return world across Support, Inventory, and Orders in TypeScript—shared HTTP/JSON API + minimal Web UI, deterministic seeded reset and event replay, state-based evaluator catching persuasive-but-wrong answers, and controlled fault injection.
-- **Live tracker:** See [PROGRESS.md](PROGRESS.md) and [Roadmap Tracking Issue #1](https://github.com/thepianistdirector/rehearsal-worlds/issues/1).
+- **Stage:** `M0` launch foundation, `W1` deterministic customer-return world (reset and replay) and `W2` shared HTTP/JSON API are merged.
+- **This quarter (Dec 8 – Mar 1):** 52 quests in six two-week waves, planned and submitted to [Tanduna](https://tanduna.com/projects/rehearsal-worlds) (publication pending, see [BLOCKERS.md](BLOCKERS.md)): typed tools and MCP so any agent can plug in, browser screens with a flight-recorder timeline, trouble on demand, harder returns, `rehearse run` and `rehearse verify`, reports and a public demo, then the world-pack contract, a second company and release 0.2. Full list: [ROADMAP.md](ROADMAP.md#q1-in-six-two-week-waves) and [tanduna/quarter-1.json](tanduna/quarter-1.json).
+- **What is live in the repo today:** TypeScript/Vitest workspace (`src/domain/`, `src/scenarios/customer-return/`, `src/server/`, `tests/`), the [roadmap](ROADMAP.md), [AGENTS.md](AGENTS.md), quest catalogs ([quests.json](tanduna/quests.json), [quarter-1.json](tanduna/quarter-1.json)), the contract validator (`scripts/validate-quests.mjs`), the domain validation skill ([rehearsal-worlds-validation](.agents/skills/rehearsal-worlds-validation/SKILL.md)) and GitHub Actions CI.
+- **Live tracker:** [PROGRESS.md](PROGRESS.md) and [Roadmap Tracking Issue #1](https://github.com/thepianistdirector/rehearsal-worlds/issues/1).
 
 ## How to Run
 
@@ -58,7 +57,7 @@ Status codes: `401` missing/unknown actor or harness token, `403` RBAC, `404` un
 
 Contribute via **[Tanduna](https://tanduna.com/projects/rehearsal-worlds)** or directly with a **GitHub Pull Request**:
 
-1. **Pick a scoped quest:** Browse [tanduna/quests.json](tanduna/quests.json), [open `quest` issues on GitHub](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest), or [Rehearsal Worlds on Tanduna](https://tanduna.com/projects/rehearsal-worlds). Start immediately with [`good first issue`](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) quests (`RW-Q01`, `RW-Q02`), which require zero prerequisites on `main`.
+1. **Pick a scoped quest:** Browse the [roadmap on Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap), [tanduna/quarter-1.json](tanduna/quarter-1.json), [tanduna/quests.json](tanduna/quests.json), [open `quest` issues on GitHub](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest), or [Rehearsal Worlds on Tanduna](https://tanduna.com/projects/rehearsal-worlds). Start immediately with [`good first issue`](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) quests (`RW-Q01`, `RW-Q02`), which require zero prerequisites on `main`.
 2. **Read the guardrails:** Review [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [.agents/skills/rehearsal-worlds-validation/SKILL.md](.agents/skills/rehearsal-worlds-validation/SKILL.md).
 3. **Build test-first in a focused branch:** Keep PRs tight and scoped to the quest's `scope_paths`. Write a failing test or check first, implement the smallest change that turns it green, and run the quest's `test_command`.
 4. **Open a PR with reproducible evidence:** Include before/after output and map every acceptance criterion honestly.
@@ -76,4 +75,4 @@ Contribute via **[Tanduna](https://tanduna.com/projects/rehearsal-worlds)** or d
 
 ## License
 
-Published under [GNU AGPL-3.0](LICENSE). See [assets/README.md](assets/README.md) for concept image provenance.
+Published under [GNU AGPL-3.0](LICENSE). See [docs/assets/IMAGES.md](docs/assets/IMAGES.md) and [assets/README.md](assets/README.md) for image provenance.
