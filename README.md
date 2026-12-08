@@ -1,6 +1,6 @@
 # Rehearsal Worlds
 
-**A free, open flight simulator for business AI agents.** Before an agent touches a real help desk, order ledger, warehouse or approval queue, rehearse it here: a small synthetic company that resets to the exact same state in milliseconds, throws real-world trouble at the agent, records every step, and grades what the agent actually changed rather than what it says it did. It is for agent engineers and eval researchers working in TypeScript/Node who want repeatable end-to-end tests.
+**A free, open flight simulator for business AI agents.** Before an agent touches a real help desk, order ledger, warehouse or approval queue, rehearse it here: a small synthetic company that resets to the exact same state in milliseconds and records every step so a run can be replayed exactly. This quarter adds injected real-world trouble and a grader that checks what the agent actually changed rather than what it says it did. It is for agent engineers and eval researchers working in TypeScript/Node who want repeatable end-to-end tests.
 
 ![A small synthetic company on a rehearsal stage: help desk, warehouse and ledger, with an agent robot walking between them (illustration, not a screenshot)](docs/assets/tanduna/cover.jpg)
 ## Why It Matters
