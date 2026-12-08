@@ -1,0 +1,22 @@
+{
+  "name": "rehearsal-worlds",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An open practice world and reproducible benchmark where AI agents learn, fail, replay, and are scored before touching a real business.",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "validate:quests": "node scripts/validate-quests.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.4"
+  }
+}
