@@ -2,7 +2,7 @@
 
 **A free, open flight simulator for business AI agents.** Before an agent touches a real help desk, order ledger, warehouse or approval queue, rehearse it here: a small synthetic company that resets to the exact same state in milliseconds, throws real-world trouble at the agent, records every step, and grades what the agent actually changed rather than what it says it did. It is for agent engineers and eval researchers working in TypeScript/Node who want repeatable end-to-end tests.
 
-![A small synthetic company on a rehearsal stage: help desk, warehouse and ledger, with an agent robot walking between them (illustration, not a screenshot)](docs/assets/cover.jpg)
+![A small synthetic company on a rehearsal stage: help desk, warehouse and ledger, with an agent robot walking between them (illustration, not a screenshot)](docs/assets/tanduna/cover.jpg)
 ## Why It Matters
 
 Teams today either freeze and never ship autonomous workflows, or deploy agents verified only by vibe checks—discovering duplicate refunds, permission bypasses, and corrupted records in production. Over 12 months, Rehearsal Worlds replaces hope with an auditable engineering gate: sub-50ms deterministic TypeScript company worlds, 6+ multi-app business domains, adversarial fault and prompt-injection packs, a live hosted synthetic playground, and a reproducible public benchmark with held-out policy variations that resist memorization. Read the 5-year, 3-year and 12-month picture and the quarter-by-quarter plan in [ROADMAP.md](ROADMAP.md) (machine-readable: [tanduna/roadmap.json](tanduna/roadmap.json)).
@@ -75,4 +75,4 @@ Contribute via **[Tanduna](https://tanduna.com/projects/rehearsal-worlds)** or d
 
 ## License
 
-Published under [GNU AGPL-3.0](LICENSE). See [docs/assets/IMAGES.md](docs/assets/IMAGES.md) and [assets/README.md](assets/README.md) for image provenance.
+Published under [GNU AGPL-3.0](LICENSE). See [docs/assets/tanduna/IMAGES.md](docs/assets/tanduna/IMAGES.md) and [assets/README.md](assets/README.md) for image provenance.

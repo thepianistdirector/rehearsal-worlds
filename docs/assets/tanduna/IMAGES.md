@@ -1,6 +1,6 @@
 # Project images
 
-Illustrations for the Tanduna project page and the README. All four are illustrative only: no text, logos or real people, and none is a screenshot of the current build.
+Illustrations for the Tanduna project page and the README. `images.json` lists them for upload (cover first). All four are illustrative only: no text, logos or real people, and none is a screenshot of the current build.
 
 Tool: OpenAI Codex built-in image generation (`image_gen`), run through the maintainer's pooled Codex CLI on 2026-12-08. Originals were 1672×941 PNG; the files here are 1280×720 JPEG (quality 80).
 
