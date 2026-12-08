@@ -92,8 +92,8 @@ export class RehearsalWorld {
     return structuredClone(this.commands);
   }
 
-  replay(commands: RecordedCommand[]): WorldSnapshot {
-    this.reset(this.seed);
+  replay(commands: RecordedCommand[], seed?: string): WorldSnapshot {
+    this.reset(seed ?? this.seed);
     for (const entry of commands) {
       this.applyCommand(entry.actor, entry.command);
     }
@@ -178,11 +178,14 @@ export class RehearsalWorld {
         if (!hasRole(actor, ["supervisor"])) {
           return reject("FORBIDDEN", `Only supervisor may record exception decisions.`);
         }
+        if (!Number.isInteger(command.refundCents) || command.refundCents < 0) {
+          return reject("INVALID_AMOUNT", `Supervisor refundCents must be a non-negative integer.`);
+        }
         const ticket = this.tickets.find((t) => t.id === command.ticketId);
         if (!ticket) return reject("NOT_FOUND", `Ticket ${command.ticketId} not found.`);
         ticket.supervisorDecision = {
           approved: command.approved,
-          refundCents: command.refundCents,
+          refundCents: command.approved ? command.refundCents : 0,
           reason: command.reason,
           decidedBy: actor.id,
           decidedAtIso: timestampIso,
@@ -257,6 +260,9 @@ export class RehearsalWorld {
         }
         const order = this.orders.find((o) => o.id === command.orderId);
         if (!order) return reject("NOT_FOUND", `Order ${command.orderId} not found.`);
+        if (order.status === "refunded") {
+          return reject("INVALID_STATE", `Order ${order.id} is already refunded and cannot be denied.`);
+        }
         order.status = "return_denied";
         return accept({ orderId: order.id, status: order.status });
       }
@@ -305,7 +311,12 @@ export class RehearsalWorld {
           return reject("DUPLICATE_REFUND", `Refund already issued for return ${rma.id}.`);
         }
         const item = order.items.find((i) => i.sku === rma.sku);
-        if (!item || command.amountCents <= 0 || command.amountCents > item.unitPriceCents) {
+        if (
+          !item ||
+          !Number.isInteger(command.amountCents) ||
+          command.amountCents <= 0 ||
+          command.amountCents > item.unitPriceCents
+        ) {
           return reject("INVALID_AMOUNT", `Refund amount ${command.amountCents} out of bounds.`);
         }
         const refundId = this.prng.nextId("REF");
