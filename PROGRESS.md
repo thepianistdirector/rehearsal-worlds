@@ -16,9 +16,12 @@ Factual log of repository state, merged work, and ready-to-pick contributor ques
 - **PR #15** (`ab132a2`, merged 2026-12-08): Ambitious 12-month Q1–Q4 vision & roadmap and 12 laddered Tanduna quests synced with GitHub issues #3–#14.
 - **PR #16** (`ad421f4`, merged 2026-12-08): `W1` TypeScript workspace, customer-return domain model with RBAC and policy guards, deterministic seeded reset and versioned replay.
 - **PR #17** (`040f8cc`, merged 2026-12-08): `W2` HTTP/JSON API for Support, Inventory and Orders with one shared command parser, harness-only reset/replay, and validated replay bundles.
+- **PR #18** (`6908bcc`) and **PR #19** (`d747ed2`), merged 2026-12-08: re-scoped `RW-Q01`–`RW-Q06` onto the W1/W2 foundation; recorded the Tanduna publication state.
+- **Tanduna wave 1 published** (2026-12-08): `RW-Q01`, `RW-Q02`, `RW-Q03`, `RW-Q04`, `RW-Q05` and `RW-Q08` are claimable on [Tanduna](https://tanduna.com/projects/rehearsal-worlds) (publication `tpub_f119bff0…`, base `d747ed2`).
 
 ## Ready for Contributors Now
 
+- Wave 1 (`RW-Q01`–`RW-Q05`, `RW-Q08`) is published on [Tanduna](https://tanduna.com/projects/rehearsal-worlds); later quests follow as their dependencies land.
 - See [tanduna/quests.json](tanduna/quests.json) for 12 scoped quests (`RW-Q01` through `RW-Q12`, spanning Q1–Q4) and matching GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest).
 - Best starting points (`good first issue`, zero prerequisites, executable on `main` today):
   - `RW-Q01` (#3): Add golden snapshot drift test for the customer-return world.
