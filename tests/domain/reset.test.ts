@@ -63,4 +63,17 @@ describe("deterministic reset and replay (W1-T2)", () => {
     const replayed = world.replay(recordedCommands);
     expect(JSON.stringify(replayed)).toBe(mutatedJson);
   });
+
+  it("resets the canonical customer-return fixture in under 50ms median across 100 runs", () => {
+    const world = createCustomerReturnWorld("seed-perf");
+    const samplesMs: number[] = [];
+    for (let i = 0; i < 100; i += 1) {
+      const start = performance.now();
+      world.reset(`seed-perf-${i}`);
+      samplesMs.push(performance.now() - start);
+    }
+    samplesMs.sort((a, b) => a - b);
+    const medianMs = samplesMs[Math.floor(samplesMs.length / 2)]!;
+    expect(medianMs).toBeLessThan(50);
+  });
 });
