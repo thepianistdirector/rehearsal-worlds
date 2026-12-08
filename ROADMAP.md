@@ -1,49 +1,73 @@
-# Rehearsal Worlds roadmap
+# Rehearsal Worlds Roadmap
 
-This is a public planning repository. There is no product implementation or playable build yet. The image is an AI-generated vision reference, not a screenshot. All waves and tasks are proposed; no completed work, community approval or funding is implied.
+Rehearsal Worlds is an open-source practice environment where AI agents can execute, fail, replay, and be scored on realistic multi-app business workflows before touching a real company.
 
-The order reflects dependencies, not calendar commitments. Each wave advances only when its stated outcome is demonstrated and a maintainer accepts the next scope. Capacity targets are hypotheses to test.
+## 12-Month North Star
 
-## W1 — One company you can reset
+Build two tightly coupled layers on one open core (`owner: 2026-12-08-rehearsal-worlds-rehearsal-worlds-north-star-ee2155`):
 
-Specify a complete business scenario and its ground truth.
+1. **Extensible practice-world platform:** CLI, minimal shared UI, scenario packs, state-based outcome evaluators, and controlled fault injection so engineering teams can test business agents in CI before production.
+2. **Open public business-agent benchmark:** Reproducible evaluations across agent frameworks and model versions, backed by a transparent leaderboard and held-out scenario variations that resist benchmark memorization.
 
-- **W1-T1: Model the customer-return world.** Define support, inventory, order records, roles and allowed outcomes using synthetic data.
-- **W1-T2: Define repeatable world reset.** Specify seeds, clocks, identities and initialization boundaries.
+## First Users and Contributors
 
-## W2 — A working rehearsal environment
+Optimized first for **agent engineering teams and eval researchers working in TypeScript/Node** who need repeatable, end-to-end workflow tests without external SaaS accounts or real customer records (`owner: 2026-12-08-rehearsal-worlds-rehearsal-worlds-first-users-6f95e4`).
 
-Build the reference world and observation surface.
+## First Release (v0.1) Proof Target
 
-- **W2-T1: Implement the three application modules.** Create usable synthetic support, stock and order interfaces and APIs.
-- **W2-T2: Implement reset and event replay.** Capture enough state transitions to reconstruct what occurred.
+v0.1 ships the complete **customer-return scenario** across three synthetic application modules (**Support**, **Inventory**, **Orders**) in TypeScript (`owner: 2026-12-08-rehearsal-worlds-rehearsal-worlds-first-release-14bdd7`):
 
-## W3 — Score the work, not the performance
+- Shared HTTP/JSON API and minimal Web UI operating on the exact same backend state and role-based permissions.
+- Deterministic seeded reset and ordered event replay so any run can be inspected and reproduced with zero cross-run contamination.
+- Independent state-based outcome evaluator that fails persuasive-but-wrong agent answers, duplicate effects, incomplete workflows, and unauthorized actions.
 
-Make success and failure independently checkable.
+## Explicit Out of Scope (Current Stage)
 
-- **W3-T1: Build outcome evaluators.** Check final state, authorization, duplicate effects and incomplete work.
-- **W3-T2: Add controlled fault injection.** Introduce stale records, interruptions, conflicting instructions and service failures.
+- Live connectors to production SaaS tools (Zendesk, Shopify, Stripe, ERPs, etc.).
+- Importing real customer or production organizational data (`owner: 2026-12-08-rehearsal-worlds-rehearsal-worlds-out-of-scope-22c037`).
+- Claiming that passing a synthetic world proves production safety.
 
-## W4 — Teams can author their own worlds
+*Note:* An early **hosted cloud demo** running purely synthetic worlds is explicitly in scope once v0.1 runs reliably locally (`owner: 2026-12-08-rehearsal-worlds-rehearsal-worlds-out-of-scope-22c037`).
 
-Turn the fixture into an extensible product.
+---
 
-- **W4-T1: Publish a scenario and app module kit.** Document state models, interfaces, seed data and evaluator extensions.
-- **W4-T2: Build private world authoring.** Allow teams to model policies with synthetic or explicitly approved data.
+## Milestones
 
-## W5 — Comparable across agents and versions
+Milestones advance only when their observable outcomes are verified in code and tests.
 
-Make evaluations reproducible without encouraging benchmark gaming.
+### M0 — Contributor-Ready Launch Foundation
+**Observable outcomes:**
+- Repository has an owner-aligned roadmap, `AGENTS.md`, `CONTRIBUTING.md`, `PROGRESS.md`, `BLOCKERS.md`, and `AGPL-3.0` license detection.
+- 11 scoped Tanduna quests live in `tanduna/quests.json` and matching GitHub issues, validated in CI by `node scripts/validate-quests.mjs`.
 
-- **W5-T1: Connect two agent runners.** Record budgets, tool access, environment versions and run conditions.
-- **W5-T2: Test unseen scenario variations.** Create held-out variations and evaluate transfer across policy changes.
+### W1 — One Company You Can Reset (v0.1 Foundation)
+**Observable outcomes:**
+- Synthetic customer-return domain model defines Support tickets, Inventory items, Orders, RBAC roles, and return policies covering three canonical cases: ordinary eligible return, ineligible return, and ambiguous policy escalation.
+- Two resets with the same world version and seed produce byte-identical initial state snapshots and clean event logs without external services.
 
-## W6 — A maintained laboratory of work
+### W2 — A Working Rehearsal Environment (v0.1 Runtime)
+**Observable outcomes:**
+- Support, Inventory, and Orders expose shared HTTP/JSON APIs and a minimal Web UI using identical RBAC enforcement (`403` on unauthorized actions in both paths).
+- Any run can be reset in one click or API call, its consequential events replayed in order to reconstruct state, and failed runs leave zero residual state.
 
-Prove practical value and keep worlds current.
+### W3 — Score the Work, Not the Performance (v0.1 Evaluator & Faults)
+**Observable outcomes:**
+- State-based outcome evaluator scores terminal records, authorization compliance, duplicate effects, and workflow completeness; persuasive-but-wrong agent claims fail deterministically.
+- Controlled fault injector introduces reproducible stale reads, transient module timeouts, duplicate deliveries, and conflicting updates, separating `agent_error`, `environment_error`, and `unsupported_case`.
 
-- **W6-T1: Pilot continuous workflow regression.** Run a consented team's agent against versioned scenarios after changes.
-- **W6-T2: Publish world maintenance and cost guidance.** Measure runtime cost, reset reliability and module maintenance effort.
+### W4 — Teams Can Author Their Own Worlds & Hosted Demo
+**Observable outcomes:**
+- Documented scenario and app-module kit lets a contributor add a second business world without modifying the core runner; malformed modules fail validation before execution.
+- Optional read-safe hosted cloud demo exposes the synthetic customer-return sandbox with per-session reset.
 
-See [TASKS.md](TASKS.md) for observable acceptance criteria.
+### W5 — Public Benchmark, Multi-Runner Harness & Held-Out Variations
+**Observable outcomes:**
+- At least two independent agent runners execute against the same scenario/evaluator contract, disclosing budgets, retries, tool access, and incomplete runs.
+- Public training scenarios and held-out policy variations remain strictly separated; shortcut/memorized traces fail varied scenarios, feeding a reproducible leaderboard format.
+
+### W6 — Continuous Workflow Regression Laboratory
+**Observable outcomes:**
+- CI action/CLI workflow catches known workflow regressions before deployment and traces failures to scenario version, seed, fault profile, and state diff.
+- Published maintenance, runtime-cost, and simulation-to-reality limitation guidance lets an independent operator reproduce published benchmark runs.
+
+See [tanduna/quests.json](tanduna/quests.json) for contributor-ready quests and [TASKS.md](TASKS.md) for the original detailed wave contracts.

@@ -1,0 +1,32 @@
+name: CI
+
+# Public open-source repository: explicitly authorized by owner to run on free
+# GitHub-hosted ubuntu-latest runners ($0, zero InstaBox starts)
+# (owner: 2026-12-08-rehearsal-worlds-rehearsal-worlds-ci-runner-3ddaf4).
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate repository contracts and Tanduna quests
+        run: node scripts/validate-quests.mjs
+
+      - name: Install, typecheck, and test TypeScript workspace (when present)
+        if: hashFiles('package.json') != ''
+        run: |
+          npm ci
+          npm run typecheck
+          npm test

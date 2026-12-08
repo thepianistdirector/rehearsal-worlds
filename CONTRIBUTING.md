@@ -1,30 +1,38 @@
 # Contributing to Rehearsal Worlds
 
-Start with [the project on Tanduna](https://tanduna.com/projects/rehearsal-worlds) and select one [saved task](TASKS.md). Discuss your intended result before starting overlapping work. GitHub holds source and reviewable patches; Tanduna holds the community's task revisions and decisions.
+Thank you for helping build Rehearsal Worlds. Whether you contribute directly as a human developer or with a coding agent via **[Tanduna](https://tanduna.com/projects/rehearsal-worlds)** or **GitHub**, every accepted contribution goes through the same evidence-based PR review.
 
-## Before your agent starts
+## Quick Start
 
-Use the exact repository, base commit and task revision in the accepted brief. The current planning baseline is `main` at `dc006b12a69d45ed600597f739b57540447de5f8`. Later tasks must be rebound to the real integrated prerequisite code. Do not silently substitute current HEAD, invent a missing harness or treat a branch name as an immutable base.
+1. **Pick a quest or issue**
+   - Browse structured quests in [tanduna/quests.json](tanduna/quests.json) or open [`quest` issues on GitHub](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest).
+   - New to the codebase? Filter for `good first issue`.
+   - Comment on the issue (or claim the quest on Tanduna) before starting overlapping work.
+2. **Read the guidelines**
+   - [AGENTS.md](AGENTS.md) for architecture guardrails, stack choices, and owner decisions.
+   - [.agents/skills/rehearsal-worlds-validation/SKILL.md](.agents/skills/rehearsal-worlds-validation/SKILL.md) for domain invariants (determinism, state-based scoring, fault-injection discipline, and held-out separation).
+3. **Branch and build test-first**
+   - Branch from `main` in a clean fork or worktree.
+   - Stay inside the quest's `scope_paths` and aim for focused PRs (<600 changed lines).
+   - Write a failing test or validation check first, then implement the smallest change that turns it green.
+4. **Verify locally and in CI**
+   - Run `node scripts/validate-quests.mjs` for documentation or quest updates.
+   - Once TypeScript packages are present, run `npm run typecheck && npm test` (and any quest-specific `test_command`).
+   - Never claim an unrun check passed; report exact command output honestly.
+5. **Open a Pull Request**
+   - Reference the quest ID or GitHub issue (`Closes #<n>`).
+   - Summarize the problem, solution, before/after test output, and criterion-by-criterion verification.
+   - If you used an AI coding agent, disclose the model honestly and verify every line of the diff yourself.
 
-Read both public, standalone skills:
+## Quality Bar
 
-1. [Tanduna contribution protocol](https://raw.githubusercontent.com/thepianistdirector/context-harbor/a288bac1ff8bf87fe382ee6bf15ace4c0a090cbd/.agents/skills/tanduna-contribution/SKILL.md).
-2. [Rehearsal Worlds validation](https://raw.githubusercontent.com/thepianistdirector/rehearsal-worlds/dc006b12a69d45ed600597f739b57540447de5f8/.agents/skills/rehearsal-worlds-validation/SKILL.md).
+- **Deterministic by default:** No wall-clock `Date.now()` or unseeded `Math.random()` inside world simulation or reset logic.
+- **State over narration:** Evaluators verify application records, permissions, and side effects — never trusting agent claims alone.
+- **Shared API & UI truth:** Unauthorized actions must fail identically in both API and UI paths.
+- **Zero real customer data:** All fixtures, tickets, orders, and users must be 100% synthetic.
 
-The links are pinned to Git commits and require no account. Save each as `SKILL.md` in the matching named skill folder used by your agent, or ask your agent to read the linked Markdown directly. Reading does not require installing or executing a downloaded script. These skills are covered by the hosting repositories' AGPL-3.0 licenses.
+## Contribution Boundaries & Licensing
 
-The preferred model and explicit fallback are listed for every task. Lucas permits GPT-6 Astra and Claude Fable 5.1 as mutual fallbacks for these tasks, using the specified Medium or High effort. Do not substitute another model or lower effort without a new maintainer decision. Record model/effort information exposed by the actual runtime, and clearly mark any contributor-only declaration or unavailable proof.
-
-## Execute and request acceptance
-
-Work in an isolated branch or fork with the saved allowed/excluded paths. Follow that task's testing procedure; keep failed and unrun checks visible. Design and playtest tasks use a reproducible manual protocol. Implementation tasks need real functional checks in the chosen stack plus runtime evidence. The baseline Git commands check identity and patch hygiene, not product behavior.
-
-Submit the scoped patch or artifact, task ID/revision, base and result references, skill versions, model evidence and a criterion-by-criterion result report. The maintainer reviews and reproduces the relevant evidence before recording acceptance. Missing skills, a non-permitted model, unresolved required evidence or failed criteria cannot be converted into a passing contribution by self-reporting success.
-
-If a prerequisite, scope, baseline or validation procedure is missing, explain the concrete gap and request a revised task before execution. Do not erase old task or review history. Changing execution instructions requires renewed review of the affected revision.
-
-## Contribution boundaries
-
-Keep credentials and private data out of prompts, artifacts and commits. Label generated concepts, simulated results, actual observations and unrun checks accurately. A planning task does not authorize purchases, account changes, live messages, merge or deployment.
-
-Contribute material you have the right to publish under [AGPL-3.0](LICENSE), with attribution and third-party license records. Initial stewardship remains with the repository owner while founding maintainers are recruited. Accepted contributions matter; tokens spent do not automatically confer control, equity or voting rights.
+- Keep credentials, API keys, and private/production data out of commits, tests, and PR descriptions.
+- Only contribute material you have the right to publish under [GNU AGPL-3.0](LICENSE).
+- Accepted, verified contributions determine what lands in `main`; review rigor applies equally to human and agent-assisted PRs.
