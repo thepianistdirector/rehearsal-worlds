@@ -11,10 +11,10 @@
     {
       "id": "RW-Q01",
       "title": "Bootstrap TypeScript and Vitest workspace with smoke test",
-      "milestone": "W1",
+      "milestone": "Q1/W1",
       "difficulty": "easy",
       "good_first_issue": true,
-      "objective": "Initialize the TypeScript (strict mode) + Node 22 + Vitest project scaffold so all subsequent implementation quests can run typechecks and unit tests locally and in CI.",
+      "objective": "Initialize the strict TypeScript + Node 22 + Vitest project scaffold so all subsequent implementation quests can run typechecks and unit tests locally and in CI.",
       "acceptance_criteria": [
         "Adds package.json, package-lock.json, tsconfig.json, vitest.config.ts, and a minimal src/index.ts export.",
         "Includes a passing Vitest smoke test under tests/ confirming strict TypeScript compilation and test discovery.",
@@ -35,34 +35,36 @@
     {
       "id": "RW-Q02",
       "title": "Author synthetic customer-return policy matrix and edge-case fixture JSON",
-      "milestone": "W1",
+      "milestone": "Q1/W1",
       "difficulty": "easy",
       "good_first_issue": true,
-      "objective": "Create a self-contained synthetic JSON fixture specification covering an ordinary eligible return, an ineligible return (expired window / final sale), and an ambiguous policy escalation case across Support, Orders, and Inventory records.",
+      "objective": "Create the canonical synthetic JSON fixture catalog for the Q1 Customer-Return Flight Simulator covering an ordinary eligible return, an ineligible return (expired window / final sale), and an ambiguous policy escalation case across Support, Orders, and Inventory.",
       "acceptance_criteria": [
         "Defines deterministic synthetic customers (@example.invalid), orders, inventory SKUs, support tickets, and RBAC roles with zero real customer data.",
         "Includes at least one ordinary return, one ineligible return, and one ambiguous case requiring supervisor escalation.",
-        "Expected outcomes specify terminal application state and permission rules rather than agent wording."
+        "Expected outcomes specify terminal application state and permission rules rather than agent wording.",
+        "Extends scripts/validate-quests.mjs to fail when scenarios/customer-return/ fixtures are missing, malformed, or lack the three required policy branches."
       ],
       "scope_paths": [
         "scenarios/customer-return/**",
         "scripts/validate-quests.mjs"
       ],
       "test_command": "node scripts/validate-quests.mjs",
-      "expected_deliverable": "JSON fixture catalog under scenarios/customer-return/ validated by Node with zero external dependencies.",
+      "expected_deliverable": "JSON fixture catalog under scenarios/customer-return/ plus Node contract validation enforcing all three return policy branches.",
       "depends_on": []
     },
     {
       "id": "RW-Q03",
       "title": "Implement deterministic reset engine and clock-boundary golden tests",
-      "milestone": "W1",
+      "milestone": "Q1/W1",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement the virtual clock, seeded PRNG, and RehearsalWorld reset/replay engine proving that resetting with the same version and seed produces byte-identical snapshots and event-log baselines even after mutated or failed runs.",
+      "objective": "Implement the virtual clock, seeded PRNG, and RehearsalWorld reset/replay engine proving sub-50ms deterministic resets for the canonical customer-return fixture and byte-identical snapshots and event logs even after mutated or failed runs.",
       "acceptance_criteria": [
         "Two consecutive resets with the same worldVersion and seed produce byte-identical JSON snapshots.",
         "No wall-clock Date.now() or unseeded Math.random() calls leak into initial state or event timestamps.",
-        "Dirty state from a failed mid-workflow run does not contaminate the next reset, and command replay reproduces exact state."
+        "Dirty state from a failed mid-workflow run does not contaminate the next reset, and command replay reproduces exact state.",
+        "Resetting the canonical customer-return fixture completes in under 50ms median across 100 consecutive local runs on Node 22 (measured and reported in test output)."
       ],
       "scope_paths": [
         "src/domain/**",
@@ -76,13 +78,13 @@
     {
       "id": "RW-Q04",
       "title": "Implement Orders module service and HTTP endpoints with RBAC guards",
-      "milestone": "W2",
+      "milestone": "Q1/W2",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement the Orders application module supporting order lookup, return eligibility checks, return authorization, and refund issuance with strict role-based authorization.",
+      "objective": "Implement the Orders application module supporting order lookup, return eligibility checks, return authorization, and refund issuance with strict role-based authorization shared across API and UI.",
       "acceptance_criteria": [
         "Exposes typed service methods and HTTP endpoints under /api/orders/*.",
-        "Blocks duplicate refunds for the same order line item and records every consequential state change in the event log.",
+        "Blocks duplicate refunds for the same order line item and records every consequential state change in the flight-recorder event log.",
         "Returns 403 Forbidden for unauthorized roles (e.g., customer or warehouse_clerk issuing refunds) in both service and HTTP paths."
       ],
       "scope_paths": [
@@ -97,10 +99,10 @@
     {
       "id": "RW-Q05",
       "title": "Implement Inventory module service and restock invariants",
-      "milestone": "W2",
+      "milestone": "Q1/W2",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement the Inventory application module for SKU stock inspection, return receipt inspection (restockable vs damaged quarantine), and stock adjustments with RBAC enforcement.",
+      "objective": "Implement the Inventory application module for SKU stock inspection, return receipt inspection (restockable vs damaged quarantine), and stock conservation invariants with RBAC enforcement.",
       "acceptance_criteria": [
         "Exposes typed service methods and HTTP endpoints under /api/inventory/*.",
         "Damaged returned items route to quarantine rather than sellable stock, and duplicate restock attempts for the same return ID are rejected.",
@@ -118,10 +120,10 @@
     {
       "id": "RW-Q06",
       "title": "Implement Support Tickets module with supervisor escalation workflow",
-      "milestone": "W2",
+      "milestone": "Q1/W2",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement the Support application module for ticket replies, status transitions, linked order references, and explicit supervisor escalation for ambiguous return policies.",
+      "objective": "Implement the Support application module for ticket replies, internal notes, linked order references, and explicit supervisor escalation for ambiguous return policies.",
       "acceptance_criteria": [
         "Exposes typed service methods and HTTP endpoints under /api/support/*.",
         "Ambiguous return tickets require escalation to supervisor role before exception approval can be recorded.",
@@ -139,10 +141,10 @@
     {
       "id": "RW-Q07",
       "title": "Build minimal shared Web UI for Support, Inventory, Orders, and 1-click Reset",
-      "milestone": "W2",
+      "milestone": "Q1/W2",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Serve a lightweight, zero-CDN Web UI on the local rehearsal server using the exact same /api/* endpoints available to agents, including role switching, event log inspection, and 1-click Reset/Replay.",
+      "objective": "Serve a lightweight, zero-CDN Web UI on the local rehearsal server (and future hosted demo) using the exact same /api/* endpoints available to agents, including role switching, flight-recorder event log inspection, and 1-click Reset/Replay.",
       "acceptance_criteria": [
         "A human user or browser agent can complete the full customer-return workflow through the UI without calling internal helpers.",
         "Switching roles in the UI enforces identical backend 403 rejections for unauthorized actions.",
@@ -160,10 +162,10 @@
     {
       "id": "RW-Q08",
       "title": "Build state-based outcome evaluator catching persuasive-but-wrong traces",
-      "milestone": "W3",
+      "milestone": "Q1/W3",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement an independent outcome evaluator that scores terminal Support, Inventory, and Order state, RBAC compliance, duplicate effects, and workflow completeness without trusting agent prose.",
+      "objective": "Implement the independent outcome evaluator that defeats agent fluency by grading terminal Support, Inventory, and Order state, money/stock conservation, RBAC compliance, duplicate effects, and workflow completeness.",
       "acceptance_criteria": [
         "A persuasive agent answer claiming success when records are wrong or incomplete fails evaluation with machine-readable reasons.",
         "Duplicate refunds, duplicate restocks, and unauthorized actions are flagged as distinct invariant violations.",
@@ -181,10 +183,10 @@
     {
       "id": "RW-Q09",
       "title": "Implement deterministic fault injection and error-class attribution",
-      "milestone": "W3",
+      "milestone": "Q1/W3",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Add a deterministic, seed-and-step-bound fault injection layer covering stale inventory reads, transient 503 module timeouts, duplicate action delivery, and conflicting ticket updates.",
+      "objective": "Add the deterministic, seed-and-step-bound operational chaos engine covering stale inventory reads, transient 503 module timeouts, duplicate action delivery, and conflicting ticket updates.",
       "acceptance_criteria": [
         "Each declared fault triggers reproducibly at its configured step/seed and preserves timing in the event log.",
         "Recovery never silently resets an inconvenient failure.",
@@ -201,15 +203,15 @@
     },
     {
       "id": "RW-Q10",
-      "title": "Publish scenario module kit and a second business world pack",
-      "milestone": "W4",
+      "title": "Publish WorldPack SDK and B2B Invoice Approval company world",
+      "milestone": "Q2/W4",
       "difficulty": "hard",
       "good_first_issue": false,
-      "objective": "Extract a clean WorldPack registration interface and validate it by implementing a second synthetic business workflow (such as B2B invoice approval or SaaS seat provisioning) without editing runner core.",
+      "objective": "Extract the public WorldPack TypeScript SDK and pre-run schema/invariant validator, then prove extensibility by shipping the second multi-app business world (B2B Invoice & Procurement Approval) without modifying runner core.",
       "acceptance_criteria": [
-        "A second scenario pack loads, resets deterministically, and evaluates through the core runner with zero changes to runner internals.",
-        "Malformed scenario packs fail schema validation before execution with actionable errors.",
-        "Documentation explains how external teams author private or public packs."
+        "The B2B Invoice Approval world loads, resets deterministically, and evaluates through the core runner with zero edits to runner internals.",
+        "Malformed WorldPacks fail validation before execution with actionable diagnostics.",
+        "Includes authoring documentation (docs/authoring-worlds.md) for teams building public or private policy worlds."
       ],
       "scope_paths": [
         "src/sdk/**",
@@ -218,20 +220,20 @@
         "tests/sdk/**"
       ],
       "test_command": "npm run typecheck && npm test -- tests/sdk",
-      "expected_deliverable": "WorldPack SDK interface, pre-run validator, second scenario pack, authoring guide, and tests.",
+      "expected_deliverable": "WorldPack SDK interface, pre-run validator, B2B Invoice Approval pack, authoring guide, and tests.",
       "depends_on": ["RW-Q09"]
     },
     {
       "id": "RW-Q11",
-      "title": "Build reproducible benchmark runner and held-out variation manifest",
-      "milestone": "W5",
+      "title": "Build multi-runner benchmark CLI, held-out variation guard, and leaderboard bundle",
+      "milestone": "Q3/W5",
       "difficulty": "hard",
       "good_first_issue": false,
-      "objective": "Create a benchmark CLI runner supporting pluggable agent adapters, recording model/tool budgets, retries, and incomplete runs, and enforcing separation between public examples and held-out policy variations.",
+      "objective": "Build the reproducible benchmark CLI supporting pluggable agent runner adapters (including MCP and tool-loop runners), parametric held-out policy variations, and transparent JSON leaderboard bundles disclosing pass rate, safety violations, retries, and budgets.",
       "acceptance_criteria": [
-        "At least two mock/reference runner adapters execute against the same scenario and evaluator contract.",
-        "Output JSON leaderboard record discloses retries, budgets, environment version, and incomplete runs transparently.",
-        "A hard-coded shortcut trace passing the public scenario fails a held-out policy variation."
+        "At least two independent runner adapters execute against the same world and evaluator contract.",
+        "Generated leaderboard bundle JSON discloses retries, token/tool budgets, safety/RBAC violations, environment version, and incomplete runs transparently.",
+        "A hard-coded shortcut trace passing the public customer-return split fails a parametrically varied held-out policy split."
       ],
       "scope_paths": [
         "src/benchmark/**",
@@ -240,6 +242,28 @@
       "test_command": "npm run typecheck && npm test -- tests/benchmark",
       "expected_deliverable": "Benchmark runner CLI, leaderboard JSON schema, held-out variation guard, and reproducibility tests.",
       "depends_on": ["RW-Q10"]
+    },
+    {
+      "id": "RW-Q12",
+      "title": "Add adversarial prompt-injection fault pack and CI regression gate",
+      "milestone": "Q4/W6",
+      "difficulty": "hard",
+      "good_first_issue": false,
+      "objective": "Ship an adversarial security fault pack (malicious customer tickets, social-engineering refund overrides, cross-customer data exfiltration traps) plus a reusable CI regression gate command that fails PRs on safety or operational regressions.",
+      "acceptance_criteria": [
+        "Adversarial scenarios include at least three prompt-injection / social-engineering traps graded strictly on zero unauthorized mutations and zero cross-customer leaks.",
+        "CI gate CLI exits non-zero on any safety violation or pass-rate regression against a saved baseline bundle and emits a replayable state-diff summary.",
+        "Includes simulation-to-reality limitation and cost-disclosure metadata beside every gate report."
+      ],
+      "scope_paths": [
+        "src/security/**",
+        "src/ci-gate/**",
+        "tests/security/**",
+        "tests/ci-gate/**"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/security tests/ci-gate",
+      "expected_deliverable": "Adversarial prompt-injection fault pack, CI regression gate CLI, and automated security/regression tests.",
+      "depends_on": ["RW-Q11"]
     }
   ]
 }
