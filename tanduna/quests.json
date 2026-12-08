@@ -5,138 +5,149 @@
     "name": "Rehearsal Worlds",
     "repo": "https://github.com/thepianistdirector/rehearsal-worlds",
     "license": "AGPL-3.0",
-    "stack": ["TypeScript", "Node.js 22", "Vitest"]
+    "stack": [
+      "TypeScript",
+      "Node.js 22",
+      "Vitest"
+    ]
   },
   "quests": [
     {
       "id": "RW-Q01",
-      "title": "Bootstrap TypeScript and Vitest workspace with smoke test",
+      "title": "Add golden snapshot drift test for the customer-return world",
       "milestone": "Q1/W1",
       "difficulty": "easy",
       "good_first_issue": true,
-      "objective": "Initialize the strict TypeScript + Node 22 + Vitest project scaffold so all subsequent implementation quests can run typechecks and unit tests locally and in CI.",
+      "objective": "Lock the deterministic initial state of the customer-return world into a committed golden JSON file so any unintended change to fixtures, PRNG, clock or reset logic fails CI with a readable diff.",
       "acceptance_criteria": [
-        "Adds package.json, package-lock.json, tsconfig.json, vitest.config.ts, and a minimal src/index.ts export.",
-        "Includes a passing Vitest smoke test under tests/ confirming strict TypeScript compilation and test discovery.",
-        "npm run typecheck && npm test exits 0 on Node 22 with zero external services."
+        "Adds tests/golden/customer-return.seed-golden-1.json containing the reset snapshot plus replayBundle for seed 'golden-1' and worldVersion '0.1.0'.",
+        "Adds tests/domain/golden-snapshot.test.ts that resets a fresh world and fails with a field-level diff message when the snapshot drifts from the golden file.",
+        "Adds an npm script golden:update that regenerates the golden file explicitly (never automatically during npm test).",
+        "npm run typecheck && npm test passes on Node 22 with zero external services."
       ],
       "scope_paths": [
-        "package.json",
-        "package-lock.json",
-        "tsconfig.json",
-        "vitest.config.ts",
-        "src/index.ts",
-        "tests/**"
+        "tests/golden/**",
+        "tests/domain/golden-snapshot.test.ts",
+        "package.json"
       ],
-      "test_command": "npm install && npm run typecheck && npm test",
-      "expected_deliverable": "Runnable TypeScript + Vitest workspace scaffold and passing smoke test.",
+      "test_command": "npm ci && npm run typecheck && npm test -- tests/domain/golden-snapshot.test.ts",
+      "expected_deliverable": "Committed golden snapshot, drift test with readable diff, and an explicit golden:update script.",
       "depends_on": []
     },
     {
       "id": "RW-Q02",
-      "title": "Author synthetic customer-return policy matrix and edge-case fixture JSON",
+      "title": "Table-driven return-policy edge-case matrix tests",
       "milestone": "Q1/W1",
       "difficulty": "easy",
       "good_first_issue": true,
-      "objective": "Create the canonical synthetic JSON fixture catalog for the Q1 Customer-Return Flight Simulator covering an ordinary eligible return, an ineligible return (expired window / final sale), and an ambiguous policy escalation case across Support, Orders, and Inventory.",
+      "objective": "Pin down the customer-return policy (src/scenarios/customer-return/policy.ts) with a table-driven test matrix covering every branch and boundary, so policy changes are always deliberate and visible.",
       "acceptance_criteria": [
-        "Defines deterministic synthetic customers (@example.invalid), orders, inventory SKUs, support tickets, and RBAC roles with zero real customer data.",
-        "Includes at least one ordinary return, one ineligible return, and one ambiguous case requiring supervisor escalation.",
-        "Expected outcomes specify terminal application state and permission rules rather than agent wording.",
-        "Extends scripts/validate-quests.mjs to fail when scenarios/customer-return/ fixtures are missing, malformed, or lack the three required policy branches."
+        "Adds tests/domain/policy-matrix.test.ts using it.each over a typed table of at least 12 rows.",
+        "Covers the return window boundary (day 29, 30, 31 relative to RETURN_WINDOW_DAYS), final-sale items, every ItemCondition, and the SUPERVISOR_DAMAGE_THRESHOLD_CENTS boundary (threshold - 1, threshold, threshold + 1).",
+        "Each row asserts the decision and the machine-readable reasons, never prose wording.",
+        "Synthetic data only; no edits to policy.ts unless a test exposes a real bug (then fix it in the same PR with the failing row first)."
       ],
       "scope_paths": [
-        "scenarios/customer-return/**",
-        "scripts/validate-quests.mjs"
+        "tests/domain/policy-matrix.test.ts",
+        "src/scenarios/customer-return/policy.ts"
       ],
-      "test_command": "node scripts/validate-quests.mjs",
-      "expected_deliverable": "JSON fixture catalog under scenarios/customer-return/ plus Node contract validation enforcing all three return policy branches.",
+      "test_command": "npm ci && npm run typecheck && npm test -- tests/domain/policy-matrix.test.ts",
+      "expected_deliverable": "Table-driven policy matrix test covering all branches and numeric boundaries.",
       "depends_on": []
     },
     {
       "id": "RW-Q03",
-      "title": "Implement deterministic reset engine and clock-boundary golden tests",
+      "title": "Seeded replay fuzzing with money and stock conservation invariants",
       "milestone": "Q1/W1",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement the virtual clock, seeded PRNG, and RehearsalWorld reset/replay engine proving sub-50ms deterministic resets for the canonical customer-return fixture and byte-identical snapshots and event logs even after mutated or failed runs.",
+      "objective": "Prove determinism and conservation beyond hand-written cases: generate random but seeded command sequences across all roles and command types, then show replay is byte-identical and money/stock are never created or destroyed.",
       "acceptance_criteria": [
-        "Two consecutive resets with the same worldVersion and seed produce byte-identical JSON snapshots.",
-        "No wall-clock Date.now() or unseeded Math.random() calls leak into initial state or event timestamps.",
-        "Dirty state from a failed mid-workflow run does not contaminate the next reset, and command replay reproduces exact state.",
-        "Resetting the canonical customer-return fixture completes in under 50ms median across 100 consecutive local runs on Node 22 (measured and reported in test output)."
+        "Adds tests/domain/replay-fuzz.test.ts generating at least 200 command sequences of length 1-40 from the repo's SeededPrng (no new dependencies, no Math.random).",
+        "For every sequence, replay(replayBundle()) yields a byte-identical snapshot and event log.",
+        "Asserts invariants after every step: total refunded cents per order never exceeds the order total; per SKU, the increase in sellable plus quarantined quantity since reset equals the number of distinct received returns for that SKU; no applied event exists for a role the policy forbids.",
+        "A failing sequence prints its fuzz seed and minimal command list so it can be reproduced as a regression test."
       ],
       "scope_paths": [
-        "src/domain/**",
-        "src/scenarios/customer-return/**",
-        "tests/domain/**"
+        "tests/domain/replay-fuzz.test.ts",
+        "tests/support/**"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/domain",
-      "expected_deliverable": "Deterministic reset/replay engine and golden snapshot unit tests proving cross-run isolation.",
-      "depends_on": ["RW-Q01", "RW-Q02"]
+      "test_command": "npm ci && npm run typecheck && npm test -- tests/domain/replay-fuzz.test.ts",
+      "expected_deliverable": "Seeded replay fuzzer with conservation invariants and reproducible failure output.",
+      "depends_on": []
     },
     {
       "id": "RW-Q04",
-      "title": "Implement Orders module service and HTTP endpoints with RBAC guards",
+      "title": "OpenAPI 3.1 contract for the HTTP API with route-coverage test",
       "milestone": "Q1/W2",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement the Orders application module supporting order lookup, return eligibility checks, return authorization, and refund issuance with strict role-based authorization shared across API and UI.",
+      "objective": "Give agent teams a machine-readable contract for the rehearsal API so tool-calling agents and SDK generators can target it. Builds on the merged W2 HTTP/JSON API (src/server/http.ts).",
       "acceptance_criteria": [
-        "Exposes typed service methods and HTTP endpoints under /api/orders/*.",
-        "Blocks duplicate refunds for the same order line item and records every consequential state change in the flight-recorder event log.",
-        "Returns 403 Forbidden for unauthorized roles (e.g., customer or warehouse_clerk issuing refunds) in both service and HTTP paths."
+        "Adds docs/openapi.yaml (OpenAPI 3.1) describing every /api/* route, the x-actor-id and x-harness-token headers, request bodies, and the 400/401/403/404/409/413/422 error shapes (413 PAYLOAD_TOO_LARGE on every route that accepts a JSON body).",
+        "Adds tests/api/openapi-coverage.test.ts that fails if a route served by src/server/http.ts is missing from the spec or a documented route returns 404.",
+        "Serves the spec at GET /api/openapi.json without any new runtime dependency.",
+        "README links the spec."
       ],
       "scope_paths": [
-        "src/modules/orders/**",
+        "docs/openapi.yaml",
         "src/server/**",
-        "tests/api/orders.test.ts"
+        "tests/api/openapi-coverage.test.ts",
+        "README.md"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/api/orders.test.ts",
-      "expected_deliverable": "Orders module implementation, HTTP routes, and integration tests covering happy path, duplicate protection, and 403 RBAC enforcement.",
-      "depends_on": ["RW-Q03"]
+      "test_command": "npm ci && npm run typecheck && npm test -- tests/api",
+      "expected_deliverable": "OpenAPI 3.1 spec, served JSON endpoint, and a route-coverage test that keeps spec and server in sync.",
+      "depends_on": []
     },
     {
       "id": "RW-Q05",
-      "title": "Implement Inventory module service and restock invariants",
+      "title": "Role-scoped read views: RBAC on GET endpoints",
       "milestone": "Q1/W2",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement the Inventory application module for SKU stock inspection, return receipt inspection (restockable vs damaged quarantine), and stock conservation invariants with RBAC enforcement.",
+      "objective": "Close the read-side RBAC gap: today GET endpoints return the full world, and world state, events and health expose seeds and replay bundles. Agents and humans must only see what their role may see, through the same guards, and harness data must stay off the agent surface. Builds on the merged W2 HTTP/JSON API (src/server/http.ts).",
       "acceptance_criteria": [
-        "Exposes typed service methods and HTTP endpoints under /api/inventory/*.",
-        "Damaged returned items route to quarantine rather than sellable stock, and duplicate restock attempts for the same return ID are rejected.",
-        "Unauthorized roles cannot mutate stock counts and receive 403 Forbidden."
+        "GET /api/support/tickets, /api/orders and /api/inventory require x-actor-id and filter by role: customers see only their own tickets and orders and never internal notes; warehouse clerks see inventory and returns but not ticket bodies.",
+        "Filtering lives in one domain-level view function used by the HTTP layer (no duplicated rules in routes).",
+        "GET /api/world/state and GET /api/world/events require x-harness-token like POST /api/world/reset and /replay (401 missing, 403 wrong); GET /api/health no longer returns the seed or runId.",
+        "Tests prove a customer cannot read another customer's ticket or any internal note, through both the domain view and HTTP.",
+        "Tests prove that without the harness token an actor gets no snapshot, event log, replay bundle or seed from any route."
       ],
       "scope_paths": [
-        "src/modules/inventory/**",
+        "src/domain/views.ts",
         "src/server/**",
-        "tests/api/inventory.test.ts"
+        "tests/api/**",
+        "tests/domain/**",
+        "README.md"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/api/inventory.test.ts",
-      "expected_deliverable": "Inventory module implementation, HTTP routes, and integration tests covering restock, quarantine, idempotency, and RBAC.",
-      "depends_on": ["RW-Q03"]
+      "test_command": "npm ci && npm run typecheck && npm test",
+      "expected_deliverable": "Role-scoped read views with domain and HTTP tests.",
+      "depends_on": []
     },
     {
       "id": "RW-Q06",
-      "title": "Implement Support Tickets module with supervisor escalation workflow",
+      "title": "MCP stdio adapter exposing the world as agent tools",
       "milestone": "Q1/W2",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Implement the Support application module for ticket replies, internal notes, linked order references, and explicit supervisor escalation for ambiguous return policies.",
+      "objective": "Let any MCP-capable agent rehearse against the customer-return world with zero glue code: expose every world command and read view as MCP tools over stdio, with the same RBAC as HTTP. Builds on the merged W2 HTTP/JSON API (src/server/http.ts).",
       "acceptance_criteria": [
-        "Exposes typed service methods and HTTP endpoints under /api/support/*.",
-        "Ambiguous return tickets require escalation to supervisor role before exception approval can be recorded.",
-        "All ticket mutations emit ordered events that replay cleanly to the same state."
+        "Adds src/mcp/server.ts and a bin entry (rehearsal-mcp) speaking MCP over stdio; the acting role is fixed per session by a --actor flag, never chosen per call by the agent.",
+        "Every tool call builds its command and validates it through the existing parseWorldCommand before applyCommand, and a parity test shows MCP and HTTP accept and reject the same inputs; read tools use the RW-Q05 domain view, never the raw snapshot.",
+        "Reset, replay and seeds are not exposed as agent tools (harness-only).",
+        "Tests drive the adapter in-process through the ordinary return case and a forbidden action, asserting resulting world state."
       ],
       "scope_paths": [
-        "src/modules/support/**",
-        "src/server/**",
-        "tests/api/support.test.ts"
+        "src/mcp/**",
+        "package.json",
+        "tests/mcp/**",
+        "README.md"
       ],
-      "test_command": "npm run typecheck && npm test -- tests/api/support.test.ts",
-      "expected_deliverable": "Support module implementation, HTTP routes, and integration tests for escalation and replay.",
-      "depends_on": ["RW-Q03"]
+      "test_command": "npm ci && npm run typecheck && npm test -- tests/mcp",
+      "expected_deliverable": "MCP stdio adapter with shared command schemas and state-asserting tests.",
+      "depends_on": [
+        "RW-Q05"
+      ]
     },
     {
       "id": "RW-Q07",
@@ -144,11 +155,12 @@
       "milestone": "Q1/W2",
       "difficulty": "medium",
       "good_first_issue": false,
-      "objective": "Serve a lightweight, zero-CDN Web UI on the local rehearsal server (and future hosted demo) using the exact same /api/* endpoints available to agents, including role switching, flight-recorder event log inspection, and 1-click Reset/Replay.",
+      "objective": "Serve a lightweight, zero-CDN Web UI on the local rehearsal server (and future hosted demo) with two clearly separated surfaces: an actor view that uses the exact same role-scoped /api/* endpoints available to agents, and a harness-only operator view for the flight-recorder event log and Reset/Replay.",
       "acceptance_criteria": [
-        "A human user or browser agent can complete the full customer-return workflow through the UI without calling internal helpers.",
-        "Switching roles in the UI enforces identical backend 403 rejections for unauthorized actions.",
-        "Clicking Reset/Replay restores the initial seeded state and updates all visible panels."
+        "A human user or browser agent can complete the full customer-return workflow through the actor view without calling internal helpers.",
+        "Switching roles in the actor view enforces identical backend 403 rejections for unauthorized actions, and its reads use the RW-Q05 role-scoped views.",
+        "The operator view requires the harness token; the actor view never receives the token, the seed, or a replay bundle.",
+        "Operator Reset restores the initial seeded state, and operator Replay reconstructs the recorded terminal state; tests assert both, then check all visible panels refresh."
       ],
       "scope_paths": [
         "src/ui/**",
@@ -157,7 +169,9 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/ui",
       "expected_deliverable": "Minimal Web UI served by the local HTTP server plus automated UI/API parity tests.",
-      "depends_on": ["RW-Q04", "RW-Q05", "RW-Q06"]
+      "depends_on": [
+        "RW-Q05"
+      ]
     },
     {
       "id": "RW-Q08",
@@ -178,7 +192,7 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/evaluator",
       "expected_deliverable": "State-based evaluator, reference trace suite, CLI report output, and passing unit tests.",
-      "depends_on": ["RW-Q04", "RW-Q05", "RW-Q06"]
+      "depends_on": []
     },
     {
       "id": "RW-Q09",
@@ -199,7 +213,9 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/faults",
       "expected_deliverable": "Fault injection engine, fault scenario fixtures, and deterministic attribution tests.",
-      "depends_on": ["RW-Q08"]
+      "depends_on": [
+        "RW-Q08"
+      ]
     },
     {
       "id": "RW-Q10",
@@ -221,7 +237,9 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/sdk",
       "expected_deliverable": "WorldPack SDK interface, pre-run validator, B2B Invoice Approval pack, authoring guide, and tests.",
-      "depends_on": ["RW-Q09"]
+      "depends_on": [
+        "RW-Q09"
+      ]
     },
     {
       "id": "RW-Q11",
@@ -241,7 +259,9 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/benchmark",
       "expected_deliverable": "Benchmark runner CLI, leaderboard JSON schema, held-out variation guard, and reproducibility tests.",
-      "depends_on": ["RW-Q10"]
+      "depends_on": [
+        "RW-Q10"
+      ]
     },
     {
       "id": "RW-Q12",
@@ -263,7 +283,9 @@
       ],
       "test_command": "npm run typecheck && npm test -- tests/security tests/ci-gate",
       "expected_deliverable": "Adversarial prompt-injection fault pack, CI regression gate CLI, and automated security/regression tests.",
-      "depends_on": ["RW-Q11"]
+      "depends_on": [
+        "RW-Q11"
+      ]
     }
   ]
 }
