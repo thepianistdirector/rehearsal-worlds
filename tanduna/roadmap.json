@@ -5,7 +5,7 @@
       "label": "12 months",
       "summary": "By December 2027 a team can rehearse any agent with one command, in CI or in a browser, across at least six synthetic company worlds, with real-world trouble and prompt-injection attacks switched on. They get a report that says exactly what went wrong, and the public benchmark with hidden seeds shows which agents really finish the work.",
       "goals": [
-        "One command, `rehearse run`, rehearses any MCP or HTTP agent and writes a verifiable run record and report.",
+        "One command, rehearse run, rehearses any MCP or HTTP agent and writes a verifiable run record and report.",
         "Six or more synthetic company worlds, from customer returns to invoice approval, account provisioning and claims triage.",
         "A trouble library covering outages, stale reads, duplicate deliveries, conflicting updates and prompt-injection attacks.",
         "A drop-in CI gate that fails a pull request when an agent change breaks a business rule or a safety invariant.",
@@ -40,7 +40,7 @@
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
       "theme": "Any agent can rehearse a customer return, and anyone can watch it happen",
-      "summary": "The customer-return company becomes a complete rehearsal. Agents plug in through typed tools and an MCP server; people see the same help desk, warehouse and orders screens with a flight-recorder timeline; trouble can be switched on by preset; harder returns arrive (partial returns, exchanges, questions that need a clarification). One command, `rehearse run`, rehearses an agent and writes a run record, a report and JUnit output. A demo anyone can try and release 0.2, with the world-pack contract and a second company, close the quarter.",
+      "summary": "The customer-return company becomes a complete rehearsal. Agents plug in through typed tools and an MCP server; people see the same help desk, warehouse and orders screens with a flight-recorder timeline; trouble can be switched on by preset; harder returns arrive (partial returns, exchanges, questions that need a clarification). One command, rehearse run, rehearses an agent and writes a run record, a report and JUnit output. The quarter closes with a demo anyone can try and with release 0.2, which brings the world-pack contract and a second company.",
       "goals": [
         "Any MCP or HTTP agent can rehearse a customer return through typed tools, with one command and no setup beyond Node.",
         "People watch every step in the browser: help desk, warehouse and orders screens plus a timeline they can scrub, reset and replay.",
@@ -56,7 +56,7 @@
       "summary": "The world-pack SDK becomes the way every world is built. Teams author a company world, its roles, rules and graders without touching the core, and a validator rejects broken packs before a run. Two more worlds ship (account provisioning and procurement), private policy packs let teams rehearse their own procedures with synthetic data, and a side-by-side diff shows how two runs of the same seed differ.",
       "goals": [
         "A typed world-pack SDK and validator: a new company world takes a day, not a fork.",
-        "Three or more complete worlds: customer returns, invoice approval and account provisioning with access-control traps.",
+        "Four complete worlds: customer returns, invoice approval, account provisioning with access-control traps, and procurement.",
         "Private policy packs so teams can rehearse their own procedures with synthetic data only.",
         "A side-by-side diff of two runs on the same seed and trouble schedule, for prompt, model or tool changes.",
         "A hosted synthetic playground with per-session reset, open to anyone."
