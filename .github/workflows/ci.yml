@@ -1,11 +1,13 @@
 name: CI
 
-# Public open-source repository: runs on free GitHub-hosted ubuntu-latest runners
-# ($0 cost, zero InstaBox starts per owner rule 2026-12-08-global-instabox-starts-efficiency-c7e182,
-# and works for external contributor fork PRs without modifying GitHub repo settings).
+# Runs on InstaBox runners for repo branches and GitHub-hosted ubuntu-latest for
+# external fork PRs (owner: 2026-12-07-global-instabox-ci-github-app-052958).
+# Triggered only when a PR is ready to merge or via manual dispatch to minimize
+# InstaBox starts (owner: 2026-12-08-global-instabox-starts-efficiency-c7e182).
 on:
   pull_request:
     branches: [main]
+    types: [ready_for_review, labeled]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +15,11 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.action == 'ready_for_review' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'ready-to-merge')
+    runs-on: ${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'instabox-medium' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -24,8 +30,8 @@ jobs:
       - name: Validate repository contracts and Tanduna quests
         run: node scripts/validate-quests.mjs
 
-      - name: Install, typecheck, and test TypeScript workspace (when lockfile present)
-        if: hashFiles('package-lock.json') != ''
+      - name: Install, typecheck, and test TypeScript workspace (when present)
+        if: hashFiles('package.json') != ''
         run: |
           npm ci
           npm run typecheck
