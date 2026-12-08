@@ -34,9 +34,9 @@ This target is deliberately aggressive. Hitting it requires five non-negotiable 
 
 The machine-readable version of this section is [tanduna/roadmap.json](tanduna/roadmap.json), which feeds the project page on Tanduna. Keep both in sync.
 
-- **In 5 years:** rehearsal is a standard step before any business agent goes live. Agent frameworks, model labs and companies ship with a Rehearsal Worlds score, a community library of 50+ synthetic company worlds covers most everyday back-office work, teams model their own procedures as private world packs without sharing real data, and every published score links to a replayable record anyone can check.
-- **In 3 years:** Rehearsal Worlds is the open tool teams reach for whenever an agent will change money, stock, access or customer records: 20+ community worlds on the world-pack contract, a CI gate used by hundreds of teams, a hosted playground anyone can open, a leaderboard with hidden, regularly refreshed variations, and adapters for MCP, HTTP tool calling, provider SDKs and browser agents.
 - **In 12 months (December 2027):** a team rehearses any agent with one command, in CI or in a browser, across six or more synthetic company worlds with real-world trouble and prompt-injection attacks switched on, gets a report that says exactly what went wrong, and can compare agents on a public benchmark whose hidden seeds never reach the agent.
+- **In 3 years:** Rehearsal Worlds is the open tool teams reach for whenever an agent will change money, stock, access or customer records: 20+ community worlds on the world-pack contract, a CI gate used by hundreds of teams, a hosted playground anyone can open, a leaderboard with hidden, regularly refreshed variations, and adapters for MCP, HTTP tool calling, provider SDKs and browser agents.
+- **In 5 years:** rehearsal is a standard step before any business agent goes live. Agent frameworks, model labs and companies ship with a Rehearsal Worlds score, a community library of 50+ synthetic company worlds covers most everyday back-office work, teams model their own procedures as private world packs without sharing real data, and every published score links to a replayable record anyone can check.
 
 ---
 
