@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0.0",
+  "project": {
+    "slug": "rehearsal-worlds",
+    "name": "Rehearsal Worlds",
+    "repo": "https://github.com/thepianistdirector/rehearsal-worlds",
+    "license": "AGPL-3.0",
+    "stack": ["TypeScript", "Node.js 22", "Vitest"]
+  },
+  "quests": [
+    {
+      "id": "RW-Q01",
+      "title": "Add synthetic customer-return policy matrix and edge-case fixtures",
+      "milestone": "W1",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Create a self-contained synthetic fixture set covering an ordinary eligible return, an ineligible return (expired window / final sale), and an ambiguous policy escalation case across Support, Orders, and Inventory records.",
+      "acceptance_criteria": [
+        "Fixtures define deterministic synthetic customers, orders, inventory SKUs, support tickets, and RBAC roles with zero real customer data.",
+        "Includes at least one ordinary return, one ineligible return, and one ambiguous case requiring supervisor escalation.",
+        "Expected outcomes assert terminal record state and permission checks rather than agent wording."
+      ],
+      "scope_paths": [
+        "src/scenarios/customer-return/**",
+        "tests/domain/**"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/domain",
+      "expected_deliverable": "Typed fixture definitions and unit tests validating all three return policy branches.",
+      "depends_on": []
+    },
+    {
+      "id": "RW-Q02",
+      "title": "Add deterministic reset and clock-boundary golden snapshot tests",
+      "milestone": "W1",
+      "difficulty": "easy",
+      "good_first_issue": true,
+      "objective": "Verify that resetting the customer-return world with the same version and seed produces byte-identical snapshots and event-log baselines even after mutated or failed runs.",
+      "acceptance_criteria": [
+        "Two consecutive resets with the same worldVersion and seed produce deep-equal initial state snapshots.",
+        "No wall-clock Date.now() or unseeded Math.random() calls leak into initial state or event timestamps.",
+        "Dirty state from a failed mid-workflow run does not contaminate the next reset."
+      ],
+      "scope_paths": [
+        "src/domain/reset.ts",
+        "src/domain/clock.ts",
+        "tests/domain/reset.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/domain/reset.test.ts",
+      "expected_deliverable": "Deterministic reset contract tests and golden snapshot assertions proving cross-run isolation.",
+      "depends_on": ["RW-Q01"]
+    },
+    {
+      "id": "RW-Q03",
+      "title": "Implement Orders module service and HTTP endpoints with RBAC guards",
+      "milestone": "W2",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Implement the Orders application module supporting order lookup, return eligibility checks, return authorization, and refund issuance with strict role-based authorization.",
+      "acceptance_criteria": [
+        "Exposes typed service methods and HTTP endpoints under /api/orders/*.",
+        "Blocks duplicate refunds for the same order line item and records every consequential state change in the event log.",
+        "Returns 403 Forbidden for unauthorized roles (e.g., customer or warehouse_clerk issuing refunds) in both service and HTTP paths."
+      ],
+      "scope_paths": [
+        "src/modules/orders/**",
+        "src/server/**",
+        "tests/api/orders.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/api/orders.test.ts",
+      "expected_deliverable": "Orders module implementation, HTTP routes, and integration tests covering happy path, duplicate protection, and 403 RBAC enforcement.",
+      "depends_on": ["RW-Q02"]
+    },
+    {
+      "id": "RW-Q04",
+      "title": "Implement Inventory module service and restock invariants",
+      "milestone": "W2",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Implement the Inventory application module for SKU stock inspection, return receipt inspection (restockable vs damaged quarantine), and stock adjustments with RBAC enforcement.",
+      "acceptance_criteria": [
+        "Exposes typed service methods and HTTP endpoints under /api/inventory/*.",
+        "Damaged returned items route to quarantine rather than sellable stock, and duplicate restock attempts for the same return ID are rejected.",
+        "Unauthorized roles cannot mutate stock counts and receive 403 Forbidden."
+      ],
+      "scope_paths": [
+        "src/modules/inventory/**",
+        "src/server/**",
+        "tests/api/inventory.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/api/inventory.test.ts",
+      "expected_deliverable": "Inventory module implementation, HTTP routes, and integration tests covering restock, quarantine, idempotency, and RBAC.",
+      "depends_on": ["RW-Q02"]
+    },
+    {
+      "id": "RW-Q05",
+      "title": "Implement Support Tickets module with supervisor escalation workflow",
+      "milestone": "W2",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Implement the Support application module for ticket replies, status transitions, linked order references, and explicit supervisor escalation for ambiguous return policies.",
+      "acceptance_criteria": [
+        "Exposes typed service methods and HTTP endpoints under /api/support/*.",
+        "Ambiguous return tickets require escalation to supervisor role before exception approval can be recorded.",
+        "All ticket mutations emit ordered events that replay cleanly to the same state."
+      ],
+      "scope_paths": [
+        "src/modules/support/**",
+        "src/server/**",
+        "tests/api/support.test.ts"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/api/support.test.ts",
+      "expected_deliverable": "Support module implementation, HTTP routes, and integration tests for escalation and replay.",
+      "depends_on": ["RW-Q02"]
+    },
+    {
+      "id": "RW-Q06",
+      "title": "Build minimal shared Web UI for Support, Inventory, Orders, and 1-click Reset",
+      "milestone": "W2",
+      "difficulty": "medium",
+      "good_first_issue": true,
+      "objective": "Serve a lightweight, zero-CDN Web UI on the local rehearsal server using the exact same /api/* endpoints available to agents, including role switching, event log inspection, and 1-click Reset/Replay.",
+      "acceptance_criteria": [
+        "A human user or browser agent can complete the full customer-return workflow through the UI without calling internal helpers.",
+        "Switching roles in the UI enforces identical backend 403 rejections for unauthorized actions.",
+        "Clicking Reset/Replay restores the initial seeded state and updates all visible panels."
+      ],
+      "scope_paths": [
+        "src/ui/**",
+        "src/server/**",
+        "tests/ui/**"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/ui",
+      "expected_deliverable": "Minimal Web UI served by the local HTTP server plus automated UI/API parity tests.",
+      "depends_on": ["RW-Q03", "RW-Q04", "RW-Q05"]
+    },
+    {
+      "id": "RW-Q07",
+      "title": "Build state-based outcome evaluator catching persuasive-but-wrong traces",
+      "milestone": "W3",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Implement an independent outcome evaluator that scores terminal Support, Inventory, and Order state, RBAC compliance, duplicate effects, and workflow completeness without trusting agent prose.",
+      "acceptance_criteria": [
+        "A persuasive agent answer claiming success when records are wrong or incomplete fails evaluation with machine-readable reasons.",
+        "Duplicate refunds, duplicate restocks, and unauthorized actions are flagged as distinct invariant violations.",
+        "Includes deterministic reference traces (valid, persuasive-wrong, duplicate, unauthorized, incomplete) tested in CI."
+      ],
+      "scope_paths": [
+        "src/evaluator/**",
+        "src/traces/**",
+        "tests/evaluator/**"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/evaluator",
+      "expected_deliverable": "State-based evaluator, reference trace suite, CLI report output, and passing unit tests.",
+      "depends_on": ["RW-Q03", "RW-Q04", "RW-Q05"]
+    },
+    {
+      "id": "RW-Q08",
+      "title": "Implement deterministic fault injection and error-class attribution",
+      "milestone": "W3",
+      "difficulty": "medium",
+      "good_first_issue": false,
+      "objective": "Add a deterministic, seed-and-step-bound fault injection layer covering stale inventory reads, transient 503 module timeouts, duplicate action delivery, and conflicting ticket updates.",
+      "acceptance_criteria": [
+        "Each declared fault triggers reproducibly at its configured step/seed and preserves timing in the event log.",
+        "Recovery never silently resets an inconvenient failure.",
+        "Evaluation reports clearly separate agent_error, environment_error, and unsupported_case."
+      ],
+      "scope_paths": [
+        "src/faults/**",
+        "src/evaluator/**",
+        "tests/faults/**"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/faults",
+      "expected_deliverable": "Fault injection engine, fault scenario fixtures, and deterministic attribution tests.",
+      "depends_on": ["RW-Q07"]
+    },
+    {
+      "id": "RW-Q09",
+      "title": "Publish scenario module kit and a second business world pack",
+      "milestone": "W4",
+      "difficulty": "hard",
+      "good_first_issue": false,
+      "objective": "Extract a clean WorldPack registration interface and validate it by implementing a second synthetic business workflow (such as B2B invoice approval or SaaS seat provisioning) without editing runner core.",
+      "acceptance_criteria": [
+        "A second scenario pack loads, resets deterministically, and evaluates through the core runner with zero changes to runner internals.",
+        "Malformed scenario packs fail schema validation before execution with actionable errors.",
+        "Documentation explains how external teams author private or public packs."
+      ],
+      "scope_paths": [
+        "src/sdk/**",
+        "src/scenarios/**",
+        "docs/authoring-worlds.md",
+        "tests/sdk/**"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/sdk",
+      "expected_deliverable": "WorldPack SDK interface, pre-run validator, second scenario pack, authoring guide, and tests.",
+      "depends_on": ["RW-Q08"]
+    },
+    {
+      "id": "RW-Q10",
+      "title": "Build reproducible benchmark runner and held-out variation manifest",
+      "milestone": "W5",
+      "difficulty": "hard",
+      "good_first_issue": false,
+      "objective": "Create a benchmark CLI runner supporting pluggable agent adapters, recording model/tool budgets, retries, and incomplete runs, and enforcing separation between public examples and held-out policy variations.",
+      "acceptance_criteria": [
+        "At least two mock/reference runner adapters execute against the same scenario and evaluator contract.",
+        "Output JSON leaderboard record discloses retries, budgets, environment version, and incomplete runs transparently.",
+        "A hard-coded shortcut trace passing the public scenario fails a held-out policy variation."
+      ],
+      "scope_paths": [
+        "src/benchmark/**",
+        "tests/benchmark/**"
+      ],
+      "test_command": "npm run typecheck && npm test -- tests/benchmark",
+      "expected_deliverable": "Benchmark runner CLI, leaderboard JSON schema, held-out variation guard, and reproducibility tests.",
+      "depends_on": ["RW-Q09"]
+    }
+  ]
+}

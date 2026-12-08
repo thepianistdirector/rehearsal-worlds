@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = process.cwd();
+const errors = [];
+
+const requiredFiles = [
+  "README.md",
+  "ROADMAP.md",
+  "AGENTS.md",
+  "CONTRIBUTING.md",
+  "PROGRESS.md",
+  "BLOCKERS.md",
+  "LICENSE",
+  "tanduna/quests.json",
+  ".github/review-models.json",
+];
+
+for (const rel of requiredFiles) {
+  const full = resolve(root, rel);
+  if (!existsSync(full)) {
+    errors.push(`Missing required file: ${rel}`);
+    continue;
+  }
+  const content = readFileSync(full, "utf8");
+  if (content.trim().length === 0) {
+    errors.push(`Required file is empty: ${rel}`);
+  }
+}
+
+const licensePath = resolve(root, "LICENSE");
+if (existsSync(licensePath)) {
+  const license = readFileSync(licensePath, "utf8");
+  if (!license.includes("GNU AFFERO GENERAL PUBLIC LICENSE") || !license.includes("Version 3, 19 November 2007")) {
+    errors.push("LICENSE must contain the verbatim GNU AGPL-3.0 header.");
+  }
+}
+
+const questsPath = resolve(root, "tanduna/quests.json");
+if (existsSync(questsPath)) {
+  let parsed;
+  try {
+    parsed = JSON.parse(readFileSync(questsPath, "utf8"));
+  } catch (err) {
+    errors.push(`tanduna/quests.json is not valid JSON: ${err.message}`);
+  }
+
+  if (parsed) {
+    if (!parsed.project || parsed.project.slug !== "rehearsal-worlds" || parsed.project.license !== "AGPL-3.0") {
+      errors.push("tanduna/quests.json project metadata must specify slug='rehearsal-worlds' and license='AGPL-3.0'.");
+    }
+
+    const quests = parsed.quests;
+    if (!Array.isArray(quests) || quests.length < 6 || quests.length > 12) {
+      errors.push(`tanduna/quests.json must contain between 6 and 12 quests (found ${Array.isArray(quests) ? quests.length : "non-array"}).`);
+    } else {
+      const validDifficulties = new Set(["easy", "medium", "hard"]);
+      const ids = new Set();
+
+      for (const [idx, q] of quests.entries()) {
+        const label = `quests[${idx}] (${q?.id ?? "unknown"})`;
+        const requiredStrings = ["id", "title", "milestone", "difficulty", "objective", "test_command", "expected_deliverable"];
+        for (const field of requiredStrings) {
+          if (typeof q?.[field] !== "string" || q[field].trim().length === 0) {
+            errors.push(`${label} missing non-empty string field '${field}'.`);
+          }
+        }
+        if (typeof q?.id === "string") {
+          if (ids.has(q.id)) {
+            errors.push(`Duplicate quest id: ${q.id}`);
+          }
+          ids.add(q.id);
+        }
+        if (!validDifficulties.has(q?.difficulty)) {
+          errors.push(`${label} has invalid difficulty '${q?.difficulty}' (expected easy|medium|hard).`);
+        }
+        if (!Array.isArray(q?.acceptance_criteria) || q.acceptance_criteria.length === 0 || q.acceptance_criteria.some((c) => typeof c !== "string" || c.trim().length === 0)) {
+          errors.push(`${label} must have a non-empty array of acceptance_criteria strings.`);
+        }
+        if (!Array.isArray(q?.scope_paths) || q.scope_paths.length === 0 || q.scope_paths.some((p) => typeof p !== "string" || p.trim().length === 0)) {
+          errors.push(`${label} must have a non-empty array of scope_paths strings.`);
+        }
+        if (!Array.isArray(q?.depends_on) || q.depends_on.some((d) => typeof d !== "string" || d.trim().length === 0)) {
+          errors.push(`${label} must have a depends_on array of strings.`);
+        }
+        if (typeof q?.good_first_issue !== "boolean") {
+          errors.push(`${label} must have boolean field 'good_first_issue'.`);
+        }
+      }
+
+      const byId = new Map(quests.map((q) => [q.id, q]));
+      for (const q of quests) {
+        if (!Array.isArray(q.depends_on)) continue;
+        for (const dep of q.depends_on) {
+          if (!byId.has(dep)) {
+            errors.push(`Quest ${q.id} depends on unknown quest id '${dep}'.`);
+          }
+        }
+      }
+
+      const visiting = new Set();
+      const visited = new Set();
+      function checkCycle(id) {
+        if (visiting.has(id)) {
+          errors.push(`Dependency cycle detected involving quest '${id}'.`);
+          return;
+        }
+        if (visited.has(id)) return;
+        visiting.add(id);
+        const q = byId.get(id);
+        for (const dep of q?.depends_on ?? []) {
+          if (byId.has(dep)) checkCycle(dep);
+        }
+        visiting.delete(id);
+        visited.add(id);
+      }
+      for (const id of ids) {
+        checkCycle(id);
+      }
+    }
+  }
+}
+
+if (errors.length > 0) {
+  console.error("Quest and repository contract validation FAILED:");
+  for (const err of errors) {
+    console.error(`  - ${err}`);
+  }
+  process.exit(1);
+}
+
+const quests = JSON.parse(readFileSync(questsPath, "utf8")).quests;
+const gfiCount = quests.filter((q) => q.good_first_issue).length;
+console.log(`OK: validated ${requiredFiles.length} required files and ${quests.length} quests (${gfiCount} good first issues).`);
