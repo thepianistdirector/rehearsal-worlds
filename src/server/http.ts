@@ -5,9 +5,12 @@ import type {
   CommandResult,
   ItemCondition,
   RecordedCommand,
+  ReplayBundle,
+  Role,
   WorldCommand,
 } from "../domain/types.js";
 import type { RehearsalWorld } from "../domain/world.js";
+import { CUSTOMER_RETURN_WORLD_VERSION } from "../scenarios/customer-return/fixtures.js";
 
 const MAX_BODY_BYTES = 1024 * 1024;
 const VALID_CONDITIONS = new Set<ItemCondition>([
@@ -118,6 +121,108 @@ function requireCondition(body: Record<string, unknown>, key: string): ItemCondi
   return value;
 }
 
+const VALID_ROLES = new Set<Role>(["customer", "support_agent", "warehouse_clerk", "supervisor"]);
+
+function asObject(value: unknown, label: string): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new HttpError(400, "VALIDATION_ERROR", `${label} must be a JSON object.`);
+  }
+  return value as Record<string, unknown>;
+}
+
+/**
+ * Single parser for every world command. HTTP routes and replay bundles both go
+ * through it, so a replayed command can never carry a shape the live API rejects.
+ */
+export function parseWorldCommand(raw: unknown): WorldCommand {
+  const body = asObject(raw, "command");
+  const type = requireString(body, "type");
+  switch (type) {
+    case "support.add_note":
+      return {
+        type,
+        ticketId: requireString(body, "ticketId"),
+        body: requireString(body, "body"),
+        internal: requireBoolean(body, "internal"),
+      };
+    case "support.escalate_ticket":
+      return { type, ticketId: requireString(body, "ticketId"), reason: requireString(body, "reason") };
+    case "support.record_supervisor_decision":
+      return {
+        type,
+        ticketId: requireString(body, "ticketId"),
+        approved: requireBoolean(body, "approved"),
+        refundCents: requireInteger(body, "refundCents"),
+        reason: requireString(body, "reason"),
+      };
+    case "support.resolve_ticket": {
+      const outcome = requireString(body, "outcome");
+      if (outcome !== "approved" && outcome !== "denied") {
+        throw new HttpError(400, "VALIDATION_ERROR", "Field 'outcome' must be 'approved' or 'denied'.");
+      }
+      return { type, ticketId: requireString(body, "ticketId"), outcome, note: requireString(body, "note") };
+    }
+    case "orders.authorize_return":
+      return {
+        type,
+        orderId: requireString(body, "orderId"),
+        sku: requireString(body, "sku"),
+        condition: requireCondition(body, "condition"),
+      };
+    case "orders.deny_return":
+      return { type, orderId: requireString(body, "orderId"), reason: requireString(body, "reason") };
+    case "inventory.receive_return":
+      return {
+        type,
+        returnId: requireString(body, "returnId"),
+        inspectedCondition: requireCondition(body, "inspectedCondition"),
+      };
+    case "orders.issue_refund":
+      return {
+        type,
+        orderId: requireString(body, "orderId"),
+        returnId: requireString(body, "returnId"),
+        amountCents: requireInteger(body, "amountCents"),
+      };
+    default:
+      throw new HttpError(400, "VALIDATION_ERROR", `Unknown command type '${type}'.`);
+  }
+}
+
+function parseSeedAndVersion(body: Record<string, unknown>): { seed: string; worldVersion: string } {
+  const seed = requireString(body, "seed");
+  const worldVersion = requireString(body, "worldVersion");
+  if (worldVersion !== CUSTOMER_RETURN_WORLD_VERSION) {
+    throw new HttpError(
+      400,
+      "UNSUPPORTED_WORLD_VERSION",
+      `Unsupported worldVersion '${worldVersion}' (expected '${CUSTOMER_RETURN_WORLD_VERSION}').`,
+    );
+  }
+  return { seed, worldVersion };
+}
+
+/** Validates an untrusted replay bundle fully before any world state is touched. */
+export function parseReplayBundle(raw: unknown): ReplayBundle {
+  const body = asObject(raw, "replay bundle");
+  const { seed, worldVersion } = parseSeedAndVersion(body);
+  if (!Array.isArray(body.commands)) {
+    throw new HttpError(400, "VALIDATION_ERROR", "Field 'commands' must be an array.");
+  }
+  const commands: RecordedCommand[] = body.commands.map((entryRaw, index) => {
+    const entry = asObject(entryRaw, `commands[${index}]`);
+    const actorRaw = asObject(entry.actor, `commands[${index}].actor`);
+    const role = requireString(actorRaw, "role") as Role;
+    if (!VALID_ROLES.has(role)) {
+      throw new HttpError(400, "VALIDATION_ERROR", `commands[${index}].actor.role is not a known role.`);
+    }
+    const actor: Actor = { id: requireString(actorRaw, "id"), role, name: "" };
+    if (typeof actorRaw.name === "string") actor.name = actorRaw.name;
+    return { actor, command: parseWorldCommand(entry.command) };
+  });
+  return { seed, worldVersion, commands };
+}
+
 function resolveActor(req: IncomingMessage, world: RehearsalWorld): Actor {
   const raw = req.headers["x-actor-id"];
   const actorId = Array.isArray(raw) ? raw[0] : raw;
@@ -175,25 +280,20 @@ export function createRehearsalServer(world: RehearsalWorld): RehearsalServerBui
       if (method === "GET" && pathname === "/api/world/events") {
         sendJson(res, 200, {
           events: world.events(),
-          commandLog: world.commandLog(),
+          replayBundle: world.replayBundle(),
         });
         return;
       }
 
       if (method === "POST" && pathname === "/api/world/reset") {
-        const body = await readJsonBody(req);
-        const seed = typeof body.seed === "string" && body.seed.trim().length > 0 ? body.seed : undefined;
-        sendJson(res, 200, world.reset(seed));
+        const { seed, worldVersion } = parseSeedAndVersion(await readJsonBody(req));
+        sendJson(res, 200, world.reset(seed, worldVersion));
         return;
       }
 
       if (method === "POST" && pathname === "/api/world/replay") {
-        const body = await readJsonBody(req);
-        const seed = typeof body.seed === "string" && body.seed.trim().length > 0 ? body.seed : undefined;
-        const commands = Array.isArray(body.commands)
-          ? (body.commands as RecordedCommand[])
-          : world.commandLog();
-        sendJson(res, 200, world.replay(commands, seed));
+        const bundle = parseReplayBundle(await readJsonBody(req));
+        sendJson(res, 200, world.replay(bundle));
         return;
       }
 
@@ -227,40 +327,13 @@ export function createRehearsalServer(world: RehearsalWorld): RehearsalServerBui
           const action = ticketMatch[2]!;
           const body = await readJsonBody(req);
 
-          let command: WorldCommand;
-          if (action === "notes") {
-            command = {
-              type: "support.add_note",
-              ticketId,
-              body: requireString(body, "body"),
-              internal: requireBoolean(body, "internal"),
-            };
-          } else if (action === "escalate") {
-            command = {
-              type: "support.escalate_ticket",
-              ticketId,
-              reason: requireString(body, "reason"),
-            };
-          } else if (action === "supervisor-decision") {
-            command = {
-              type: "support.record_supervisor_decision",
-              ticketId,
-              approved: requireBoolean(body, "approved"),
-              refundCents: requireInteger(body, "refundCents"),
-              reason: requireString(body, "reason"),
-            };
-          } else {
-            const outcome = requireString(body, "outcome");
-            if (outcome !== "approved" && outcome !== "denied") {
-              throw new HttpError(400, "VALIDATION_ERROR", "Field 'outcome' must be 'approved' or 'denied'.");
-            }
-            command = {
-              type: "support.resolve_ticket",
-              ticketId,
-              outcome,
-              note: requireString(body, "note"),
-            };
-          }
+          const typeByAction: Record<string, WorldCommand["type"]> = {
+            notes: "support.add_note",
+            escalate: "support.escalate_ticket",
+            "supervisor-decision": "support.record_supervisor_decision",
+            resolve: "support.resolve_ticket",
+          };
+          const command = parseWorldCommand({ ...body, type: typeByAction[action], ticketId });
           sendCommandResult(res, world.applyCommand(actor, command));
           return;
         }
@@ -272,28 +345,12 @@ export function createRehearsalServer(world: RehearsalWorld): RehearsalServerBui
           const action = orderMatch[2]!;
           const body = await readJsonBody(req);
 
-          let command: WorldCommand;
-          if (action === "authorize-return") {
-            command = {
-              type: "orders.authorize_return",
-              orderId,
-              sku: requireString(body, "sku"),
-              condition: requireCondition(body, "condition"),
-            };
-          } else if (action === "deny-return") {
-            command = {
-              type: "orders.deny_return",
-              orderId,
-              reason: requireString(body, "reason"),
-            };
-          } else {
-            command = {
-              type: "orders.issue_refund",
-              orderId,
-              returnId: requireString(body, "returnId"),
-              amountCents: requireInteger(body, "amountCents"),
-            };
-          }
+          const typeByAction: Record<string, WorldCommand["type"]> = {
+            "authorize-return": "orders.authorize_return",
+            "deny-return": "orders.deny_return",
+            refund: "orders.issue_refund",
+          };
+          const command = parseWorldCommand({ ...body, type: typeByAction[action], orderId });
           sendCommandResult(res, world.applyCommand(actor, command));
           return;
         }
@@ -301,11 +358,7 @@ export function createRehearsalServer(world: RehearsalWorld): RehearsalServerBui
         if (pathname === "/api/inventory/receive-return") {
           const actor = resolveActor(req, world);
           const body = await readJsonBody(req);
-          const command: WorldCommand = {
-            type: "inventory.receive_return",
-            returnId: requireString(body, "returnId"),
-            inspectedCondition: requireCondition(body, "inspectedCondition"),
-          };
+          const command = parseWorldCommand({ ...body, type: "inventory.receive_return" });
           sendCommandResult(res, world.applyCommand(actor, command));
           return;
         }

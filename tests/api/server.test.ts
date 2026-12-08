@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { createCustomerReturnWorld } from "../../src/index.js";
+import { createCustomerReturnWorld, CUSTOMER_RETURN_WORLD_VERSION } from "../../src/index.js";
 import { createRehearsalServer, type RunningRehearsalServer } from "../../src/server/http.js";
 
 async function jsonRequest(
@@ -82,7 +82,7 @@ describe("Rehearsal Worlds HTTP/JSON API (W2-T1, W2-T2)", () => {
     expect(badJson.status).toBe(400);
 
     const forbiddenNote = await jsonRequest(server.url, "POST", "/api/support/tickets/TKT-1001/notes", {
-      actorId: "usr-cust-1",
+      actorId: "cust-001",
       body: { body: "Trying internal note", internal: true },
     });
     expect(forbiddenNote.status).toBe(403);
@@ -136,16 +136,114 @@ describe("Rehearsal Worlds HTTP/JSON API (W2-T1, W2-T2)", () => {
 
     // Reset must return exact baseline
     const resetRes = await jsonRequest(server.url, "POST", "/api/world/reset", {
-      body: { seed: "api-seed-1" },
+      body: { seed: "api-seed-1", worldVersion: CUSTOMER_RETURN_WORLD_VERSION },
     });
     expect(resetRes.status).toBe(200);
     expect(JSON.stringify(resetRes.data)).toBe(JSON.stringify(baseline.data));
 
     // Replay must reconstruct exact mutated state
     const replayRes = await jsonRequest(server.url, "POST", "/api/world/replay", {
-      body: { seed: "api-seed-1", commands: logRes.data.commandLog },
+      body: logRes.data.replayBundle,
     });
     expect(replayRes.status).toBe(200);
     expect(JSON.stringify(replayRes.data)).toBe(JSON.stringify(mutated.data));
+  });
+  it("rejects reset without an explicit seed and supported worldVersion, leaving state untouched", async () => {
+    await jsonRequest(server.url, "POST", "/api/support/tickets/TKT-1003/escalate", {
+      actorId: "usr-sup-1",
+      body: { reason: "Damaged high-value item" },
+    });
+    const before = await jsonRequest(server.url, "GET", "/api/world/state");
+
+    const missingVersion = await jsonRequest(server.url, "POST", "/api/world/reset", {
+      body: { seed: "api-seed-1" },
+    });
+    expect(missingVersion.status).toBe(400);
+
+    const missingSeed = await jsonRequest(server.url, "POST", "/api/world/reset", {
+      body: { worldVersion: CUSTOMER_RETURN_WORLD_VERSION },
+    });
+    expect(missingSeed.status).toBe(400);
+
+    const badVersion = await jsonRequest(server.url, "POST", "/api/world/reset", {
+      body: { seed: "api-seed-1", worldVersion: "9.9.9" },
+    });
+    expect(badVersion.status).toBe(400);
+    expect(badVersion.data.errorCode).toBe("UNSUPPORTED_WORLD_VERSION");
+
+    const after = await jsonRequest(server.url, "GET", "/api/world/state");
+    expect(JSON.stringify(after.data)).toBe(JSON.stringify(before.data));
+  });
+
+  it("rejects malformed replay bundles with 400 before touching state", async () => {
+    await jsonRequest(server.url, "POST", "/api/support/tickets/TKT-1003/escalate", {
+      actorId: "usr-sup-1",
+      body: { reason: "Damaged high-value item" },
+    });
+    const before = await jsonRequest(server.url, "GET", "/api/world/state");
+
+    const malformed = [
+      { worldVersion: CUSTOMER_RETURN_WORLD_VERSION, commands: [] },
+      { seed: "api-seed-1", worldVersion: CUSTOMER_RETURN_WORLD_VERSION },
+      {
+        seed: "api-seed-1",
+        worldVersion: CUSTOMER_RETURN_WORLD_VERSION,
+        commands: [{ command: { type: "support.escalate_ticket", ticketId: "TKT-1003", reason: "x" } }],
+      },
+      {
+        seed: "api-seed-1",
+        worldVersion: CUSTOMER_RETURN_WORLD_VERSION,
+        commands: [
+          {
+            actor: { id: "usr-sup-1", role: "support_agent" },
+            command: { type: "orders.issue_refund", orderId: "ORD-1001", returnId: "RMA-x", amountCents: 1.5 },
+          },
+        ],
+      },
+      {
+        seed: "api-seed-1",
+        worldVersion: CUSTOMER_RETURN_WORLD_VERSION,
+        commands: [{ actor: { id: "usr-sup-1", role: "support_agent" }, command: { type: "orders.teleport" } }],
+      },
+    ];
+    for (const body of malformed) {
+      const res = await jsonRequest(server.url, "POST", "/api/world/replay", { body });
+      expect(res.status).toBe(400);
+    }
+
+    const after = await jsonRequest(server.url, "GET", "/api/world/state");
+    expect(JSON.stringify(after.data)).toBe(JSON.stringify(before.data));
+  });
+
+  it("replays a forged actor as a recorded FORBIDDEN rejection, never as an authorized action", async () => {
+    const replay = await jsonRequest(server.url, "POST", "/api/world/replay", {
+      body: {
+        seed: "api-seed-1",
+        worldVersion: CUSTOMER_RETURN_WORLD_VERSION,
+        commands: [
+          {
+            actor: { id: "usr-sup-1", role: "supervisor" },
+            command: { type: "support.escalate_ticket", ticketId: "TKT-1003", reason: "forged" },
+          },
+        ],
+      },
+    });
+    expect(replay.status).toBe(200);
+    const tickets = replay.data.tickets as Array<{ id: string; status: string }>;
+    expect(tickets.find((t) => t.id === "TKT-1003")?.status).not.toBe("escalated_to_supervisor");
+    const events = await jsonRequest(server.url, "GET", "/api/world/events");
+    const list = events.data.events as Array<{ status: string; errorCode?: string }>;
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ status: "rejected", errorCode: "FORBIDDEN" });
+  });
+
+  it("returns 404 for unknown routes and 401 for unknown actors", async () => {
+    const missing = await jsonRequest(server.url, "GET", "/api/nope");
+    expect(missing.status).toBe(404);
+    const unknown = await jsonRequest(server.url, "POST", "/api/support/tickets/TKT-1001/escalate", {
+      actorId: "usr-ghost",
+      body: { reason: "x" },
+    });
+    expect(unknown.status).toBe(401);
   });
 });
