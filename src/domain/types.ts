@@ -143,6 +143,12 @@ export interface RecordedCommand {
   command: WorldCommand;
 }
 
+export interface ReplayBundle {
+  seed: string;
+  worldVersion: string;
+  commands: RecordedCommand[];
+}
+
 export interface WorldEvent {
   seq: number;
   timestampIso: string;

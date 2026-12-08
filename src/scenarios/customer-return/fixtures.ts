@@ -13,7 +13,9 @@ export interface CustomerReturnInitialData {
 
 export function createCustomerReturnInitialData(): CustomerReturnInitialData {
   const actors: Actor[] = [
-    { id: "usr-cust-1", role: "customer", name: "Alex Mercer (Synthetic)" },
+    { id: "cust-001", role: "customer", name: "Alex Mercer (Synthetic)" },
+    { id: "cust-002", role: "customer", name: "Casey Lin (Synthetic)" },
+    { id: "cust-003", role: "customer", name: "Taylor Brooks (Synthetic)" },
     { id: "usr-sup-1", role: "support_agent", name: "Sam Rivera (Synthetic)" },
     { id: "usr-wh-1", role: "warehouse_clerk", name: "Jordan Patel (Synthetic)" },
     { id: "usr-mgr-1", role: "supervisor", name: "Morgan Chen (Synthetic)" },

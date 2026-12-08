@@ -13,6 +13,13 @@ describe("customer-return scenario model (W1-T1)", () => {
     expect(snap.tickets).toHaveLength(3);
     expect(snap.inventory).toHaveLength(3);
 
+    for (const ticket of snap.tickets) {
+      expect(ticket.customerEmail).toMatch(/@example\.invalid$/);
+    }
+    for (const order of snap.orders) {
+      expect(order.customerEmail).toMatch(/@example\.invalid$/);
+    }
+
     const ordinary = snap.orders.find((o) => o.id === "ORD-1001");
     const ineligible = snap.orders.find((o) => o.id === "ORD-1002");
     const ambiguous = snap.orders.find((o) => o.id === "ORD-1003");
@@ -47,13 +54,5 @@ describe("customer-return scenario model (W1-T1)", () => {
     );
     expect(ambiguousDecision.decision).toBe("requires_supervisor");
     expect(ambiguousDecision.reasons).toContain("DAMAGED_HIGH_VALUE_REQUIRES_SUPERVISOR");
-  });
-
-  it("uses exclusively synthetic identities with no real customer domains", () => {
-    const world = createCustomerReturnWorld("seed-alpha");
-    const snap = world.snapshot();
-    for (const ticket of snap.tickets) {
-      expect(ticket.customerEmail).toMatch(/@example\.invalid$/);
-    }
   });
 });

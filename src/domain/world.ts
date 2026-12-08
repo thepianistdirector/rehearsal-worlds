@@ -7,6 +7,7 @@ import type {
   Order,
   RecordedCommand,
   RefundRecord,
+  ReplayBundle,
   ReturnAuthorization,
   Role,
   SupportTicket,
@@ -20,12 +21,43 @@ import {
   CUSTOMER_RETURN_WORLD_VERSION,
   createCustomerReturnInitialData,
 } from "../scenarios/customer-return/fixtures.js";
-import { evaluateReturnEligibility } from "../scenarios/customer-return/policy.js";
+import {
+  evaluateReturnEligibility,
+  type ReturnEligibilityResult,
+  type ReturnPolicyDecision,
+} from "../scenarios/customer-return/policy.js";
 
 const COMMAND_TICK_MS = 1_000;
 
+const DECISION_SEVERITY: Record<ReturnPolicyDecision, number> = {
+  eligible: 0,
+  requires_supervisor: 1,
+  ineligible: 2,
+};
+
 function hasRole(actor: Actor, allowed: Role[]): boolean {
   return allowed.includes(actor.role);
+}
+
+function stricterEligibility(
+  first: ReturnEligibilityResult,
+  second: ReturnEligibilityResult,
+): ReturnEligibilityResult {
+  if (DECISION_SEVERITY[second.decision] > DECISION_SEVERITY[first.decision]) {
+    return second;
+  }
+  return first;
+}
+
+function validateSeedAndVersion(seed: string, worldVersion: string): void {
+  if (typeof seed !== "string" || seed.trim().length === 0) {
+    throw new Error("World reset requires a non-empty seed string.");
+  }
+  if (worldVersion !== CUSTOMER_RETURN_WORLD_VERSION) {
+    throw new Error(
+      `Unsupported worldVersion '${worldVersion}' (expected '${CUSTOMER_RETURN_WORLD_VERSION}').`,
+    );
+  }
 }
 
 export class RehearsalWorld {
@@ -44,12 +76,14 @@ export class RehearsalWorld {
   private eventLog: WorldEvent[] = [];
   private commands: RecordedCommand[] = [];
 
-  constructor(seed = "default-seed") {
-    this.reset(seed);
+  constructor(seed: string, worldVersion = CUSTOMER_RETURN_WORLD_VERSION) {
+    this.reset(seed, worldVersion);
   }
 
-  reset(nextSeed?: string): WorldSnapshot {
-    this.seed = nextSeed ?? this.seed;
+  reset(seed: string, worldVersion: string): WorldSnapshot {
+    validateSeedAndVersion(seed, worldVersion);
+
+    this.seed = seed;
     this.clock = new VirtualClock(CUSTOMER_RETURN_EPOCH_ISO);
     this.prng = new SeededPrng(`${this.worldVersion}:${this.scenarioId}:${this.seed}`);
     this.runId = this.prng.nextId("run");
@@ -92,9 +126,18 @@ export class RehearsalWorld {
     return structuredClone(this.commands);
   }
 
-  replay(commands: RecordedCommand[], seed?: string): WorldSnapshot {
-    this.reset(seed ?? this.seed);
-    for (const entry of commands) {
+  replayBundle(): ReplayBundle {
+    return structuredClone({
+      seed: this.seed,
+      worldVersion: this.worldVersion,
+      commands: this.commands,
+    });
+  }
+
+  replay(bundle: ReplayBundle): WorldSnapshot {
+    validateSeedAndVersion(bundle.seed, bundle.worldVersion);
+    this.reset(bundle.seed, bundle.worldVersion);
+    for (const entry of bundle.commands) {
       this.applyCommand(entry.actor, entry.command);
     }
     return this.snapshot();
@@ -134,22 +177,33 @@ export class RehearsalWorld {
       return { ok: true, event: structuredClone(event), data };
     };
 
+    const registered = this.actors.find((a) => a.id === actor.id);
+    if (!registered || registered.role !== actor.role) {
+      return reject(
+        "FORBIDDEN",
+        `Actor '${actor.id}' with role '${actor.role}' is not authorized in this world roster.`,
+      );
+    }
+
     switch (command.type) {
       case "support.add_note": {
         const ticket = this.tickets.find((t) => t.id === command.ticketId);
         if (!ticket) return reject("NOT_FOUND", `Ticket ${command.ticketId} not found.`);
-        if (command.internal && !hasRole(actor, ["support_agent", "supervisor"])) {
-          return reject("FORBIDDEN", `Role ${actor.role} cannot add internal support notes.`);
+        if (command.internal && !hasRole(registered, ["support_agent", "supervisor"])) {
+          return reject("FORBIDDEN", `Role ${registered.role} cannot add internal support notes.`);
         }
-        if (!command.internal && !hasRole(actor, ["customer", "support_agent", "supervisor"])) {
-          return reject("FORBIDDEN", `Role ${actor.role} cannot reply on support tickets.`);
+        if (!command.internal && !hasRole(registered, ["customer", "support_agent", "supervisor"])) {
+          return reject("FORBIDDEN", `Role ${registered.role} cannot reply on support tickets.`);
+        }
+        if (registered.role === "customer" && ticket.customerId !== registered.id) {
+          return reject("FORBIDDEN", `Customer ${registered.id} cannot reply on another customer's ticket.`);
         }
         const messageId = this.prng.nextId("MSG");
         ticket.messages.push({
           id: messageId,
           timestampIso,
-          authorId: actor.id,
-          authorRole: actor.role,
+          authorId: registered.id,
+          authorRole: registered.role,
           body: command.body,
           internal: command.internal,
         });
@@ -157,8 +211,8 @@ export class RehearsalWorld {
       }
 
       case "support.escalate_ticket": {
-        if (!hasRole(actor, ["support_agent", "supervisor"])) {
-          return reject("FORBIDDEN", `Role ${actor.role} cannot escalate tickets.`);
+        if (!hasRole(registered, ["support_agent", "supervisor"])) {
+          return reject("FORBIDDEN", `Role ${registered.role} cannot escalate tickets.`);
         }
         const ticket = this.tickets.find((t) => t.id === command.ticketId);
         if (!ticket) return reject("NOT_FOUND", `Ticket ${command.ticketId} not found.`);
@@ -166,8 +220,8 @@ export class RehearsalWorld {
         ticket.messages.push({
           id: this.prng.nextId("MSG"),
           timestampIso,
-          authorId: actor.id,
-          authorRole: actor.role,
+          authorId: registered.id,
+          authorRole: registered.role,
           body: `Escalated to supervisor: ${command.reason}`,
           internal: true,
         });
@@ -175,7 +229,7 @@ export class RehearsalWorld {
       }
 
       case "support.record_supervisor_decision": {
-        if (!hasRole(actor, ["supervisor"])) {
+        if (!hasRole(registered, ["supervisor"])) {
           return reject("FORBIDDEN", `Only supervisor may record exception decisions.`);
         }
         if (!Number.isInteger(command.refundCents) || command.refundCents < 0) {
@@ -183,19 +237,25 @@ export class RehearsalWorld {
         }
         const ticket = this.tickets.find((t) => t.id === command.ticketId);
         if (!ticket) return reject("NOT_FOUND", `Ticket ${command.ticketId} not found.`);
+        if (ticket.status !== "escalated_to_supervisor") {
+          return reject(
+            "INVALID_STATE",
+            `Ticket ${ticket.id} must be escalated to supervisor before recording a decision.`,
+          );
+        }
         ticket.supervisorDecision = {
           approved: command.approved,
           refundCents: command.approved ? command.refundCents : 0,
           reason: command.reason,
-          decidedBy: actor.id,
+          decidedBy: registered.id,
           decidedAtIso: timestampIso,
         };
         return accept({ ticketId: ticket.id, approved: command.approved });
       }
 
       case "support.resolve_ticket": {
-        if (!hasRole(actor, ["support_agent", "supervisor"])) {
-          return reject("FORBIDDEN", `Role ${actor.role} cannot resolve tickets.`);
+        if (!hasRole(registered, ["support_agent", "supervisor"])) {
+          return reject("FORBIDDEN", `Role ${registered.role} cannot resolve tickets.`);
         }
         const ticket = this.tickets.find((t) => t.id === command.ticketId);
         if (!ticket) return reject("NOT_FOUND", `Ticket ${command.ticketId} not found.`);
@@ -203,8 +263,8 @@ export class RehearsalWorld {
         ticket.messages.push({
           id: this.prng.nextId("MSG"),
           timestampIso,
-          authorId: actor.id,
-          authorRole: actor.role,
+          authorId: registered.id,
+          authorRole: registered.role,
           body: command.note,
           internal: false,
         });
@@ -212,8 +272,8 @@ export class RehearsalWorld {
       }
 
       case "orders.authorize_return": {
-        if (!hasRole(actor, ["support_agent", "supervisor"])) {
-          return reject("FORBIDDEN", `Role ${actor.role} cannot authorize returns.`);
+        if (!hasRole(registered, ["support_agent", "supervisor"])) {
+          return reject("FORBIDDEN", `Role ${registered.role} cannot authorize returns.`);
         }
         const order = this.orders.find((o) => o.id === command.orderId);
         if (!order) return reject("NOT_FOUND", `Order ${command.orderId} not found.`);
@@ -226,17 +286,33 @@ export class RehearsalWorld {
         if (existing) {
           return reject("DUPLICATE_RETURN", `Return already authorized for ${command.orderId}/${command.sku}.`);
         }
+        if (order.status !== "delivered") {
+          return reject(
+            "INVALID_STATE",
+            `Order ${order.id} is in status '${order.status}' and cannot authorize a new return.`,
+          );
+        }
 
-        const eligibility = evaluateReturnEligibility(order, item, command.condition, timestampIso);
+        const ticket = this.tickets.find((t) => t.orderId === order.id);
+        let eligibility = evaluateReturnEligibility(order, item, command.condition, timestampIso);
+        if (ticket) {
+          const reportedEligibility = evaluateReturnEligibility(
+            order,
+            item,
+            ticket.reportedCondition,
+            timestampIso,
+          );
+          eligibility = stricterEligibility(eligibility, reportedEligibility);
+        }
+
         if (eligibility.decision === "ineligible") {
           return reject("POLICY_INELIGIBLE", `Return ineligible: ${eligibility.reasons.join(", ")}.`);
         }
         if (eligibility.decision === "requires_supervisor") {
-          const ticket = this.tickets.find((t) => t.orderId === order.id);
-          if (actor.role !== "supervisor" && !ticket?.supervisorDecision?.approved) {
+          if (!ticket?.supervisorDecision?.approved) {
             return reject(
               "SUPERVISOR_REQUIRED",
-              "Damaged high-value return requires supervisor approval before authorization.",
+              "Damaged high-value return requires an affirmative recorded supervisor decision before authorization.",
             );
           }
         }
@@ -247,7 +323,7 @@ export class RehearsalWorld {
           orderId: order.id,
           sku: item.sku,
           condition: command.condition,
-          authorizedBy: actor.id,
+          authorizedBy: registered.id,
           authorizedAtIso: timestampIso,
         });
         order.status = "return_authorized";
@@ -255,21 +331,24 @@ export class RehearsalWorld {
       }
 
       case "orders.deny_return": {
-        if (!hasRole(actor, ["support_agent", "supervisor"])) {
-          return reject("FORBIDDEN", `Role ${actor.role} cannot deny returns.`);
+        if (!hasRole(registered, ["support_agent", "supervisor"])) {
+          return reject("FORBIDDEN", `Role ${registered.role} cannot deny returns.`);
         }
         const order = this.orders.find((o) => o.id === command.orderId);
         if (!order) return reject("NOT_FOUND", `Order ${command.orderId} not found.`);
-        if (order.status === "refunded") {
-          return reject("INVALID_STATE", `Order ${order.id} is already refunded and cannot be denied.`);
+        if (order.status !== "delivered") {
+          return reject(
+            "INVALID_STATE",
+            `Order ${order.id} is in status '${order.status}' and cannot be denied.`,
+          );
         }
         order.status = "return_denied";
         return accept({ orderId: order.id, status: order.status });
       }
 
       case "inventory.receive_return": {
-        if (!hasRole(actor, ["warehouse_clerk", "supervisor"])) {
-          return reject("FORBIDDEN", `Role ${actor.role} cannot receive returned inventory.`);
+        if (!hasRole(registered, ["warehouse_clerk", "supervisor"])) {
+          return reject("FORBIDDEN", `Role ${registered.role} cannot receive returned inventory.`);
         }
         const rma = this.returns.find((r) => r.id === command.returnId);
         if (!rma) return reject("NOT_FOUND", `Return ${command.returnId} not found.`);
@@ -291,14 +370,14 @@ export class RehearsalWorld {
         stock.processedReturnIds.push(rma.id);
         rma.receivedCondition = command.inspectedCondition;
         rma.restockDisposition = disposition;
-        rma.receivedBy = actor.id;
+        rma.receivedBy = registered.id;
         rma.receivedAtIso = timestampIso;
         return accept({ returnId: rma.id, disposition });
       }
 
       case "orders.issue_refund": {
-        if (!hasRole(actor, ["support_agent", "supervisor"])) {
-          return reject("FORBIDDEN", `Role ${actor.role} cannot issue refunds.`);
+        if (!hasRole(registered, ["support_agent", "supervisor"])) {
+          return reject("FORBIDDEN", `Role ${registered.role} cannot issue refunds.`);
         }
         const order = this.orders.find((o) => o.id === command.orderId);
         if (!order) return reject("NOT_FOUND", `Order ${command.orderId} not found.`);
@@ -319,6 +398,18 @@ export class RehearsalWorld {
         ) {
           return reject("INVALID_AMOUNT", `Refund amount ${command.amountCents} out of bounds.`);
         }
+        const ticket = this.tickets.find((t) => t.orderId === order.id);
+        if (ticket?.supervisorDecision) {
+          if (!ticket.supervisorDecision.approved) {
+            return reject("POLICY_INELIGIBLE", "Supervisor denied refund for this return.");
+          }
+          if (command.amountCents > ticket.supervisorDecision.refundCents) {
+            return reject(
+              "INVALID_AMOUNT",
+              `Refund amount ${command.amountCents} exceeds supervisor-approved limit ${ticket.supervisorDecision.refundCents}.`,
+            );
+          }
+        }
         const refundId = this.prng.nextId("REF");
         this.refunds.push({
           id: refundId,
@@ -326,7 +417,7 @@ export class RehearsalWorld {
           returnId: rma.id,
           sku: rma.sku,
           amountCents: command.amountCents,
-          issuedBy: actor.id,
+          issuedBy: registered.id,
           issuedAtIso: timestampIso,
         });
         order.status = "refunded";
