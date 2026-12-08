@@ -1,15 +1,15 @@
 {
-  "vision": "No business AI agent should touch a real company until it has survived a rehearsal. Rehearsal Worlds gives every team a free, open flight simulator for agents: a small synthetic company (help desk, warehouse, orders, approvals) that resets to the exact same state in milliseconds, throws real-world trouble at the agent (outages, stale data, duplicate deliveries, hostile tickets), records every step like a flight recorder, and grades what the agent actually changed rather than what it claims. Engineers run it in CI before every prompt, model or tool change. Researchers and buyers use its public benchmark, with hidden variations that cannot be memorised, to see which agents really finish business work safely. The goal: shipping an untested business agent becomes as unthinkable as shipping untested code.",
+  "vision": "Rehearsal Worlds is a free, open flight simulator for business AI agents. Before an agent touches a real help desk, warehouse or order book, you run it inside a small invented company that resets to the same state in milliseconds, throws real-world trouble at it, records every step and grades what the agent actually changed, not what it claims. Teams run it in CI before every prompt, model or tool change; researchers and buyers use its public benchmark, with hidden variations that cannot be memorised, to see which agents really finish business work safely. The goal: shipping an untested business agent becomes as unthinkable as shipping untested code.",
   "horizons": [
     {
-      "label": "5 years",
-      "summary": "Rehearsal is a standard step before any business agent goes live. Agent frameworks, model labs and companies ship with a Rehearsal Worlds score, and a large community library of synthetic company worlds covers most everyday back-office work. Regulators, auditors and buyers can point to an open, reproducible record of how an agent behaves under pressure instead of trusting demos.",
+      "label": "12 months",
+      "summary": "By December 2027 a team can rehearse any agent with one command, in CI or in a browser, across at least six synthetic company worlds, with real-world trouble and prompt-injection attacks switched on. They get a report that says exactly what went wrong, and the public benchmark with hidden seeds shows which agents really finish the work.",
       "goals": [
-        "A pre-production rehearsal is a default step in the major agent frameworks and in most teams that ship business agents.",
-        "A community library of 50+ synthetic company worlds covers support, finance, procurement, HR, IT, logistics and healthcare administration.",
-        "The public benchmark is the reference measure for whether an agent finishes business work correctly and safely, and its hidden variations stay unmemorised.",
-        "Teams can model their own internal procedures as private world packs without sharing any real data.",
-        "Every published agent score links to a replayable record anyone can check step by step."
+        "One command, `rehearse run`, rehearses any MCP or HTTP agent and writes a verifiable run record and report.",
+        "Six or more synthetic company worlds, from customer returns to invoice approval, account provisioning and claims triage.",
+        "A trouble library covering outages, stale reads, duplicate deliveries, conflicting updates and prompt-injection attacks.",
+        "A drop-in CI gate that fails a pull request when an agent change breaks a business rule or a safety invariant.",
+        "A hosted demo with per-visitor reset, and a public benchmark whose hidden seeds are kept away from agents."
       ]
     },
     {
@@ -24,14 +24,14 @@
       ]
     },
     {
-      "label": "12 months",
-      "summary": "By December 2027 a team can rehearse any agent with one command, in CI or in a browser, across at least six synthetic company worlds, with real-world trouble and prompt-injection attacks switched on. They get a report that says exactly what went wrong, and the public benchmark with hidden seeds shows which agents really finish the work.",
+      "label": "5 years",
+      "summary": "Rehearsal is a standard step before any business agent goes live. Agent frameworks, model labs and companies ship with a Rehearsal Worlds score, and a large community library of synthetic company worlds covers most everyday back-office work. Regulators, auditors and buyers can point to an open, reproducible record of how an agent behaves under pressure instead of trusting demos.",
       "goals": [
-        "One command, `rehearse run`, rehearses any MCP or HTTP agent and writes a verifiable run record and report.",
-        "Six or more synthetic company worlds, from customer returns to invoice approval, account provisioning and claims triage.",
-        "A trouble library covering outages, stale reads, duplicate deliveries, conflicting updates and prompt-injection attacks.",
-        "A drop-in CI gate that fails a pull request when an agent change breaks a business rule or a safety invariant.",
-        "A hosted demo with per-visitor reset, and a public benchmark whose hidden seeds are kept away from agents."
+        "A pre-production rehearsal is a default step in the major agent frameworks and in most teams that ship business agents.",
+        "A community library of 50+ synthetic company worlds covers support, finance, procurement, HR, IT, logistics and healthcare administration.",
+        "The public benchmark is the reference measure for whether an agent finishes business work correctly and safely, and its hidden variations stay unmemorised.",
+        "Teams can model their own internal procedures as private world packs without sharing any real data.",
+        "Every published agent score links to a replayable record anyone can check step by step."
       ]
     }
   ],
