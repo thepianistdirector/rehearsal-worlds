@@ -4,6 +4,7 @@ export * from "./domain/prng.js";
 export * from "./domain/world.js";
 export * from "./scenarios/customer-return/policy.js";
 export * from "./scenarios/customer-return/fixtures.js";
+export * from "./server/http.js";
 
 import { RehearsalWorld } from "./domain/world.js";
 import { CUSTOMER_RETURN_WORLD_VERSION } from "./scenarios/customer-return/fixtures.js";

@@ -10,7 +10,7 @@ Teams today either freeze and never ship autonomous workflows, or deploy agents 
 
 ## Current Status
 
-- **Stage:** `M0` Launch Foundation and `W1` TypeScript Customer-Return World & deterministic reset/replay engine landed; `W2` (shared HTTP/JSON API + minimal Web UI) and `W3` (state-based evaluator + fault injection) are next.
+- **Stage:** `M0` Launch Foundation and `W1` TypeScript Customer-Return World & deterministic reset/replay engine landed; `W2` shared HTTP/JSON API is in review, then the minimal Web UI and `W3` (state-based evaluator + fault injection).
 - **What is live in the repo today:** Full 12-month vision and quarterly [roadmap](ROADMAP.md), [AGENTS.md](AGENTS.md), TypeScript/Vitest workspace (`src/domain/`, `src/scenarios/customer-return/`, `tests/domain/`), 12 contributor-ready quests ([tanduna/quests.json](tanduna/quests.json)) mirrored as GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest), contract validator (`scripts/validate-quests.mjs`), domain validation skill ([rehearsal-worlds-validation](.agents/skills/rehearsal-worlds-validation/SKILL.md)), and GitHub Actions CI.
 - **What v0.1 proves first (Q1):** A complete synthetic customer-return world across Support, Inventory, and Orders in TypeScript—shared HTTP/JSON API + minimal Web UI, deterministic seeded reset and event replay, state-based evaluator catching persuasive-but-wrong answers, and controlled fault injection.
 - **Live tracker:** See [PROGRESS.md](PROGRESS.md) and [Roadmap Tracking Issue #1](https://github.com/thepianistdirector/rehearsal-worlds/issues/1).
@@ -30,7 +30,29 @@ node scripts/validate-quests.mjs
 npm ci
 npm run typecheck
 npm test
+
+# Serve the customer-return world over HTTP/JSON (default http://127.0.0.1:3000)
+npm run build
+npm start -- --seed demo-seed --port 3000
 ```
+
+### HTTP/JSON API (W2)
+
+Every mutating call carries `x-actor-id` (one of the synthetic roster ids, e.g. `usr-sup-1`, `usr-wh-1`, `usr-mgr-1`, `cust-001`) and goes through the same RBAC guards as the in-process `RehearsalWorld.applyCommand`.
+
+| Method & path | Purpose |
+| --- | --- |
+| `GET /api/health`, `GET /api/world/state` | World identity and full synthetic snapshot |
+| `GET /api/world/events` | Ordered event log plus a versioned `replayBundle` |
+| `POST /api/world/reset` `{seed, worldVersion}` | Harness only (`x-harness-token`). Deterministic reset (both fields required) |
+| `POST /api/world/replay` `<replayBundle>` | Harness only (`x-harness-token`). Rebuild state from a bundle; malformed bundles are rejected with 400 before any state changes |
+| `GET /api/support/tickets`, `POST /api/support/tickets/:id/{notes,escalate,supervisor-decision,resolve}` | Support module |
+| `GET /api/orders`, `POST /api/orders/:id/{authorize-return,deny-return,refund}` | Orders module |
+| `GET /api/inventory`, `POST /api/inventory/receive-return` | Inventory module |
+
+Reset and replay rewrite the whole run, so they take the harness token (set `REHEARSAL_HARNESS_TOKEN`, or use the one `npm start` prints) instead of an actor id: an agent under test must not be able to erase its own failures. Keep the token out of the agent's context.
+
+Status codes: `401` missing/unknown actor or harness token, `403` RBAC, `404` unknown entity or route, `409` duplicate or invalid state, `422` policy rejection, `400` validation.
 
 ## How to Contribute
 

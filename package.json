@@ -9,6 +9,7 @@
     "validate:quests": "node scripts/validate-quests.mjs",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/cli.js",
     "test": "vitest run"
   },
   "engines": {
