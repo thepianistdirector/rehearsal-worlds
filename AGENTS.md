@@ -35,7 +35,7 @@ Project-specific instructions for coding agents and maintainers working in `thep
 - **Test-first vertical slices:** Keep each PR focused, small (<600 changed lines where practical), and proven with a failing test before the fix/feature.
 - **Checks:**
   - Always run `node scripts/validate-quests.mjs` when modifying docs or quests.
-  - Once `package.json` is present, run `npm run typecheck && npm test` in CI or a dedicated Linux build box (never run heavy builds/test suites on the owner's local Mac).
+  - Once `package.json` is present, run `npm run typecheck && npm test` in CI (`ubuntu-latest`, `owner: 2026-12-08-rehearsal-worlds-rehearsal-worlds-ci-runner-3ddaf4`) or a dedicated Linux build box (never run heavy builds/test suites on the owner's local Mac).
 - **Cross-family review:** Every PR requires two distinct cross-family reviewer `APPROVE` verdict comments bound to the current head SHA (`review-bound v1` format; allowlist in `.github/review-models.json`) and green CI before merge. Under the global working contract, a missing or unrun `review-bound` check blocks merge pending either a passing `review-bound` run or explicit owner authorization/bypass (logged in `BLOCKERS.md` if unresolved).
 - **Language:** Write all repository files, code, comments, commit messages, issues, and PR descriptions in English.
 - **No spend / no external posts:** Never incur paid API spend, deploy paid cloud infrastructure, or publish external announcements without explicit owner approval.
