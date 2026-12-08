@@ -10,7 +10,7 @@ Teams today either freeze and never ship autonomous workflows, or deploy agents 
 
 ## Current Status
 
-- **Stage:** `M0` Launch Foundation and `W1` TypeScript Customer-Return World & deterministic reset/replay engine landed; `W2` shared HTTP/JSON API is in review, then the minimal Web UI and `W3` (state-based evaluator + fault injection).
+- **Stage:** `M0` Launch Foundation and `W1` TypeScript Customer-Return World & deterministic reset/replay engine landed; `W2` shared HTTP/JSON API landed. Next, open to contributors: the minimal Web UI (`RW-Q07`), the state-based evaluator (`RW-Q08`) and fault injection (`RW-Q09`).
 - **What is live in the repo today:** Full 12-month vision and quarterly [roadmap](ROADMAP.md), [AGENTS.md](AGENTS.md), TypeScript/Vitest workspace (`src/domain/`, `src/scenarios/customer-return/`, `tests/domain/`), 12 contributor-ready quests ([tanduna/quests.json](tanduna/quests.json)) mirrored as GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest), contract validator (`scripts/validate-quests.mjs`), domain validation skill ([rehearsal-worlds-validation](.agents/skills/rehearsal-worlds-validation/SKILL.md)), and GitHub Actions CI.
 - **What v0.1 proves first (Q1):** A complete synthetic customer-return world across Support, Inventory, and Orders in TypeScript—shared HTTP/JSON API + minimal Web UI, deterministic seeded reset and event replay, state-based evaluator catching persuasive-but-wrong answers, and controlled fault injection.
 - **Live tracker:** See [PROGRESS.md](PROGRESS.md) and [Roadmap Tracking Issue #1](https://github.com/thepianistdirector/rehearsal-worlds/issues/1).
