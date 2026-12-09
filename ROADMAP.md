@@ -74,92 +74,90 @@ Six or more community-maintained worlds (adding claims triage, inventory repleni
 
 ## Q1 in Six Two-Week Waves
 
-The quarter is published as one Tanduna plan with six waves and their dependencies ([roadmap on Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap)). The canonical quest definitions (goal, acceptance criteria, allowed paths, test command, dependencies) are in [tanduna/quarter-1.json](tanduna/quarter-1.json). The first published wave (`RW-Q01`–`RW-Q05`, `RW-Q08`) stays in its own plan; quests that build on it say so.
+The quarter is published as one Tanduna plan with six waves and their dependencies ([roadmap on Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap)), re-planned on 2026-12-09 into fewer, larger quests that each change something users can see. The canonical quest definitions (goal, work, acceptance criteria, allowed paths, test commands, dependencies) are in [tanduna/quarter-1.json](tanduna/quarter-1.json). Eight quests stay open from the earlier plans and are listed under the wave they belong to; quests that build on them say so.
 
 ### Wave 1 · Dec 8–21: Any agent can plug in
 
-Any AI agent can act in the practice company through typed tools, MCP or a typed client under the same rules as a person; practice tasks with known right answers exist and are proven solvable; repeatable trouble has a framework.
+Any AI agent can act in the practice company through typed tools, MCP or a typed client under the same rules as a person; a baseline agent proves every practice task solvable; CI proves every rehearsal repeatable, correct and fast.
 
-- `RW-Q13` Describe every world action as a typed tool
-- `RW-Q06` Let AI agents act in the world through MCP, the standard tool connection
-- `RW-Q14` A small typed TypeScript client for the web API
-- `RW-Q15` Practice tasks with a known right answer (task cards)
-- `RW-Q16` A simple scripted agent that solves every practice task
-- `RW-Q17` Connect your own agent in ten minutes: a tested quickstart
-- `RW-Q07` Browser screens for the practice company: shell and role switcher
-- `RW-Q09` Repeatable trouble: a fault-injection framework tied to the seed
+- `RW-Q62` Every rehearsal is provably repeatable, correct and fast (L)
+- `RW-Q63` One contract for every action: OpenAPI spec, typed tools and a TypeScript client (L)
+- `RW-Q06` Let AI agents act in the world through MCP, the standard tool connection (M)
+- `RW-Q16` A baseline agent that proves every practice task can be solved (M)
+- `RW-Q17` Connect your own agent in ten minutes: a tested quickstart (S)
+- `RW-Q05` Each role sees only what it is allowed to see (open from an earlier plan)
+- `RW-Q08` A checker that fails confident answers when the records are wrong (open from an earlier plan)
+- `RW-Q09` Switch on repeatable trouble: faults injected at exact steps by seed (open from an earlier plan)
+- `RW-Q15` Practice tasks with a known right answer (task cards) (open from an earlier plan)
 
 ### Wave 2 · Dec 22–Jan 4: Watch every step of a run
 
-A person can open a browser, act as any role, scrub through a run step by step and reset or replay it, and the first kinds of trouble can be switched on.
+A person can work a whole return in the browser as any role, scrub, reset and replay a run, and switch on stale stock, outages or a whole trouble level.
 
-- `RW-Q18` Help desk screen: read tickets, reply, escalate and resolve
-- `RW-Q19` Warehouse and orders screens: authorize, receive and refund
-- `RW-Q20` Flight-recorder timeline: scrub through every step of a run
-- `RW-Q21` One-click reset and replay in the browser
-- `RW-Q24` Trouble: out-of-date stock numbers
-- `RW-Q25` Trouble: temporary outages
-- `RW-Q26` Trouble: the same instruction arrives twice, and the defence against it
-- `RW-Q27` Trouble: the customer changes their story halfway
+- `RW-Q64` Handle a return request in the browser as any role (L)
+- `RW-Q65` Authorize, receive and refund returns in the browser, by mouse, keyboard or screen reader (L)
+- `RW-Q66` Flight recorder: scrub, reset and replay any run, with injected trouble in plain view (L)
+- `RW-Q67` Switch on stale stock and outages, or a whole trouble level: calm, flaky or hostile (L)
+- `RW-Q26` Trouble: the same instruction arrives twice, and the defence against it (open from an earlier plan)
+- `RW-Q27` Trouble: the customer changes their story halfway (open from an earlier plan)
 
-### Wave 3 · Jan 5–18: Trouble on demand and harder returns
+### Wave 3 · Jan 5–18: Harder returns from fresh companies
 
-Trouble comes in ready-made levels and shows on the timeline, fresh companies can be generated from a seed, and partial returns, exchanges and unclear requests are practisable.
+Every seed gives a fresh, provably invented company, and agents face partial returns, exchanges, unclear requests, mismatched items, refund limits and orders still on the way.
 
-- `RW-Q22` Real-browser smoke test for the screens
-- `RW-Q23` Make the screens usable by keyboard and screen reader
-- `RW-Q28` Ready-made trouble levels: calm, flaky and hostile
-- `RW-Q29` Show injected trouble on the timeline
-- `RW-Q30` Generate fresh but valid companies from a seed
-- `RW-Q31` Partial returns from orders with several items
-- `RW-Q32` Exchanges and store credit
-- `RW-Q33` Unclear requests: ask the customer before acting
+- `RW-Q71` Fresh, valid and provably invented companies from any seed (L)
+- `RW-Q31` Partial returns from orders with several items (M)
+- `RW-Q32` Exchanges and store credit (M)
+- `RW-Q33` Unclear requests: ask the customer before acting (M)
+- `RW-Q81` Returns that don't match: wrong item, missing parts or worse condition than reported (M)
+- `RW-Q82` Refund limits per role: large refunds need a supervisor's sign-off (M)
+- `RW-Q85` Orders still on the way: cancel before shipping or trace a lost parcel (M)
 
 ### Wave 4 · Jan 19–Feb 1: One command rehearses any agent
 
-A dozen practice tasks on a difficulty ladder, one command that rehearses an agent and saves a re-checkable record, and an independent verify command.
+A dozen-plus practice tasks on a difficulty ladder, busy days, privacy and abuse checks, and one command that rehearses an agent and one that verifies any saved run.
 
-- `RW-Q34` What the agent tells the customer must match what happened
-- `RW-Q35` Twelve practice tasks with a difficulty ladder
-- `RW-Q36` A complete, re-checkable record of every run
-- `RW-Q37` One command to rehearse any agent: rehearse run
-- `RW-Q38` Check a saved run independently: rehearse verify
-- `RW-Q46` An automatic guard that keeps the data invented
-- `RW-Q50` A speed budget: reset under 50 ms, long replays under a second
-- `RW-Q55` Trouble: instructions hidden in customer messages
-- `RW-Q56` Write your own practice task: guide, template and checker
+- `RW-Q34` What the agent tells the customer must match what happened (M)
+- `RW-Q35` Twelve practice tasks with a difficulty ladder (M)
+- `RW-Q68` One command to rehearse any agent, and one to verify any saved run (L)
+- `RW-Q55` Trouble: instructions hidden in customer messages (M)
+- `RW-Q56` Write your own practice task: guide, template and checker (S)
+- `RW-Q83` A busy day: many tickets competing for the same stock (M)
+- `RW-Q84` Never reveal another customer's details (M)
+- `RW-Q86` Suspicious returns: repeat returners and mismatched accounts get escalated, not refunded (M)
+- `RW-Q36` A complete, re-checkable record of every run (open from an earlier plan)
 
-### Wave 5 · Feb 2–15: Reports and a demo anyone can try
+### Wave 5 · Feb 2–15: Real agents, reports and a demo anyone can try
 
-Real AI models, MCP agents and web-service agents can be rehearsed, results read as a report or in CI, and a safe public demo with a guided tour is ready to host.
+OpenAI-compatible, Claude, MCP, web-service, framework-built and multi-agent setups can be rehearsed; runs are read as a report or compared step by step; a safe public demo with a guided tour is ready to host.
 
-- `RW-Q39` A readable report anyone can open
-- `RW-Q40` Connect a tool-calling AI model, tested with recorded responses
-- `RW-Q41` Report time, tool calls and tokens in every run record
-- `RW-Q42` A private copy of the company for every visitor
-- `RW-Q43` Limits that keep a public demo safe and cheap
-- `RW-Q44` A small, locked-down container image and hosting guide
-- `RW-Q45` A one-minute guided tour of an agent getting it wrong
-- `RW-Q58` Rehearse an agent that speaks MCP
-- `RW-Q59` Rehearse an agent behind a web address
-- `RW-Q60` Show rehearsal results in the CI tools teams already use
-- `RW-Q61` Find flaky agents: run each task across many seeds
+- `RW-Q69` A readable report: pass rates, stability across seeds, time, tool calls and tokens (L)
+- `RW-Q40` Connect a tool-calling AI model, tested with recorded responses (M)
+- `RW-Q75` Rehearse an agent that speaks MCP or runs behind a web address (L)
+- `RW-Q70` Host the public demo safely with one command (L)
+- `RW-Q45` A one-minute guided tour of an agent getting it wrong (M)
+- `RW-Q77` Tested examples for agents built with popular TypeScript agent frameworks (M)
+- `RW-Q78` Compare two runs step by step (M)
+- `RW-Q79` Rehearse a Claude model through Anthropic's tool-use API, tested with recorded responses (M)
+- `RW-Q89` Rehearse a team of agents: one agent per role (M)
+- `RW-Q42` A private copy of the company for every visitor (open from an earlier plan)
 
 ### Wave 6 · Feb 16–Mar 1: Ready for new worlds, release 0.2
 
-The returns company is a world pack, a second company exists, benchmark seeds stay hidden, a CI check blocks worse agents, a results table shows verified runs, and 0.2 is ready to tag.
+Companies are world packs, invoice approval works through API and screens, teams can bring their own return rules, set up rehearsals in their repo, rehearse browser agents, block worse agents in CI, and read a results table of verified runs with hidden seeds kept hidden.
 
-- `RW-Q47` Package the returns company as a world pack
-- `RW-Q48` Check a world pack before it runs
-- `RW-Q49` Preview of a CI check that blocks a worse agent update
-- `RW-Q52` A second practice company: invoice approval (data and reset)
-- `RW-Q53` Invoice approval: actions, rules and three practice tasks
-- `RW-Q54` Keep the benchmark honest: practice seeds and hidden seeds never mix
-- `RW-Q57` A first public results table built only from verified runs
-- `RW-Q51` Prepare release 0.2
+- `RW-Q73` Build a new practice company as a world pack, checked before it runs (L)
+- `RW-Q74` A second practice company: invoice approval (L)
+- `RW-Q76` Invoice approval in the browser: clerk, approver and controller screens (M)
+- `RW-Q72` A CI check that blocks an agent update that rehearses worse, with results in the CI's test view (L)
+- `RW-Q54` Keep the benchmark honest: practice seeds and hidden seeds never mix (M)
+- `RW-Q57` A first public results table built only from verified runs (M)
+- `RW-Q80` Rehearse a browser agent through the same screens people use (M)
+- `RW-Q87` Rehearse with your own return rules (M)
+- `RW-Q88` Set up rehearsals in your own repository with one command (M)
 
 ## How Contributor Quests Ladder Up
 
-Every quest is small (S: up to 300 changed lines, M: up to 600), test-first and verifiable on its own, and each wave's quests add up to the outcome stated for that wave. Q1 quests live in [tanduna/quarter-1.json](tanduna/quarter-1.json); the original twelve quests (`RW-Q01`–`RW-Q12`, mirrored as GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)) are in [tanduna/quests.json](tanduna/quests.json). Q2–Q4 quests are written when Q1 lands, from the quarter outcomes above.
+Every quest is sized (S: up to 300 changed lines, M: up to 600, L: up to 1,000, with a stated reason why an L quest is one piece of work), changes something users can see, is test-first and verifiable on its own, and each wave's quests add up to the outcome stated for that wave. Q1 quests live in [tanduna/quarter-1.json](tanduna/quarter-1.json); the original twelve quests (`RW-Q01`–`RW-Q12`, mirrored as GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)) are in [tanduna/quests.json](tanduna/quests.json). Q2–Q4 quests are written when Q1 lands, from the quarter outcomes above.
 
 See [PROGRESS.md](PROGRESS.md) for current implementation status.

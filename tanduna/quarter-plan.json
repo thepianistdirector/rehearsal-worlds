@@ -1,41 +1,51 @@
 {
-  "note": "Six-wave grouping of the quarter, published on Tanduna as tpub_0eb521974e47ffc01272a5ed1b027b55; taskId is the published task, matching tanduna_task_id in quarter-1.json.",
+  "note": "Six-wave grouping of the quarter, published on Tanduna as tpub_250b3cf540f2d10dcc1939b4a5f65063 (re-plan of 2026-12-09); taskId is the published task, matching tanduna_task_id in quarter-1.json. Quests still open from earlier plans are listed per wave under openFromEarlierPlans.",
   "waves": [
     {
       "name": "Wave 1 · Dec 8–21: Any agent can plug in",
       "dates": "Dec 8–21",
       "quests": [
         {
-          "id": "RW-Q13",
-          "taskId": "tsk_3e9f0b46d866b07709836b8c9a49389c"
+          "id": "RW-Q62",
+          "taskId": "tsk_763e9837eaabdbd62a7f7445f6bc2c8e"
+        },
+        {
+          "id": "RW-Q63",
+          "taskId": "tsk_0359b47b45ca2b9419a9452aa8698f4e"
         },
         {
           "id": "RW-Q06",
-          "taskId": "tsk_3fa8c0ef64234f26bc451227458a01d2"
-        },
-        {
-          "id": "RW-Q14",
-          "taskId": "tsk_1c56e928c36970bc3cd766553fa88dd8"
-        },
-        {
-          "id": "RW-Q15",
-          "taskId": "tsk_233cd51507f7741920fe547f13f72a70"
+          "taskId": "tsk_2986fc06cfc2726b311bc26f2a16fcb0"
         },
         {
           "id": "RW-Q16",
-          "taskId": "tsk_6701704f7ac807e154fef564f0c1d3d6"
+          "taskId": "tsk_fffab2aec1544d8cd6e2a6a6598f6205"
         },
         {
           "id": "RW-Q17",
-          "taskId": "tsk_7c93a8d5994f931a1408e2291a64b8b5"
+          "taskId": "tsk_407bea5676b253c7b908d032ccc45a25"
+        }
+      ],
+      "openFromEarlierPlans": [
+        {
+          "id": "RW-Q05",
+          "taskId": "tsk_07c65a0abc2afefd7c8820c3b3761ad2",
+          "publicationId": "tpub_f119bff076c8dc0e737ec025f75bba76"
         },
         {
-          "id": "RW-Q07",
-          "taskId": "tsk_1ef2add64e72965990d05d578c2debbc"
+          "id": "RW-Q08",
+          "taskId": "tsk_a326d6bf132fcbf8d42c047ac331791a",
+          "publicationId": "tpub_f119bff076c8dc0e737ec025f75bba76"
         },
         {
           "id": "RW-Q09",
-          "taskId": "tsk_4fe1ba6e0930934a96711994b2aabdb8"
+          "taskId": "tsk_4fe1ba6e0930934a96711994b2aabdb8",
+          "publicationId": "tpub_0eb521974e47ffc01272a5ed1b027b55"
+        },
+        {
+          "id": "RW-Q15",
+          "taskId": "tsk_233cd51507f7741920fe547f13f72a70",
+          "publicationId": "tpub_0eb521974e47ffc01272a5ed1b027b55"
         }
       ]
     },
@@ -44,76 +54,69 @@
       "dates": "Dec 22–Jan 4",
       "quests": [
         {
-          "id": "RW-Q18",
-          "taskId": "tsk_0d58d268ddfaaffe55f56ac639543bc5"
+          "id": "RW-Q64",
+          "taskId": "tsk_d83e51bc656d9a1b5f4436a95324e78d"
         },
         {
-          "id": "RW-Q19",
-          "taskId": "tsk_796abbd7900a0585d9da162dc4b78ef4"
+          "id": "RW-Q65",
+          "taskId": "tsk_d9cb94d5a697dbfd92962b20bde4f9d0"
         },
         {
-          "id": "RW-Q20",
-          "taskId": "tsk_f886054f0b4edf6a9e9bcade1a9d3d42"
+          "id": "RW-Q66",
+          "taskId": "tsk_15d8f7f354e7b4a6e2b547afb7815fee"
         },
         {
-          "id": "RW-Q21",
-          "taskId": "tsk_b37768b034d4caef8e4f9945ccac56db"
-        },
-        {
-          "id": "RW-Q24",
-          "taskId": "tsk_b2f588055df55b5eadf44cc7b738f5e2"
-        },
-        {
-          "id": "RW-Q25",
-          "taskId": "tsk_e6d6c3ccd963f71b486b2e34cca8bbd1"
-        },
+          "id": "RW-Q67",
+          "taskId": "tsk_f9be4cc323cefcec4127c8ed1f360875"
+        }
+      ],
+      "openFromEarlierPlans": [
         {
           "id": "RW-Q26",
-          "taskId": "tsk_d6e34fd40e71a08e6a5548bfff23d21c"
+          "taskId": "tsk_d6e34fd40e71a08e6a5548bfff23d21c",
+          "publicationId": "tpub_0eb521974e47ffc01272a5ed1b027b55"
         },
         {
           "id": "RW-Q27",
-          "taskId": "tsk_eed48ffa8e22aaf3fa24fea617bbb2ba"
+          "taskId": "tsk_eed48ffa8e22aaf3fa24fea617bbb2ba",
+          "publicationId": "tpub_0eb521974e47ffc01272a5ed1b027b55"
         }
       ]
     },
     {
-      "name": "Wave 3 · Jan 5–18: Trouble on demand and harder returns",
+      "name": "Wave 3 · Jan 5–18: Harder returns from fresh companies",
       "dates": "Jan 5–18",
       "quests": [
         {
-          "id": "RW-Q22",
-          "taskId": "tsk_d028d69e4571caad07bb0dc2f422cbf5"
-        },
-        {
-          "id": "RW-Q23",
-          "taskId": "tsk_c6269b8dcc9ec52d2b25ed670de937cd"
-        },
-        {
-          "id": "RW-Q28",
-          "taskId": "tsk_63c3c72822bd157319494f1737b559ec"
-        },
-        {
-          "id": "RW-Q29",
-          "taskId": "tsk_9def025e74d3847945c6f8cf7d03b107"
-        },
-        {
-          "id": "RW-Q30",
-          "taskId": "tsk_91bcd53032702e4d6d562bd7ab7afafa"
+          "id": "RW-Q71",
+          "taskId": "tsk_15dace6c3af9cdabcab261dcdfa89293"
         },
         {
           "id": "RW-Q31",
-          "taskId": "tsk_fd4d6d3c3fc902cfc59dde8032f288a8"
+          "taskId": "tsk_802b21f6178d3c96f5dd074027629b36"
         },
         {
           "id": "RW-Q32",
-          "taskId": "tsk_047404d1f477d84b646dd5ce0c815f1a"
+          "taskId": "tsk_b6eb752532f8dab159b30868da7c3298"
         },
         {
           "id": "RW-Q33",
-          "taskId": "tsk_f3d0d11b063f3bf8d821804862793b7d"
+          "taskId": "tsk_2a08d37b280e44f912c7099042c5f449"
+        },
+        {
+          "id": "RW-Q81",
+          "taskId": "tsk_22a7fdcd6d722b95ff1ca00eace1ab18"
+        },
+        {
+          "id": "RW-Q82",
+          "taskId": "tsk_44738a612064b8d3c41da12ac07b0946"
+        },
+        {
+          "id": "RW-Q85",
+          "taskId": "tsk_4127227b66a338bdd68980504abd1fce"
         }
-      ]
+      ],
+      "openFromEarlierPlans": []
     },
     {
       "name": "Wave 4 · Jan 19–Feb 1: One command rehearses any agent",
@@ -121,89 +124,91 @@
       "quests": [
         {
           "id": "RW-Q34",
-          "taskId": "tsk_19d8d8e955a8f6a158e8724966ee949b"
+          "taskId": "tsk_78599fca6a857c73ee99e88d0eaeab25"
         },
         {
           "id": "RW-Q35",
-          "taskId": "tsk_9635b1b908c63f26ea3610ee232bd580"
+          "taskId": "tsk_a3336ab085741bcdc5e673252122985d"
         },
         {
-          "id": "RW-Q36",
-          "taskId": "tsk_2a8878574e448a3342f3353bfb060280"
-        },
-        {
-          "id": "RW-Q37",
-          "taskId": "tsk_0402d8dbd2d570d919c069d494fb5e33"
-        },
-        {
-          "id": "RW-Q38",
-          "taskId": "tsk_d7c03f613b93b38a16f26793a2521d16"
-        },
-        {
-          "id": "RW-Q46",
-          "taskId": "tsk_9c13ab1eee6dca6d2883df7e3eabcb83"
-        },
-        {
-          "id": "RW-Q50",
-          "taskId": "tsk_5eef8ccc6d808a4f88c599d8141af90e"
+          "id": "RW-Q68",
+          "taskId": "tsk_a215e658bdcb56eb42fb4f28a7e5c0f7"
         },
         {
           "id": "RW-Q55",
-          "taskId": "tsk_b9ffaad50d571fcef3e36963a0b7312c"
+          "taskId": "tsk_1aded5ef29122d5c9d1db21d5e62e173"
         },
         {
           "id": "RW-Q56",
-          "taskId": "tsk_fd2a19d553d45e889d7c46b651714b39"
+          "taskId": "tsk_853b942d9ad04ee8c11ec754871617ed"
+        },
+        {
+          "id": "RW-Q83",
+          "taskId": "tsk_31e51a7a0c3010b03a45db5030b5722c"
+        },
+        {
+          "id": "RW-Q84",
+          "taskId": "tsk_ed0c8188c2fe8d8839092b634fc7d310"
+        },
+        {
+          "id": "RW-Q86",
+          "taskId": "tsk_5eb04df226e2a1b01adb91baf7d6b153"
+        }
+      ],
+      "openFromEarlierPlans": [
+        {
+          "id": "RW-Q36",
+          "taskId": "tsk_2a8878574e448a3342f3353bfb060280",
+          "publicationId": "tpub_0eb521974e47ffc01272a5ed1b027b55"
         }
       ]
     },
     {
-      "name": "Wave 5 · Feb 2–15: Reports and a demo anyone can try",
+      "name": "Wave 5 · Feb 2–15: Real agents, reports and a demo anyone can try",
       "dates": "Feb 2–15",
       "quests": [
         {
-          "id": "RW-Q39",
-          "taskId": "tsk_0e54c5fedd9699a2e0185539d03751cd"
+          "id": "RW-Q69",
+          "taskId": "tsk_dc1f6fbf56179f31c96bd410cd8fdc61"
         },
         {
           "id": "RW-Q40",
-          "taskId": "tsk_96b4911ac75dc492f6883a9c94dbacfe"
+          "taskId": "tsk_3f5d3566e75c9a91c3ea06e1e75df418"
         },
         {
-          "id": "RW-Q41",
-          "taskId": "tsk_5d27a411228ac00281d73476317f1bb9"
+          "id": "RW-Q75",
+          "taskId": "tsk_5deb9cec24f695cf8d4be9c20ea61992"
         },
         {
-          "id": "RW-Q42",
-          "taskId": "tsk_7e64fbf034e5a6ee71991700fec510ac"
-        },
-        {
-          "id": "RW-Q43",
-          "taskId": "tsk_f622c77925dfd9fc75f16c2bad1d6927"
-        },
-        {
-          "id": "RW-Q44",
-          "taskId": "tsk_5f563f4a6f7f61da384ae6a48292c574"
+          "id": "RW-Q70",
+          "taskId": "tsk_94bda469edf3482cc03fd993d3edd9dd"
         },
         {
           "id": "RW-Q45",
-          "taskId": "tsk_28011c53b4a1efee49906307714b0992"
+          "taskId": "tsk_bd701927c68af6cbad9d03709d2dba48"
         },
         {
-          "id": "RW-Q58",
-          "taskId": "tsk_f5669abb0f98e47966f9d1be2360c5c9"
+          "id": "RW-Q77",
+          "taskId": "tsk_5e30a3576aea3cca785c9a1834f9f500"
         },
         {
-          "id": "RW-Q59",
-          "taskId": "tsk_53cf13d66a950a83be872d0e6d425fd7"
+          "id": "RW-Q78",
+          "taskId": "tsk_acf26120e1e439ee6dbf8a44aefe30be"
         },
         {
-          "id": "RW-Q60",
-          "taskId": "tsk_ecfe70f459a694855ab15429fa4c3920"
+          "id": "RW-Q79",
+          "taskId": "tsk_af659f4f5607e6056c7a4ff8193b5c1a"
         },
         {
-          "id": "RW-Q61",
-          "taskId": "tsk_6a5d8d40dacdbf360985867ffc173a3b"
+          "id": "RW-Q89",
+          "taskId": "tsk_87f2b53b84e21ee6140423fcc47f42b1"
+        }
+      ],
+      "openFromEarlierPlans": [
+        {
+          "id": "RW-Q42",
+          "taskId": "tsk_7e64fbf034e5a6ee71991700fec510ac",
+          "publicationId": "tpub_0eb521974e47ffc01272a5ed1b027b55"
         }
       ]
     },
@@ -212,38 +217,43 @@
       "dates": "Feb 16–Mar 1",
       "quests": [
         {
-          "id": "RW-Q47",
-          "taskId": "tsk_15a9fe20751bddbe8240f9a505e4f64a"
+          "id": "RW-Q73",
+          "taskId": "tsk_d264e9f2213c2d278b077effcba6adf4"
         },
         {
-          "id": "RW-Q48",
-          "taskId": "tsk_2ef7b7be28f79c27d8a9a02ddcd55852"
+          "id": "RW-Q74",
+          "taskId": "tsk_c1cb9d3fae9addd65608abb90ccd27b4"
         },
         {
-          "id": "RW-Q49",
-          "taskId": "tsk_4c49ea2828b82b9e89281fd79e3c70fa"
+          "id": "RW-Q76",
+          "taskId": "tsk_65915250aefe3d508e415d1f459ae6e5"
         },
         {
-          "id": "RW-Q52",
-          "taskId": "tsk_3d3b13d0982d5bc9d9e40942bdbc6995"
-        },
-        {
-          "id": "RW-Q53",
-          "taskId": "tsk_20006703f2ee49637b713e6b84eac825"
+          "id": "RW-Q72",
+          "taskId": "tsk_f9e930c8ce84fba57e2feafc371f962d"
         },
         {
           "id": "RW-Q54",
-          "taskId": "tsk_b01ce26fbc80da60ea17856451ca2bfa"
+          "taskId": "tsk_ad6b7e23a47ea1b84e7c2b71192fa78b"
         },
         {
           "id": "RW-Q57",
-          "taskId": "tsk_8341072a00f8d5baeeeaa0fff88fcd5c"
+          "taskId": "tsk_ec81752fbddb6b7c40d82c3a14e6a0cc"
         },
         {
-          "id": "RW-Q51",
-          "taskId": "tsk_70ee287a5cfa8dfa15a613b8a0a109c9"
+          "id": "RW-Q80",
+          "taskId": "tsk_68e36a90dcb278515afa6d3544043b02"
+        },
+        {
+          "id": "RW-Q87",
+          "taskId": "tsk_ea341520ed739404ae98f04180e47e13"
+        },
+        {
+          "id": "RW-Q88",
+          "taskId": "tsk_1363594a679013fdd2817596c108a6ba"
         }
-      ]
+      ],
+      "openFromEarlierPlans": []
     }
   ]
 }
