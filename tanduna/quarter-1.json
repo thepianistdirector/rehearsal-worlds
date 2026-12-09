@@ -1741,16 +1741,32 @@
     "corrected_from": {
       "publication_id": "tpub_f9c355a1ab8fc95486b27a856885cca1",
       "proposal_id": "prp_faeb7802500b3757eec6f0f8f3dd38b9",
-      "note": "The first submission received CHANGES_REQUESTED (blocking findings on RW-Q31, RW-Q54, RW-Q55). tanduna.task_publications.create_correction copied its 52 frozen quests into the published plan, and the three flagged quests were fixed there. The first submission stays frozen and private."
+      "note": "The first submission received CHANGES_REQUESTED (blocking findings on RW-Q31, RW-Q54, RW-Q55). tanduna.task_publications.create_correction copied its 52 frozen quests into the published plan, and the three flagged quests were fixed there. The first submission was withdrawn on 2026-12-09 and its poll cancelled."
     },
     "unused_leftovers": {
-      "note": "Kept untouched until Tanduna can withdraw them; none of them is public or claimable.",
+      "note": "Cleaned up on 2026-12-09: the revised poll was declined (CANCELLED). The interim drafts were never published or claimable.",
       "revised_proposal_id": "prp_41742b0286f6cb5591b9582db0cac517",
       "interim_fixed_drafts": {
         "RW-Q31": "tsk_35a6370c2e30c7d0daf81cd0bb9815a2",
         "RW-Q54": "tsk_12cf1b98e5272ec4a180284f983583be",
         "RW-Q55": "tsk_a78ac9e48ab36c23c66460f8990ca3d1"
       }
-    }
+    },
+    "withdrawn_submissions": [
+      {
+        "publication_id": "tpub_f9c355a1ab8fc95486b27a856885cca1",
+        "replaced_by": "tpub_0eb521974e47ffc01272a5ed1b027b55"
+      },
+      {
+        "publication_id": "tpub_2be11157af8e5955d2f800894fd58ed6",
+        "note": "waves 2-8 (42 quests), replanned into this quarter plan",
+        "replaced_by": "tpub_0eb521974e47ffc01272a5ed1b027b55"
+      },
+      {
+        "publication_id": "tpub_c9ccb7caf8821fa7c4542810a0f63f85",
+        "note": "first wave-1 attempt",
+        "replaced_by": "tpub_f119bff076c8dc0e737ec025f75bba76"
+      }
+    ]
   }
 }
