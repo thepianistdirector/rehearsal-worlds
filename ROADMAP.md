@@ -74,7 +74,7 @@ Six or more community-maintained worlds (adding claims triage, inventory repleni
 
 ## Q1 in Six Two-Week Waves
 
-The quarter is planned as one Tanduna plan with six waves and their dependencies; its publication is pending (see [BLOCKERS.md](BLOCKERS.md)). The canonical quest definitions (goal, acceptance criteria, allowed paths, test command, dependencies) are in [tanduna/quarter-1.json](tanduna/quarter-1.json). The first published wave (`RW-Q01`–`RW-Q05`, `RW-Q08`) stays in its own plan; quests that build on it say so.
+The quarter is published as one Tanduna plan with six waves and their dependencies ([roadmap on Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap)). The canonical quest definitions (goal, acceptance criteria, allowed paths, test command, dependencies) are in [tanduna/quarter-1.json](tanduna/quarter-1.json). The first published wave (`RW-Q01`–`RW-Q05`, `RW-Q08`) stays in its own plan; quests that build on it say so.
 
 ### Wave 1 · Dec 8–21: Any agent can plug in
 

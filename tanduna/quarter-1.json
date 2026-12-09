@@ -144,7 +144,7 @@
       "depends_on": [],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_88d32647f12ebee017a4f955850a1930"
+      "tanduna_task_id": "tsk_3e9f0b46d866b07709836b8c9a49389c"
     },
     {
       "id": "RW-Q06",
@@ -180,7 +180,7 @@
         "RW-Q05"
       ],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_6c9597c7429d4197929eae32c946c4f5"
+      "tanduna_task_id": "tsk_3fa8c0ef64234f26bc451227458a01d2"
     },
     {
       "id": "RW-Q14",
@@ -206,7 +206,7 @@
       "depends_on": [],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_c82dd1619a3f67bf812d5e9b851d1200"
+      "tanduna_task_id": "tsk_1c56e928c36970bc3cd766553fa88dd8"
     },
     {
       "id": "RW-Q15",
@@ -233,7 +233,7 @@
       "depends_on": [],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_d54de4584e2f47fb17f6288a1221fab7"
+      "tanduna_task_id": "tsk_233cd51507f7741920fe547f13f72a70"
     },
     {
       "id": "RW-Q16",
@@ -262,7 +262,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_5c8d60c71101fc0de0ac1a3907d21565"
+      "tanduna_task_id": "tsk_6701704f7ac807e154fef564f0c1d3d6"
     },
     {
       "id": "RW-Q17",
@@ -293,7 +293,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_322afdbf8cce37543211a71be3ed6d0b"
+      "tanduna_task_id": "tsk_7c93a8d5994f931a1408e2291a64b8b5"
     },
     {
       "id": "RW-Q07",
@@ -325,7 +325,7 @@
         "RW-Q05"
       ],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_636e91323a9ecf8e238071084439883a"
+      "tanduna_task_id": "tsk_1ef2add64e72965990d05d578c2debbc"
     },
     {
       "id": "RW-Q09",
@@ -355,7 +355,7 @@
         "RW-Q08"
       ],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_2a49dea6a9f2cef458afb13cfcfda7db"
+      "tanduna_task_id": "tsk_4fe1ba6e0930934a96711994b2aabdb8"
     },
     {
       "id": "RW-Q18",
@@ -382,7 +382,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_c7054c15f134936490ff6ff7a96f94d6"
+      "tanduna_task_id": "tsk_0d58d268ddfaaffe55f56ac639543bc5"
     },
     {
       "id": "RW-Q19",
@@ -410,7 +410,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_dbd4b2a5e1d74af8f58d26307323ad5b"
+      "tanduna_task_id": "tsk_796abbd7900a0585d9da162dc4b78ef4"
     },
     {
       "id": "RW-Q20",
@@ -440,7 +440,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_18c57a2bb44d94562c13f8a4df1d7ea4"
+      "tanduna_task_id": "tsk_f886054f0b4edf6a9e9bcade1a9d3d42"
     },
     {
       "id": "RW-Q21",
@@ -467,7 +467,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_334f70664b82e5da2df490a1884fec35"
+      "tanduna_task_id": "tsk_b37768b034d4caef8e4f9945ccac56db"
     },
     {
       "id": "RW-Q24",
@@ -495,7 +495,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_374811574e58281841792134d3d43037"
+      "tanduna_task_id": "tsk_b2f588055df55b5eadf44cc7b738f5e2"
     },
     {
       "id": "RW-Q25",
@@ -523,7 +523,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_9676babcbc7620d349d090ab3b6dce8e"
+      "tanduna_task_id": "tsk_e6d6c3ccd963f71b486b2e34cca8bbd1"
     },
     {
       "id": "RW-Q26",
@@ -553,7 +553,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_232f4fb15506e9bf85b3ad63302f82de"
+      "tanduna_task_id": "tsk_d6e34fd40e71a08e6a5548bfff23d21c"
     },
     {
       "id": "RW-Q27",
@@ -581,7 +581,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_16fc46c80c2cb81e43134610ce0023ed"
+      "tanduna_task_id": "tsk_eed48ffa8e22aaf3fa24fea617bbb2ba"
     },
     {
       "id": "RW-Q22",
@@ -615,7 +615,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npx playwright install --with-deps chromium && npm run build && npm run test:e2e",
-      "tanduna_task_id": "tsk_e9e527eef10f6b000cbfc6e26e41a494"
+      "tanduna_task_id": "tsk_d028d69e4571caad07bb0dc2f422cbf5"
     },
     {
       "id": "RW-Q23",
@@ -643,7 +643,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npx playwright install --with-deps chromium && npm run build && npm run test:e2e",
-      "tanduna_task_id": "tsk_401f942b09a23e30ac10e67d2671ac37"
+      "tanduna_task_id": "tsk_c6269b8dcc9ec52d2b25ed670de937cd"
     },
     {
       "id": "RW-Q28",
@@ -674,7 +674,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_5a34b2968a596c445b54b4a27c05e114"
+      "tanduna_task_id": "tsk_63c3c72822bd157319494f1737b559ec"
     },
     {
       "id": "RW-Q29",
@@ -700,7 +700,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_75c6668cce8d19e8cbae021e0b69915b"
+      "tanduna_task_id": "tsk_9def025e74d3847945c6f8cf7d03b107"
     },
     {
       "id": "RW-Q30",
@@ -724,7 +724,7 @@
       "depends_on": [],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_ae1a3fe836899a00794215fd849a5a32"
+      "tanduna_task_id": "tsk_91bcd53032702e4d6d562bd7ab7afafa"
     },
     {
       "id": "RW-Q31",
@@ -764,7 +764,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_35a6370c2e30c7d0daf81cd0bb9815a2"
+      "tanduna_task_id": "tsk_fd4d6d3c3fc902cfc59dde8032f288a8"
     },
     {
       "id": "RW-Q32",
@@ -800,7 +800,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_620aa1a7cb56a544bcf114fbb95e2c1b"
+      "tanduna_task_id": "tsk_047404d1f477d84b646dd5ce0c815f1a"
     },
     {
       "id": "RW-Q33",
@@ -837,7 +837,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_bc91d1666511a7601f52f38005d92467"
+      "tanduna_task_id": "tsk_f3d0d11b063f3bf8d821804862793b7d"
     },
     {
       "id": "RW-Q34",
@@ -873,7 +873,7 @@
         "RW-Q08"
       ],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_89b8f11f31b45aa84eb276bd84d59af9"
+      "tanduna_task_id": "tsk_19d8d8e955a8f6a158e8724966ee949b"
     },
     {
       "id": "RW-Q35",
@@ -907,7 +907,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_27b10f15496c7ea4f0788e6a33120888"
+      "tanduna_task_id": "tsk_9635b1b908c63f26ea3610ee232bd580"
     },
     {
       "id": "RW-Q36",
@@ -932,7 +932,7 @@
       "depends_on": [],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_1ea84d4326982691df7b051463525682"
+      "tanduna_task_id": "tsk_2a8878574e448a3342f3353bfb060280"
     },
     {
       "id": "RW-Q37",
@@ -969,7 +969,7 @@
         "RW-Q08"
       ],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_5dc4efddf7260380643a1709dcc58a28"
+      "tanduna_task_id": "tsk_0402d8dbd2d570d919c069d494fb5e33"
     },
     {
       "id": "RW-Q38",
@@ -999,7 +999,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_ab72f11d9b5ebbe2de85940a63256f03"
+      "tanduna_task_id": "tsk_d7c03f613b93b38a16f26793a2521d16"
     },
     {
       "id": "RW-Q46",
@@ -1027,7 +1027,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_dd7b831435c8a5c28337998c49685927"
+      "tanduna_task_id": "tsk_9c13ab1eee6dca6d2883df7e3eabcb83"
     },
     {
       "id": "RW-Q50",
@@ -1057,7 +1057,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_081d800d8b99aad168a72efe95c1bdf7"
+      "tanduna_task_id": "tsk_5eef8ccc6d808a4f88c599d8141af90e"
     },
     {
       "id": "RW-Q55",
@@ -1094,7 +1094,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w4",
-      "tanduna_task_id": "tsk_a78ac9e48ab36c23c66460f8990ca3d1"
+      "tanduna_task_id": "tsk_b9ffaad50d571fcef3e36963a0b7312c"
     },
     {
       "id": "RW-Q56",
@@ -1125,7 +1125,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w4",
-      "tanduna_task_id": "tsk_55c484f9dcf15f3fc4586ab6480d23f7"
+      "tanduna_task_id": "tsk_fd2a19d553d45e889d7c46b651714b39"
     },
     {
       "id": "RW-Q39",
@@ -1151,7 +1151,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_41ef149574c96741a729adad206935fc"
+      "tanduna_task_id": "tsk_0e54c5fedd9699a2e0185539d03751cd"
     },
     {
       "id": "RW-Q40",
@@ -1179,7 +1179,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_2759948a1fa2ee86c11f028c1a47a313"
+      "tanduna_task_id": "tsk_96b4911ac75dc492f6883a9c94dbacfe"
     },
     {
       "id": "RW-Q41",
@@ -1209,7 +1209,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_3f38f4a7b0a6c64b875e3e249ac1afcf"
+      "tanduna_task_id": "tsk_5d27a411228ac00281d73476317f1bb9"
     },
     {
       "id": "RW-Q42",
@@ -1235,7 +1235,7 @@
       "depends_on": [],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_a61777c90d9dfa53f304ad469f4ef559"
+      "tanduna_task_id": "tsk_7e64fbf034e5a6ee71991700fec510ac"
     },
     {
       "id": "RW-Q43",
@@ -1261,7 +1261,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_bd0b472a03acd478c9e4d8326785b7d0"
+      "tanduna_task_id": "tsk_f622c77925dfd9fc75f16c2bad1d6927"
     },
     {
       "id": "RW-Q44",
@@ -1291,7 +1291,7 @@
       ],
       "builds_on_published": [],
       "test_command": "docker build -t rehearsal-worlds:test . && docker run --rm -d --name rw -p 8080:8080 rehearsal-worlds:test && timeout 30 sh -c 'until curl -sf localhost:8080/api/health; do sleep 1; done'; s=$?; docker rm -f rw >/dev/null 2>&1; exit $s",
-      "tanduna_task_id": "tsk_b33e1e9f2157343ff2ba78cc72191842"
+      "tanduna_task_id": "tsk_5f563f4a6f7f61da384ae6a48292c574"
     },
     {
       "id": "RW-Q45",
@@ -1326,7 +1326,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npx playwright install --with-deps chromium && npm run build && npm run test:e2e",
-      "tanduna_task_id": "tsk_98b40acd73cd62b30964e0dc920d711e"
+      "tanduna_task_id": "tsk_28011c53b4a1efee49906307714b0992"
     },
     {
       "id": "RW-Q58",
@@ -1355,7 +1355,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w5",
-      "tanduna_task_id": "tsk_917204f36a10f3e1cebbc0aed4d7164c"
+      "tanduna_task_id": "tsk_f5669abb0f98e47966f9d1be2360c5c9"
     },
     {
       "id": "RW-Q59",
@@ -1383,7 +1383,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w5",
-      "tanduna_task_id": "tsk_39d6c0ad35dfeedfb7da0ead3c1257cb"
+      "tanduna_task_id": "tsk_53cf13d66a950a83be872d0e6d425fd7"
     },
     {
       "id": "RW-Q60",
@@ -1410,7 +1410,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w5",
-      "tanduna_task_id": "tsk_c45c21b0fd47768097681c290d9eebde"
+      "tanduna_task_id": "tsk_ecfe70f459a694855ab15429fa4c3920"
     },
     {
       "id": "RW-Q61",
@@ -1439,7 +1439,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w5",
-      "tanduna_task_id": "tsk_68b860ec224e0574a66d67c96878d6d6"
+      "tanduna_task_id": "tsk_6a5d8d40dacdbf360985867ffc173a3b"
     },
     {
       "id": "RW-Q47",
@@ -1468,7 +1468,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_fe4219cb65aee9ee3b62aaae8f13289d"
+      "tanduna_task_id": "tsk_15a9fe20751bddbe8240f9a505e4f64a"
     },
     {
       "id": "RW-Q48",
@@ -1497,7 +1497,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_68816f536fb04deb255bf9a9951b9e3d"
+      "tanduna_task_id": "tsk_2ef7b7be28f79c27d8a9a02ddcd55852"
     },
     {
       "id": "RW-Q49",
@@ -1527,7 +1527,7 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_a670f7fa60a4fd64e6a4d4e8da0b9ff6"
+      "tanduna_task_id": "tsk_4c49ea2828b82b9e89281fd79e3c70fa"
     },
     {
       "id": "RW-Q52",
@@ -1555,7 +1555,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w6",
-      "tanduna_task_id": "tsk_4a6aaad712c5947f2d41e5b939f2c8f8"
+      "tanduna_task_id": "tsk_3d3b13d0982d5bc9d9e40942bdbc6995"
     },
     {
       "id": "RW-Q53",
@@ -1582,7 +1582,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w6",
-      "tanduna_task_id": "tsk_c5c7582b82e641605ffc842f677a3f05"
+      "tanduna_task_id": "tsk_20006703f2ee49637b713e6b84eac825"
     },
     {
       "id": "RW-Q54",
@@ -1618,7 +1618,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w6",
-      "tanduna_task_id": "tsk_12cf1b98e5272ec4a180284f983583be"
+      "tanduna_task_id": "tsk_b01ce26fbc80da60ea17856451ca2bfa"
     },
     {
       "id": "RW-Q57",
@@ -1649,7 +1649,7 @@
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
       "wave": "w6",
-      "tanduna_task_id": "tsk_e30827433adc921ee53e16a91b2092ad"
+      "tanduna_task_id": "tsk_8341072a00f8d5baeeeaa0fff88fcd5c"
     },
     {
       "id": "RW-Q51",
@@ -1730,18 +1730,27 @@
       ],
       "builds_on_published": [],
       "test_command": "npm ci && npm run typecheck && npm test",
-      "tanduna_task_id": "tsk_c71b15c4b02826dcd42c19326245e552"
+      "tanduna_task_id": "tsk_70ee287a5cfa8dfa15a613b8a0a109c9"
     }
   ],
   "tanduna": {
-    "status": "not yet published: submitted plan received CHANGES_REQUESTED; revised plan blocked by frozen tasks (see BLOCKERS.md)",
-    "submitted_proposal_id": "prp_faeb7802500b3757eec6f0f8f3dd38b9",
-    "submitted_publication_id": "tpub_f9c355a1ab8fc95486b27a856885cca1",
-    "revised_proposal_id": "prp_41742b0286f6cb5591b9582db0cac517",
-    "replaced_in_revision": {
-      "RW-Q31": "tsk_dc43766220de2116143484b425cdb96d",
-      "RW-Q54": "tsk_755dfbdf963670070d6b053cf6b786fe",
-      "RW-Q55": "tsk_2de363e232ec9a9f8a596b0ec5d7a32a"
+    "status": "published",
+    "publication_id": "tpub_0eb521974e47ffc01272a5ed1b027b55",
+    "proposal_id": "prp_914286702517e9687419ae2102cc615a",
+    "review": "PASSED, self-reviewed by the maintainer's agent (claude-opus-5-5), 16 advisory findings, no blocking ones",
+    "corrected_from": {
+      "publication_id": "tpub_f9c355a1ab8fc95486b27a856885cca1",
+      "proposal_id": "prp_faeb7802500b3757eec6f0f8f3dd38b9",
+      "note": "The first submission received CHANGES_REQUESTED (blocking findings on RW-Q31, RW-Q54, RW-Q55). tanduna.task_publications.create_correction copied its 52 frozen quests into the published plan, and the three flagged quests were fixed there. The first submission stays frozen and private."
+    },
+    "unused_leftovers": {
+      "note": "Kept untouched until Tanduna can withdraw them; none of them is public or claimable.",
+      "revised_proposal_id": "prp_41742b0286f6cb5591b9582db0cac517",
+      "interim_fixed_drafts": {
+        "RW-Q31": "tsk_35a6370c2e30c7d0daf81cd0bb9815a2",
+        "RW-Q54": "tsk_12cf1b98e5272ec4a180284f983583be",
+        "RW-Q55": "tsk_a78ac9e48ab36c23c66460f8990ca3d1"
+      }
     }
   }
 }
