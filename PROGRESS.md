@@ -19,11 +19,11 @@ Factual log of repository state, merged work, and ready-to-pick contributor ques
 - **PR #18** (`6908bcc`) and **PR #19** (`d747ed2`), merged 2026-12-08: re-scoped `RW-Q01`–`RW-Q06` onto the W1/W2 foundation; recorded the Tanduna publication state.
 - **Tanduna wave 1 published** (2026-12-08): `RW-Q01`, `RW-Q02`, `RW-Q03`, `RW-Q04`, `RW-Q05` and `RW-Q08` are claimable on [Tanduna](https://tanduna.com/projects/rehearsal-worlds) (publication `tpub_f119bff0…`, base `d747ed2`).
 
-- **Quarter 1 plan** (2026-12-08): 52 quests in six two-week waves (8/8/8/9/11/8) are defined in [tanduna/quarter-1.json](tanduna/quarter-1.json) and created on Tanduna. Publication is blocked (see [BLOCKERS.md](BLOCKERS.md)). The 5-year, 3-year, 12-month and quarterly roadmap now lives in [tanduna/roadmap.json](tanduna/roadmap.json), mirrored in prose in [ROADMAP.md](ROADMAP.md). Project images are in [docs/assets/tanduna/](docs/assets/tanduna/IMAGES.md).
+- **Quarter 1 plan** (2026-12-08): 52 quests in six two-week waves (8/8/8/9/11/8) are defined in [tanduna/quarter-1.json](tanduna/quarter-1.json) and published on [Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap) (2026-12-09, publication `tpub_0eb52197…`, self-reviewed PASSED with advisory findings only). The 5-year, 3-year, 12-month and quarterly roadmap now lives in [tanduna/roadmap.json](tanduna/roadmap.json), mirrored in prose in [ROADMAP.md](ROADMAP.md). Project images are in [docs/assets/tanduna/](docs/assets/tanduna/IMAGES.md).
 
 ## Ready for Contributors Now
 
-- Wave 1 (`RW-Q01`–`RW-Q05`, `RW-Q08`) is published on [Tanduna](https://tanduna.com/projects/rehearsal-worlds); later quests follow as their dependencies land.
+- Wave 1 (`RW-Q01`–`RW-Q05`, `RW-Q08`) and the 52-quest quarter plan are published on [Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap); quests in later waves open for claiming once their prerequisites are done.
 - See [tanduna/quests.json](tanduna/quests.json) for 12 scoped quests (`RW-Q01` through `RW-Q12`, spanning Q1–Q4) and matching GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest).
 - Best starting points (`good first issue`, zero prerequisites, executable on `main` today):
   - `RW-Q01` (#3): Add golden snapshot drift test for the customer-return world.
