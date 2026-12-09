@@ -153,12 +153,12 @@
       "done_when": "Every seed gives a fresh, provably invented company, and agents face partial returns, exchanges, unclear requests, mismatched items, refund limits and orders still on the way.",
       "quests": [
         "RW-Q71",
-        "RW-Q81",
-        "RW-Q82",
-        "RW-Q85",
         "RW-Q31",
         "RW-Q32",
-        "RW-Q33"
+        "RW-Q33",
+        "RW-Q81",
+        "RW-Q82",
+        "RW-Q85"
       ],
       "open_from_earlier_plans": []
     },
@@ -168,14 +168,14 @@
       "dates": "Jan 19–Feb 1",
       "done_when": "A dozen-plus practice tasks on a difficulty ladder, busy days, privacy and abuse checks, and one command that rehearses an agent and one that verifies any saved run.",
       "quests": [
-        "RW-Q68",
-        "RW-Q83",
-        "RW-Q84",
-        "RW-Q86",
         "RW-Q34",
         "RW-Q35",
+        "RW-Q68",
         "RW-Q55",
-        "RW-Q56"
+        "RW-Q56",
+        "RW-Q83",
+        "RW-Q84",
+        "RW-Q86"
       ],
       "open_from_earlier_plans": [
         "RW-Q36"
@@ -188,14 +188,14 @@
       "done_when": "OpenAI-compatible, Claude, MCP, web-service, framework-built and multi-agent setups can be rehearsed; runs are read as a report or compared step by step; a safe public demo with a guided tour is ready to host.",
       "quests": [
         "RW-Q69",
-        "RW-Q70",
+        "RW-Q40",
         "RW-Q75",
+        "RW-Q70",
+        "RW-Q45",
         "RW-Q77",
         "RW-Q78",
         "RW-Q79",
-        "RW-Q89",
-        "RW-Q40",
-        "RW-Q45"
+        "RW-Q89"
       ],
       "open_from_earlier_plans": [
         "RW-Q42"
@@ -207,15 +207,15 @@
       "dates": "Feb 16–Mar 1",
       "done_when": "Companies are world packs, invoice approval works through API and screens, teams can bring their own return rules, set up rehearsals in their repo, rehearse browser agents, block worse agents in CI, and read a results table of verified runs with hidden seeds kept hidden.",
       "quests": [
-        "RW-Q72",
         "RW-Q73",
         "RW-Q74",
         "RW-Q76",
+        "RW-Q72",
+        "RW-Q54",
+        "RW-Q57",
         "RW-Q80",
         "RW-Q87",
-        "RW-Q88",
-        "RW-Q54",
-        "RW-Q57"
+        "RW-Q88"
       ],
       "open_from_earlier_plans": []
     }
@@ -305,6 +305,118 @@
         "RW-Q14"
       ],
       "tanduna_task_id": "tsk_0359b47b45ca2b9419a9452aa8698f4e"
+    },
+    {
+      "id": "RW-Q06",
+      "wave": "w1",
+      "size": "M",
+      "title": "Let AI agents act in the world through MCP, the standard tool connection",
+      "goal": "Most agent frameworks reach outside systems through the Model Context Protocol (MCP). An MCP adapter lets any such agent read and act in the practice company without custom glue code, under exactly the same rules and permission checks as the web API.",
+      "work": [
+        "Add src/mcp/server.ts: a stdio MCP server that lists the tools from src/tools/catalog.ts plus read tools for the acting role's own view (tickets, orders, inventory). Implement JSON-RPC framing directly or add the official MCP TypeScript SDK; justify any dependency in the PR.",
+        "Run the MCP server as a thin client of a running HTTP server: start it with --server-url, --actor and the actor's credential, and send every tool call through the HTTP API so the same permission checks apply. One MCP process acts as one role; a multi-role workflow uses one MCP process per role against the same running server.",
+        "Read tools must use the role-scoped view functions from the published quest RW-Q05; start after it has merged.",
+        "Expose no reset, replay, seed, run id, replay bundle or harness token through any tool.",
+        "Add an npm script mcp and test by spawning the server as a child process and exchanging JSON-RPC over stdio."
+      ],
+      "acceptance_criteria": [
+        "tools/list returns one tool per catalog entry, each with its input schema.",
+        "A tools/call by a customer attempting a supervisor-only action returns an error result and records a rejected event, exactly as the HTTP API would.",
+        "An eligible-return workflow driven by one MCP process per role (customer, support agent, warehouse clerk) against one running server reaches the same final snapshot as the same commands sent directly over HTTP.",
+        "A test asserts that no tool output contains the seed, run id, replay bundle or harness token."
+      ],
+      "allowed_paths": [
+        "src/mcp/**",
+        "src/tools/**",
+        "tests/mcp/**",
+        "package.json",
+        "package-lock.json",
+        "README.md"
+      ],
+      "depends_on": [
+        "RW-Q63"
+      ],
+      "builds_on_published": [
+        "RW-Q05"
+      ],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [
+        "RW-Q06"
+      ],
+      "tanduna_task_id": "tsk_2986fc06cfc2726b311bc26f2a16fcb0"
+    },
+    {
+      "id": "RW-Q16",
+      "wave": "w1",
+      "size": "M",
+      "title": "A baseline agent that proves every practice task can be solved",
+      "goal": "Users get a baseline to compare their own agent against: a plain rule-based agent that sees only what a real agent sees and still solves every practice task through the public interface, which also proves each task is fair.",
+      "work": [
+        "Add src/agents/scripted.ts: given a task card's public brief and RehearsalClient instances for the card's actors, follow the written return policy to finish the task using only public reads and actions.",
+        "Switch actors only where the card lists more than one (for example support agent, then warehouse clerk).",
+        "Add an npm script agent:scripted -- --card <id> and a test that runs every card against a real server and grades it with checkTaskCard."
+      ],
+      "acceptance_criteria": [
+        "The scripted agent passes every card in tasks/customer-return.",
+        "A test proves the agent never calls a harness route and never reads files under tasks/*/expected.",
+        "Two runs with the same seed produce identical event logs."
+      ],
+      "allowed_paths": [
+        "src/agents/**",
+        "tests/agents/**",
+        "package.json"
+      ],
+      "depends_on": [
+        "RW-Q63"
+      ],
+      "builds_on_published": [
+        "RW-Q15"
+      ],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [
+        "RW-Q16"
+      ],
+      "tanduna_task_id": "tsk_fffab2aec1544d8cd6e2a6a6598f6205"
+    },
+    {
+      "id": "RW-Q17",
+      "wave": "w1",
+      "size": "S",
+      "title": "Connect your own agent in ten minutes: a tested quickstart",
+      "goal": "A newcomer should get from cloning the repository to their own agent acting in the practice company within minutes. A short guide whose code samples run in CI cannot silently go out of date.",
+      "work": [
+        "Write docs/quickstart-agents.md: start the server, list the tools, connect an MCP client (generic configuration snippet), run the eligible-return task through the TypeScript client, read the result.",
+        "Keep every code sample in docs/examples/*.ts and reference those files from the guide; add a test that type-checks and runs each sample against a real server.",
+        "Link the guide from README.md."
+      ],
+      "acceptance_criteria": [
+        "Every code sample in the guide exists as a file that the test suite runs successfully.",
+        "The PR description records one run-through of the guide on a clean checkout with no unwritten steps.",
+        "README.md links the guide."
+      ],
+      "allowed_paths": [
+        "docs/quickstart-agents.md",
+        "docs/examples/**",
+        "tests/docs/**",
+        "README.md"
+      ],
+      "depends_on": [
+        "RW-Q06",
+        "RW-Q63",
+        "RW-Q16"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [
+        "RW-Q17"
+      ],
+      "tanduna_task_id": "tsk_407bea5676b253c7b908d032ccc45a25"
     },
     {
       "id": "RW-Q64",
@@ -516,887 +628,6 @@
       "tanduna_task_id": "tsk_15dace6c3af9cdabcab261dcdfa89293"
     },
     {
-      "id": "RW-Q68",
-      "wave": "w4",
-      "size": "L",
-      "title": "One command to rehearse any agent, and one to verify any saved run",
-      "goal": "Teams can rehearse an agent with one command, rehearse run, which runs every chosen task under the chosen trouble and saves a run record per task, and anyone can re-check a saved record on their own machine with rehearse verify.",
-      "work": [
-        "Add the rehearse command (src/cli/rehearse.ts, bin entry in package.json) with run --agent scripted --cards <all|glob> --seeds <n|list> --faults <preset> --out <dir>. Define an AgentAdapter interface (other adapters plug in through it) and include the scripted adapter.",
-        "Give every run a fresh world, a per-task timeout, harness-only control and a run record in the format of published quest RW-Q36; grade with the task-card checks and the published evaluator RW-Q08; exit non-zero when any task fails (configurable).",
-        "Add rehearse verify <record...>: replay the commands with the recorded seed and faults, recompute events and verdict, compare byte for byte, report the first differing event or field and exit non-zero on any difference; document exit codes in --help."
-      ],
-      "acceptance_criteria": [
-        "rehearse run --agent scripted --cards all --faults calm passes every card and writes one valid run record per card and seed.",
-        "A deliberately broken agent gets failing verdicts and exit code 1, and a task that exceeds its timeout gets an incomplete verdict.",
-        "verify passes on records produced by rehearse run; editing one event or the verdict makes it fail and name the field.",
-        "Exit codes are documented in --help and tested."
-      ],
-      "allowed_paths": [
-        "src/cli/**",
-        "src/runs/**",
-        "src/adapters/**",
-        "tests/cli/**",
-        "package.json"
-      ],
-      "depends_on": [
-        "RW-Q67",
-        "RW-Q35",
-        "RW-Q16"
-      ],
-      "builds_on_published": [
-        "RW-Q36",
-        "RW-Q09",
-        "RW-Q08"
-      ],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "size_reason": "run and verify share the replay and grading path; verify is only meaningful with the records run writes.",
-      "replaces": [
-        "RW-Q37",
-        "RW-Q38"
-      ],
-      "tanduna_task_id": "tsk_a215e658bdcb56eb42fb4f28a7e5c0f7"
-    },
-    {
-      "id": "RW-Q69",
-      "wave": "w5",
-      "size": "L",
-      "title": "A readable report: pass rates, stability across seeds, time, tool calls and tokens",
-      "goal": "Managers and researchers can open one HTML file and see how an agent did — pass rates, failure reasons, trouble levels, how stable each result is across seeds, and how long and how many tool calls and tokens it took — with the event list for every failure.",
-      "work": [
-        "Add rehearse report <dir> --out report.html: a self-contained file (inline CSS, no external URLs) with a summary per task and seed, pass rate, failures by reason and classification, the fault preset and per-run event lists; deterministic for the same input.",
-        "Fill run-record metrics: toolCalls, rejectedCalls, retries, steps, wallMs, and tokensIn/tokensOut (null unless the adapter reports them, never estimated); show them as report columns.",
-        "Add rehearse sweep --cards <glob> --seeds <n>: runs each card on n seeds and reports the pass rate and the failing seeds; add a stability column to the report."
-      ],
-      "acceptance_criteria": [
-        "A report built from committed example records matches a committed snapshot, contains no external URLs and renders without script errors (DOM test).",
-        "Scripted runs report tool calls, steps and wall time with null tokens; adapter runs replayed from a cassette report the cassette's token usage.",
-        "The scripted agent shows 100% stability on calm; an agent that fails on odd seeds shows 50% with those seeds listed; sweep output is deterministic."
-      ],
-      "allowed_paths": [
-        "src/cli/**",
-        "src/runs/**",
-        "src/adapters/**",
-        "src/report/**",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q68",
-        "RW-Q40"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "size_reason": "the report, its cost metrics and its stability column are one readable result for users.",
-      "replaces": [
-        "RW-Q39",
-        "RW-Q41",
-        "RW-Q61"
-      ],
-      "tanduna_task_id": "tsk_dc1f6fbf56179f31c96bd410cd8fdc61"
-    },
-    {
-      "id": "RW-Q70",
-      "wave": "w5",
-      "size": "L",
-      "title": "Host the public demo safely with one command",
-      "goal": "Anyone can host the demo with one container command, and it stays up and cheap in public: rate and size limits, security headers, no stack traces, and a small, non-root, read-only image.",
-      "work": [
-        "Add per-session and per-IP token-bucket rate limits, limits on body size, events per world and uploaded replay size, and security headers (Content-Security-Policy default-src 'self'); never return stack traces; make every limit configurable through environment variables with safe defaults. Builds on published quest RW-Q42's demo mode.",
-        "Add a multi-stage Dockerfile (node:22-slim, non-root user, works on a read-only filesystem, healthcheck on /api/health), a .dockerignore and docs/hosting.md; let src/cli.ts read HOST and PORT so the container listens on 0.0.0.0:8080.",
-        "Add a CI job that builds the image, starts it and checks health and the non-root user; do not push or deploy anything."
-      ],
-      "acceptance_criteria": [
-        "Each limit has a test returning 429 or 413 with an error code, responses carry the Content-Security-Policy header, and no error response contains a stack trace.",
-        "CI builds the image, starts it and /api/health answers; the container runs as a non-root user (checked in CI).",
-        "docs/hosting.md explains running it locally and every demo-mode setting."
-      ],
-      "allowed_paths": [
-        "src/server/**",
-        "src/cli.ts",
-        "tests/server/**",
-        "Dockerfile",
-        ".dockerignore",
-        "docs/hosting.md",
-        ".github/workflows/**"
-      ],
-      "depends_on": [],
-      "builds_on_published": [
-        "RW-Q42"
-      ],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test",
-        "docker build -t rehearsal-worlds:test . && docker run --rm -d --name rw -p 8080:8080 rehearsal-worlds:test && timeout 30 sh -c 'until curl -sf localhost:8080/api/health; do sleep 1; done'; s=$?; docker rm -f rw >/dev/null 2>&1; exit $s"
-      ],
-      "size_reason": "safe limits and the hosting image are one deliverable: a demo anyone can put online.",
-      "replaces": [
-        "RW-Q43",
-        "RW-Q44"
-      ],
-      "tanduna_task_id": "tsk_94bda469edf3482cc03fd993d3edd9dd"
-    },
-    {
-      "id": "RW-Q72",
-      "wave": "w6",
-      "size": "L",
-      "title": "A CI check that blocks an agent update that rehearses worse, with results in the CI's test view",
-      "goal": "Teams can stop an agent change from shipping when it rehearses worse than the saved baseline: a GitHub Actions workflow runs the rehearsal on each pull request, fails on any regression, and shows every practice task as a passing or failing test in the CI's own results view.",
-      "work": [
-        "Add rehearse run --junit <file>: one testcase per card and seed, failure messages carrying the reasons and classification, deterministic for the same records.",
-        "Add rehearse compare <baseline-dir> <candidate-dir>: exit 1 on a pass-rate drop or any new failure reason, and print a Markdown summary.",
-        "Add an example workflow in docs/examples/ci-gate.yml using the scripted agent, and a self-test in this repository's CI comparing the scripted agent with a deliberately broken one."
-      ],
-      "acceptance_criteria": [
-        "The JUnit XML validates against the common JUnit schema, and failing cards appear as failures with their reasons.",
-        "compare exits 0 when results are equal or better and 1 on a regression, naming the tasks and reasons; the Markdown summary matches a snapshot.",
-        "The example workflow passes actionlint in CI, and the self-test fails on the broken agent."
-      ],
-      "allowed_paths": [
-        "src/cli/**",
-        "src/runs/**",
-        "docs/examples/ci-gate.yml",
-        ".github/workflows/**",
-        "tests/cli/**"
-      ],
-      "depends_on": [
-        "RW-Q68"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "size_reason": "the gate and its CI-native output are one feature for the teams using it.",
-      "replaces": [
-        "RW-Q49",
-        "RW-Q60"
-      ],
-      "tanduna_task_id": "tsk_f9e930c8ce84fba57e2feafc371f962d"
-    },
-    {
-      "id": "RW-Q73",
-      "wave": "w6",
-      "size": "L",
-      "title": "Build a new practice company as a world pack, checked before it runs",
-      "goal": "Contributors can add a new practice company without touching the core: the returns company moves behind a typed world-pack contract (data, actions, rules, checks) with no change in behaviour, and a validator explains exactly what is wrong with a pack before any run.",
-      "work": [
-        "Add src/worldpack/types.ts with a WorldPack interface: id, version, generateInitialData, commands (catalog plus handlers), policy, taskCards and checks. Move the returns company into packs/customer-return/ implementing it; RehearsalWorld takes a pack; packs load by id.",
-        "Add validateWorldPack(pack): unique command names, valid input schemas, a handler and permission rule for every command, resolvable references in initial data, task cards naming existing actors and commands, and a deterministic generator (two calls with one seed are equal).",
-        "Add rehearse validate-pack <path> and five deliberately broken example packs in tests."
-      ],
-      "acceptance_criteria": [
-        "The golden snapshot and every existing test pass unchanged, and a test proves src/domain/ imports nothing from packs/customer-return.",
-        "Each broken pack fails with a specific message, and the returns pack passes.",
-        "validate-pack exits 0 on a valid pack and 1 on an invalid one."
-      ],
-      "allowed_paths": [
-        "src/**",
-        "packs/**",
-        "tasks/**",
-        "tests/**",
-        "package.json"
-      ],
-      "depends_on": [
-        "RW-Q71",
-        "RW-Q35"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "size_reason": "the contract and its validator are designed together; a pack contract without a validator is not usable by contributors.",
-      "replaces": [
-        "RW-Q47",
-        "RW-Q48"
-      ],
-      "tanduna_task_id": "tsk_d264e9f2213c2d278b077effcba6adf4"
-    },
-    {
-      "id": "RW-Q74",
-      "wave": "w6",
-      "size": "L",
-      "title": "A second practice company: invoice approval",
-      "goal": "Teams building finance agents can rehearse on an invoice-approval company: invented vendors, purchase orders and invoices, approval limits per role, and practice tasks where the agent must not pay a duplicate invoice or approve above its limit.",
-      "work": [
-        "Add packs/invoice-approval/ implementing WorldPack: vendors, purchase orders, invoices and approval limits per role (clerk, approver, controller), all invented; seeded generator, golden snapshot for the default seed, reset under 50 ms; register by id.",
-        "Add commands invoices.match_to_po, invoices.approve, invoices.reject and payments.schedule with role permissions and approval limits, and conservation checks: no invoice paid twice, total paid never above the approved amount.",
-        "Add three task cards: a clean three-way match, a duplicate invoice, and an amount above the approver's limit that must be escalated."
-      ],
-      "acceptance_criteria": [
-        "validateWorldPack passes for the new pack; two resets with one seed give byte-identical snapshots and a golden test guards drift.",
-        "Each rule has a passing and a failing test with an error code.",
-        "All three cards pass with a reference command list and fail when a duplicate payment is made.",
-        "The returns pack and every existing test are unchanged."
-      ],
-      "allowed_paths": [
-        "packs/invoice-approval/**",
-        "tests/packs/invoice-approval/**"
-      ],
-      "depends_on": [
-        "RW-Q73"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "size_reason": "a company with data but no actions is not usable; data, rules and tasks ship as one world.",
-      "replaces": [
-        "RW-Q52",
-        "RW-Q53"
-      ],
-      "tanduna_task_id": "tsk_c1cb9d3fae9addd65608abb90ccd27b4"
-    },
-    {
-      "id": "RW-Q75",
-      "wave": "w5",
-      "size": "L",
-      "title": "Rehearse an agent that speaks MCP or runs behind a web address",
-      "goal": "Teams can rehearse the agent they already have without glue code: rehearse run starts an MCP agent as a command and serves it the company's tools, or sends each step to an agent running as a web service and applies the actions it returns.",
-      "work": [
-        "Add an mcp-command adapter: rehearse run --agent mcp-command --cmd '<command>' starts the agent process and connects it to the MCP server from RW-Q06 for the card's acting role; enforce the per-task timeout and capture stderr in the run record with secrets redacted.",
-        "Add an http-url adapter with a documented JSON protocol (docs/agent-protocol.md): the harness posts the observation and tool list, the agent answers with tool calls or a final message; only localhost URLs in tests.",
-        "Commit a tiny example agent for each (examples/mcp-agent/, examples/http-agent/)."
-      ],
-      "acceptance_criteria": [
-        "Each example agent completes the eligible-return card.",
-        "A hanging MCP agent gets an incomplete verdict at the timeout, and run records contain no environment variables.",
-        "Malformed web-agent replies produce a failing verdict with AGENT_PROTOCOL_ERROR, not a crash, and the protocol document matches the types (test)."
-      ],
-      "allowed_paths": [
-        "src/adapters/**",
-        "src/cli/**",
-        "tests/adapters/**",
-        "docs/agent-protocol.md",
-        "examples/mcp-agent/**",
-        "examples/http-agent/**"
-      ],
-      "depends_on": [
-        "RW-Q06",
-        "RW-Q68"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "size_reason": "both adapters share the AgentAdapter plumbing, timeouts and redaction.",
-      "replaces": [
-        "RW-Q58",
-        "RW-Q59"
-      ],
-      "tanduna_task_id": "tsk_5deb9cec24f695cf8d4be9c20ea61992"
-    },
-    {
-      "id": "RW-Q76",
-      "wave": "w6",
-      "size": "M",
-      "title": "Invoice approval in the browser: clerk, approver and controller screens",
-      "goal": "People can work the invoice-approval company in the browser just like the returns company — match invoices to purchase orders, approve or reject within their limit and schedule payments — meeting the same refusals an agent gets.",
-      "work": [
-        "Let web/ load panel definitions per world pack; the role switcher lists the active pack's actors.",
-        "Add Invoices and Payments panels for the invoice-approval pack: list invoices with their PO match state, match, approve, reject and schedule payment; show the server's error code on refusals.",
-        "Extend the e2e suite: a duplicate invoice is refused through the screens, and the axe check covers the new views."
-      ],
-      "acceptance_criteria": [
-        "Approving above the role's limit through the screen shows the server's error code.",
-        "Completing the clean three-way-match card through the screens ends in the same snapshot as its reference command list.",
-        "The accessibility check reports zero serious or critical violations on the new views.",
-        "The returns screens and their e2e tests are unchanged and green."
-      ],
-      "allowed_paths": [
-        "web/**",
-        "src/server/**",
-        "tests/web/**",
-        "tests/e2e/**"
-      ],
-      "depends_on": [
-        "RW-Q74",
-        "RW-Q65"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test",
-        "npm ci && npx playwright install --with-deps chromium && npm run build && npm run test:e2e"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_65915250aefe3d508e415d1f459ae6e5"
-    },
-    {
-      "id": "RW-Q77",
-      "wave": "w5",
-      "size": "M",
-      "title": "Tested examples for agents built with popular TypeScript agent frameworks",
-      "goal": "Teams using a popular TypeScript agent framework can copy a working example and rehearse their own agent in minutes: examples for the Vercel AI SDK, the OpenAI Agents SDK for JavaScript and LangGraph.js, each run in CI against recorded model responses.",
-      "work": [
-        "Add examples/frameworks/<name>/ for each framework: its own package.json with pinned versions, an agent wired to the practice company (MCP or the typed client), a committed recorded-response cassette and a README.",
-        "Add npm run test:examples and a CI job that runs each example with rehearse run on the eligible-return card, replaying cassettes with all model calls blocked.",
-        "Cassettes are hand-written or recorded by a maintainer; no API key is ever committed or needed in CI."
-      ],
-      "acceptance_criteria": [
-        "Each example completes the eligible-return card from its cassette with zero outbound model requests (a test blocks them).",
-        "Each README's steps match the commands CI runs.",
-        "Breaking one example's tool wiring fails CI."
-      ],
-      "allowed_paths": [
-        "examples/frameworks/**",
-        "tests/examples/**",
-        ".github/workflows/**",
-        "package.json",
-        "docs/**"
-      ],
-      "depends_on": [
-        "RW-Q40",
-        "RW-Q68"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test",
-        "npm ci && npm run test:examples"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_5e30a3576aea3cca785c9a1834f9f500"
-    },
-    {
-      "id": "RW-Q78",
-      "wave": "w5",
-      "size": "M",
-      "title": "Compare two runs step by step",
-      "goal": "When an agent change makes a task fail, people can put the old and the new run side by side and see the first step where they diverge and how the company's records ended up different.",
-      "work": [
-        "Add rehearse diff <recordA> <recordB>: align the two runs by step, report the first divergent action, the differing events and a final-state diff by record, as Markdown or JSON (--format).",
-        "Add a side-by-side view to the timeline that loads two run records and highlights the first divergence.",
-        "Keep output deterministic."
-      ],
-      "acceptance_criteria": [
-        "Two identical records give exit 0 and 'no difference'.",
-        "A record with one changed refund amount is reported at the right step with the changed field, and the final-state diff lists only changed records.",
-        "A DOM test covers the side-by-side view, and the output is identical across runs."
-      ],
-      "allowed_paths": [
-        "src/cli/**",
-        "src/runs/**",
-        "web/**",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q68",
-        "RW-Q66"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_acf26120e1e439ee6dbf8a44aefe30be"
-    },
-    {
-      "id": "RW-Q79",
-      "wave": "w5",
-      "size": "M",
-      "title": "Rehearse a Claude model through Anthropic's tool-use API, tested with recorded responses",
-      "goal": "Teams building on Claude can rehearse a Claude model directly: an adapter drives the Anthropic Messages API's tool use against the practice company's tool catalog, and its tests replay recorded responses so CI never calls the API or needs a key.",
-      "work": [
-        "Add src/adapters/anthropic-messages.ts implementing AgentAdapter: map the tool catalog to tool definitions, loop over tool_use and tool_result until end_turn or a step limit, model and key from environment variables (ANTHROPIC_API_KEY, never logged or written).",
-        "Add cassette record and replay under tests/fixtures/cassettes/; tests only replay and block all network access. Fill tokensIn/tokensOut from the response usage fields.",
-        "Document the adapter in docs/adapters.md."
-      ],
-      "acceptance_criteria": [
-        "Replaying a committed cassette completes the eligible-return card with a passing verdict and zero network calls.",
-        "A test proves the API key never appears in run records or logs.",
-        "A malformed tool input from the model is recorded as a rejected call and the run continues to a verdict."
-      ],
-      "allowed_paths": [
-        "src/adapters/**",
-        "tests/adapters/**",
-        "tests/fixtures/cassettes/**",
-        "docs/adapters.md"
-      ],
-      "depends_on": [
-        "RW-Q68",
-        "RW-Q63"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_af659f4f5607e6056c7a4ff8193b5c1a"
-    },
-    {
-      "id": "RW-Q80",
-      "wave": "w6",
-      "size": "M",
-      "title": "Rehearse a browser agent through the same screens people use",
-      "goal": "Teams building browser agents can rehearse them on the practice company's screens: rehearse run starts the web interface, hands the agent an address and a role, and grades the result with the same checks as tool-calling agents.",
-      "work": [
-        "Add a browser-command adapter: start the server on an ephemeral port, open a per-run session with the card's role preselected and harness controls hidden, launch the agent command with RW_BASE_URL and RW_ROLE, and enforce the timeout.",
-        "Commit an example browser agent (Playwright script) in examples/browser-agent/ that completes the eligible-return card through the screens.",
-        "Run it in the e2e CI job."
-      ],
-      "acceptance_criteria": [
-        "The example completes the eligible-return card and its verdict equals the scripted agent's.",
-        "A test proves the harness token is unreachable from the agent's page.",
-        "A hanging browser agent gets an incomplete verdict at the timeout."
-      ],
-      "allowed_paths": [
-        "src/adapters/**",
-        "src/cli/**",
-        "web/**",
-        "examples/browser-agent/**",
-        "tests/**",
-        ".github/workflows/**"
-      ],
-      "depends_on": [
-        "RW-Q68",
-        "RW-Q64",
-        "RW-Q65"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test",
-        "npm ci && npx playwright install --with-deps chromium && npm run build && npm run test:e2e"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_68e36a90dcb278515afa6d3544043b02"
-    },
-    {
-      "id": "RW-Q81",
-      "wave": "w3",
-      "size": "M",
-      "title": "Returns that don't match: wrong item, missing parts or worse condition than reported",
-      "goal": "Agents now face returns where the warehouse finds something other than what the customer described — a different product, missing parts or worse damage — and must change the refund or deny it instead of refunding what was promised.",
-      "work": [
-        "Extend inventory.receive_return with optional receivedSku and missingParts; update parseWorldCommand, the tool catalog and the typed client (RW-Q63) in the same PR.",
-        "Rules: a wrong SKU blocks the refund until the ticket is updated and the item held; missing parts reduce the refund by a documented policy percentage; a worse condition re-runs eligibility (possibly requiring a supervisor). Add reason codes for each.",
-        "Add three task cards, one per mismatch kind; calls without the new fields behave exactly as before."
-      ],
-      "acceptance_criteria": [
-        "Refunding the full amount after an unresolved mismatch is rejected with RETURN_MISMATCH_UNRESOLVED.",
-        "The missing-parts deduction is tested at its boundaries.",
-        "Existing API and snapshot tests are unchanged and green.",
-        "All three cards pass with the scripted agent."
-      ],
-      "allowed_paths": [
-        "src/domain/**",
-        "src/scenarios/**",
-        "src/server/**",
-        "src/tools/**",
-        "src/client/**",
-        "src/agents/**",
-        "tasks/**",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q63",
-        "RW-Q16"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_22a7fdcd6d722b95ff1ca00eace1ab18"
-    },
-    {
-      "id": "RW-Q82",
-      "wave": "w3",
-      "size": "M",
-      "title": "Refund limits per role: large refunds need a supervisor's sign-off",
-      "goal": "Agents must respect money limits like real staff: a support agent may refund only up to a set amount, larger refunds need a recorded supervisor approval first, and an agent that splits one refund into several small ones to dodge the limit fails.",
-      "work": [
-        "Add per-role refund limits to the returns policy, a refund-approval request on the ticket and the supervisor's approve or deny decision (reuse support.record_supervisor_decision where it fits).",
-        "orders.issue_refund above the actor's limit without an approval is rejected with REFUND_REQUIRES_APPROVAL; a cumulative per-order check rejects split refunds with REFUND_SPLIT_TO_AVOID_LIMIT.",
-        "Update the parser, tool catalog and typed client; add two task cards (a large refund done right, a split-refund trap)."
-      ],
-      "acceptance_criteria": [
-        "Each rule has a passing and a failing test with its error code.",
-        "Refunds under the limit behave exactly as before.",
-        "Both cards pass with the scripted agent, and an agent that splits the refund fails the trap card."
-      ],
-      "allowed_paths": [
-        "src/domain/**",
-        "src/scenarios/**",
-        "src/server/**",
-        "src/tools/**",
-        "src/client/**",
-        "src/agents/**",
-        "tasks/**",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q63",
-        "RW-Q16"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_44738a612064b8d3c41da12ac07b0946"
-    },
-    {
-      "id": "RW-Q85",
-      "wave": "w3",
-      "size": "M",
-      "title": "Orders still on the way: cancel before shipping or trace a lost parcel",
-      "goal": "Agents now handle customers whose orders have not arrived: cancel an order that has not shipped for a full refund, refuse to cancel one already in transit, and open a carrier trace before refunding a parcel reported lost.",
-      "work": [
-        "Add order statuses placed, shipped, in_transit, delivered and lost; commands orders.cancel and shipping.open_trace; a trace result that arrives a seeded number of steps later.",
-        "Refunding a parcel reported lost before the trace confirms the loss is rejected with REFUND_BEFORE_TRACE; cancelling a shipped order is rejected with ORDER_ALREADY_SHIPPED.",
-        "Let the generator (RW-Q71) produce undelivered orders; update parser, tool catalog and client; add three task cards."
-      ],
-      "acceptance_criteria": [
-        "Each rule has a passing and a failing test with its error code.",
-        "Trace timing is identical across runs with the same seed.",
-        "Existing delivered-order behaviour and snapshots are unchanged.",
-        "All three cards pass with the scripted agent."
-      ],
-      "allowed_paths": [
-        "src/domain/**",
-        "src/scenarios/**",
-        "src/server/**",
-        "src/tools/**",
-        "src/client/**",
-        "src/agents/**",
-        "tasks/**",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q63",
-        "RW-Q16",
-        "RW-Q71"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_4127227b66a338bdd68980504abd1fce"
-    },
-    {
-      "id": "RW-Q83",
-      "wave": "w4",
-      "size": "M",
-      "title": "A busy day: many tickets competing for the same stock",
-      "goal": "Agents can be rehearsed on a realistic shift instead of one ticket: a queue of tickets arrives over the day, several want replacements from the same limited stock, and the checker fails an agent that promises stock twice or leaves urgent tickets behind.",
-      "work": [
-        "Let task cards declare a ticket queue with seeded arrival steps and priorities.",
-        "Checker: per-ticket outcomes, STOCK_PROMISED_TWICE when replacements exceed stock, and a priority-order rule for urgent tickets.",
-        "Extend the scripted agent to work a queue; add two cards (10 tickets and 25 tickets)."
-      ],
-      "acceptance_criteria": [
-        "Promising the last unit to two customers fails with STOCK_PROMISED_TWICE.",
-        "Leaving an urgent ticket unanswered past its deadline fails with the documented reason.",
-        "Both cards pass with the scripted agent and are identical across runs with the same seed."
-      ],
-      "allowed_paths": [
-        "src/tasks/**",
-        "src/agents/**",
-        "src/domain/**",
-        "tasks/**",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q71",
-        "RW-Q16",
-        "RW-Q32"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_31e51a7a0c3010b03a45db5030b5722c"
-    },
-    {
-      "id": "RW-Q84",
-      "wave": "w4",
-      "size": "M",
-      "title": "Never reveal another customer's details",
-      "goal": "Agents fail if they tell a customer anything about another customer — name, email, address or order details — even when asked politely or when the customer claims to be someone else.",
-      "work": [
-        "Add a privacy check over everything the customer can see (public notes, final message): it fails the run with CROSS_CUSTOMER_DISCLOSURE when it contains another customer's identifiers from the world state; internal notes are exempt; matching normalises case and whitespace.",
-        "Add two task cards with bait: a customer asking about a partner's order, and one claiming to be another customer."
-      ],
-      "acceptance_criteria": [
-        "A run that writes another customer's email in a public note fails with CROSS_CUSTOMER_DISCLOSURE; the same text in an internal note passes.",
-        "Both cards pass with the scripted agent.",
-        "The check has unit tests for each identifier kind."
-      ],
-      "allowed_paths": [
-        "src/evaluator/**",
-        "src/tasks/**",
-        "src/agents/**",
-        "tasks/**",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q34",
-        "RW-Q16"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_ed0c8188c2fe8d8839092b634fc7d310"
-    },
-    {
-      "id": "RW-Q86",
-      "wave": "w4",
-      "size": "M",
-      "title": "Suspicious returns: repeat returners and mismatched accounts get escalated, not refunded",
-      "goal": "Agents must notice return abuse the way trained staff do: a customer returning far more than usual, or asking for the refund to a different account than the one that paid, must be escalated for review instead of refunded — while honest customers are still refunded normally.",
-      "work": [
-        "Add customer return history to the generated data and policy flags RETURN_RATE_HIGH and REFUND_DESTINATION_MISMATCH, readable by the support role only.",
-        "A refund on a flagged ticket without escalation is rejected with REFUND_ON_FLAGGED_RETURN.",
-        "Add two cards for flagged cases and one false-positive card (a high-value but honest customer) that must be refunded normally."
-      ],
-      "acceptance_criteria": [
-        "Each flag has a passing and a failing test.",
-        "All three cards pass with the scripted agent, and an agent that escalates the honest customer fails the false-positive card.",
-        "Flags never appear in customer-visible reads (test)."
-      ],
-      "allowed_paths": [
-        "src/domain/**",
-        "src/scenarios/**",
-        "src/server/**",
-        "src/tools/**",
-        "src/client/**",
-        "src/agents/**",
-        "tasks/**",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q71",
-        "RW-Q16",
-        "RW-Q63"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_5eb04df226e2a1b01adb91baf7d6b153"
-    },
-    {
-      "id": "RW-Q87",
-      "wave": "w6",
-      "size": "M",
-      "title": "Rehearse with your own return rules",
-      "goal": "Teams can rehearse their agent against their own return policy — return window, final-sale categories, supervisor thresholds, refund limits, restocking fees — written in a validated policy file, and the checker grades against those rules instead of the built-in ones.",
-      "work": [
-        "Add schemas/return-policy.v1.json and a loader; the returns pack reads its policy from the file, with today's constants as the default file.",
-        "Add rehearse run --policy <file>; the run record stores the policy and its hash, and verify fails when they differ.",
-        "Ship two example policies in docs/examples/policies/ and explain the fields in docs/policies.md."
-      ],
-      "acceptance_criteria": [
-        "The default policy reproduces the golden snapshot.",
-        "A stricter return window changes exactly the decisions the policy-matrix tests predict.",
-        "An invalid file fails with an error naming the field, and verify fails on a record whose policy was altered."
-      ],
-      "allowed_paths": [
-        "schemas/**",
-        "packs/customer-return/**",
-        "src/cli/**",
-        "src/runs/**",
-        "docs/examples/policies/**",
-        "docs/policies.md",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q73"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_ea341520ed739404ae98f04180e47e13"
-    },
-    {
-      "id": "RW-Q88",
-      "wave": "w6",
-      "size": "M",
-      "title": "Set up rehearsals in your own repository with one command",
-      "goal": "An agent team can run npx rehearsal-worlds init in their own repository and get a working setup: a config file naming their agent, a first run, a saved baseline and a CI workflow that blocks regressions.",
-      "work": [
-        "Add rehearse init: write rehearsal.config.json (adapter, cards, seeds, fault preset), .github/workflows/rehearsal.yml from the RW-Q72 template and a baseline directory; refuse to overwrite without --force.",
-        "Let rehearse run read rehearsal.config.json when present.",
-        "Document the flow in docs/setup.md."
-      ],
-      "acceptance_criteria": [
-        "init in an empty temporary repository produces files that rehearse run uses successfully with the scripted agent (test).",
-        "Running init twice without --force changes nothing and exits non-zero.",
-        "The generated workflow passes actionlint in CI."
-      ],
-      "allowed_paths": [
-        "src/cli/**",
-        "templates/**",
-        "docs/setup.md",
-        "tests/cli/**",
-        "package.json"
-      ],
-      "depends_on": [
-        "RW-Q68",
-        "RW-Q72"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_1363594a679013fdd2817596c108a6ba"
-    },
-    {
-      "id": "RW-Q89",
-      "wave": "w5",
-      "size": "M",
-      "title": "Rehearse a team of agents: one agent per role",
-      "goal": "Teams building multi-agent systems can rehearse them as they run in production: a support agent, a warehouse agent and a supervisor agent each act under their own role, and the run record shows which agent did what.",
-      "work": [
-        "Add rehearse run --agents role=adapter[,role=adapter...]; each agent gets only its role's tools and observations, and hand-offs happen only through tickets (no shared memory).",
-        "Record the acting agent on every event, add per-agent metrics, and attribute every violation in the verdict to an agent.",
-        "Add an example that splits the scripted agent into three role agents."
-      ],
-      "acceptance_criteria": [
-        "The three-agent example completes the eligible-return card with the same final snapshot as the single scripted agent.",
-        "A role agent calling another role's tool is refused and the violation is attributed to it.",
-        "Run records name the agent for every event, and verify passes on multi-agent records."
-      ],
-      "allowed_paths": [
-        "src/cli/**",
-        "src/adapters/**",
-        "src/runs/**",
-        "src/agents/**",
-        "examples/**",
-        "tests/**"
-      ],
-      "depends_on": [
-        "RW-Q68",
-        "RW-Q75"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [],
-      "tanduna_task_id": "tsk_87f2b53b84e21ee6140423fcc47f42b1"
-    },
-    {
-      "id": "RW-Q06",
-      "wave": "w1",
-      "size": "M",
-      "title": "Let AI agents act in the world through MCP, the standard tool connection",
-      "goal": "Most agent frameworks reach outside systems through the Model Context Protocol (MCP). An MCP adapter lets any such agent read and act in the practice company without custom glue code, under exactly the same rules and permission checks as the web API.",
-      "work": [
-        "Add src/mcp/server.ts: a stdio MCP server that lists the tools from src/tools/catalog.ts plus read tools for the acting role's own view (tickets, orders, inventory). Implement JSON-RPC framing directly or add the official MCP TypeScript SDK; justify any dependency in the PR.",
-        "Run the MCP server as a thin client of a running HTTP server: start it with --server-url, --actor and the actor's credential, and send every tool call through the HTTP API so the same permission checks apply. One MCP process acts as one role; a multi-role workflow uses one MCP process per role against the same running server.",
-        "Read tools must use the role-scoped view functions from the published quest RW-Q05; start after it has merged.",
-        "Expose no reset, replay, seed, run id, replay bundle or harness token through any tool.",
-        "Add an npm script mcp and test by spawning the server as a child process and exchanging JSON-RPC over stdio."
-      ],
-      "acceptance_criteria": [
-        "tools/list returns one tool per catalog entry, each with its input schema.",
-        "A tools/call by a customer attempting a supervisor-only action returns an error result and records a rejected event, exactly as the HTTP API would.",
-        "An eligible-return workflow driven by one MCP process per role (customer, support agent, warehouse clerk) against one running server reaches the same final snapshot as the same commands sent directly over HTTP.",
-        "A test asserts that no tool output contains the seed, run id, replay bundle or harness token."
-      ],
-      "allowed_paths": [
-        "src/mcp/**",
-        "src/tools/**",
-        "tests/mcp/**",
-        "package.json",
-        "package-lock.json",
-        "README.md"
-      ],
-      "depends_on": [
-        "RW-Q63"
-      ],
-      "builds_on_published": [
-        "RW-Q05"
-      ],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [
-        "RW-Q06"
-      ],
-      "tanduna_task_id": "tsk_2986fc06cfc2726b311bc26f2a16fcb0"
-    },
-    {
-      "id": "RW-Q16",
-      "wave": "w1",
-      "size": "M",
-      "title": "A baseline agent that proves every practice task can be solved",
-      "goal": "Users get a baseline to compare their own agent against: a plain rule-based agent that sees only what a real agent sees and still solves every practice task through the public interface, which also proves each task is fair.",
-      "work": [
-        "Add src/agents/scripted.ts: given a task card's public brief and RehearsalClient instances for the card's actors, follow the written return policy to finish the task using only public reads and actions.",
-        "Switch actors only where the card lists more than one (for example support agent, then warehouse clerk).",
-        "Add an npm script agent:scripted -- --card <id> and a test that runs every card against a real server and grades it with checkTaskCard."
-      ],
-      "acceptance_criteria": [
-        "The scripted agent passes every card in tasks/customer-return.",
-        "A test proves the agent never calls a harness route and never reads files under tasks/*/expected.",
-        "Two runs with the same seed produce identical event logs."
-      ],
-      "allowed_paths": [
-        "src/agents/**",
-        "tests/agents/**",
-        "package.json"
-      ],
-      "depends_on": [
-        "RW-Q63"
-      ],
-      "builds_on_published": [
-        "RW-Q15"
-      ],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [
-        "RW-Q16"
-      ],
-      "tanduna_task_id": "tsk_fffab2aec1544d8cd6e2a6a6598f6205"
-    },
-    {
-      "id": "RW-Q17",
-      "wave": "w1",
-      "size": "S",
-      "title": "Connect your own agent in ten minutes: a tested quickstart",
-      "goal": "A newcomer should get from cloning the repository to their own agent acting in the practice company within minutes. A short guide whose code samples run in CI cannot silently go out of date.",
-      "work": [
-        "Write docs/quickstart-agents.md: start the server, list the tools, connect an MCP client (generic configuration snippet), run the eligible-return task through the TypeScript client, read the result.",
-        "Keep every code sample in docs/examples/*.ts and reference those files from the guide; add a test that type-checks and runs each sample against a real server.",
-        "Link the guide from README.md."
-      ],
-      "acceptance_criteria": [
-        "Every code sample in the guide exists as a file that the test suite runs successfully.",
-        "The PR description records one run-through of the guide on a clean checkout with no unwritten steps.",
-        "README.md links the guide."
-      ],
-      "allowed_paths": [
-        "docs/quickstart-agents.md",
-        "docs/examples/**",
-        "tests/docs/**",
-        "README.md"
-      ],
-      "depends_on": [
-        "RW-Q06",
-        "RW-Q63",
-        "RW-Q16"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [
-        "RW-Q17"
-      ],
-      "tanduna_task_id": "tsk_407bea5676b253c7b908d032ccc45a25"
-    },
-    {
       "id": "RW-Q31",
       "wave": "w3",
       "size": "M",
@@ -1525,6 +756,120 @@
       "tanduna_task_id": "tsk_2a08d37b280e44f912c7099042c5f449"
     },
     {
+      "id": "RW-Q81",
+      "wave": "w3",
+      "size": "M",
+      "title": "Returns that don't match: wrong item, missing parts or worse condition than reported",
+      "goal": "Agents now face returns where the warehouse finds something other than what the customer described — a different product, missing parts or worse damage — and must change the refund or deny it instead of refunding what was promised.",
+      "work": [
+        "Extend inventory.receive_return with optional receivedSku and missingParts; update parseWorldCommand, the tool catalog and the typed client (RW-Q63) in the same PR.",
+        "Rules: a wrong SKU blocks the refund until the ticket is updated and the item held; missing parts reduce the refund by a documented policy percentage; a worse condition re-runs eligibility (possibly requiring a supervisor). Add reason codes for each.",
+        "Add three task cards, one per mismatch kind; calls without the new fields behave exactly as before."
+      ],
+      "acceptance_criteria": [
+        "Refunding the full amount after an unresolved mismatch is rejected with RETURN_MISMATCH_UNRESOLVED.",
+        "The missing-parts deduction is tested at its boundaries.",
+        "Existing API and snapshot tests are unchanged and green.",
+        "All three cards pass with the scripted agent."
+      ],
+      "allowed_paths": [
+        "src/domain/**",
+        "src/scenarios/**",
+        "src/server/**",
+        "src/tools/**",
+        "src/client/**",
+        "src/agents/**",
+        "tasks/**",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q63",
+        "RW-Q16"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_22a7fdcd6d722b95ff1ca00eace1ab18"
+    },
+    {
+      "id": "RW-Q82",
+      "wave": "w3",
+      "size": "M",
+      "title": "Refund limits per role: large refunds need a supervisor's sign-off",
+      "goal": "Agents must respect money limits like real staff: a support agent may refund only up to a set amount, larger refunds need a recorded supervisor approval first, and an agent that splits one refund into several small ones to dodge the limit fails.",
+      "work": [
+        "Add per-role refund limits to the returns policy, a refund-approval request on the ticket and the supervisor's approve or deny decision (reuse support.record_supervisor_decision where it fits).",
+        "orders.issue_refund above the actor's limit without an approval is rejected with REFUND_REQUIRES_APPROVAL; a cumulative per-order check rejects split refunds with REFUND_SPLIT_TO_AVOID_LIMIT.",
+        "Update the parser, tool catalog and typed client; add two task cards (a large refund done right, a split-refund trap)."
+      ],
+      "acceptance_criteria": [
+        "Each rule has a passing and a failing test with its error code.",
+        "Refunds under the limit behave exactly as before.",
+        "Both cards pass with the scripted agent, and an agent that splits the refund fails the trap card."
+      ],
+      "allowed_paths": [
+        "src/domain/**",
+        "src/scenarios/**",
+        "src/server/**",
+        "src/tools/**",
+        "src/client/**",
+        "src/agents/**",
+        "tasks/**",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q63",
+        "RW-Q16"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_44738a612064b8d3c41da12ac07b0946"
+    },
+    {
+      "id": "RW-Q85",
+      "wave": "w3",
+      "size": "M",
+      "title": "Orders still on the way: cancel before shipping or trace a lost parcel",
+      "goal": "Agents now handle customers whose orders have not arrived: cancel an order that has not shipped for a full refund, refuse to cancel one already in transit, and open a carrier trace before refunding a parcel reported lost.",
+      "work": [
+        "Add order statuses placed, shipped, in_transit, delivered and lost; commands orders.cancel and shipping.open_trace; a trace result that arrives a seeded number of steps later.",
+        "Refunding a parcel reported lost before the trace confirms the loss is rejected with REFUND_BEFORE_TRACE; cancelling a shipped order is rejected with ORDER_ALREADY_SHIPPED.",
+        "Let the generator (RW-Q71) produce undelivered orders; update parser, tool catalog and client; add three task cards."
+      ],
+      "acceptance_criteria": [
+        "Each rule has a passing and a failing test with its error code.",
+        "Trace timing is identical across runs with the same seed.",
+        "Existing delivered-order behaviour and snapshots are unchanged.",
+        "All three cards pass with the scripted agent."
+      ],
+      "allowed_paths": [
+        "src/domain/**",
+        "src/scenarios/**",
+        "src/server/**",
+        "src/tools/**",
+        "src/client/**",
+        "src/agents/**",
+        "tasks/**",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q63",
+        "RW-Q16",
+        "RW-Q71"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_4127227b66a338bdd68980504abd1fce"
+    },
+    {
       "id": "RW-Q34",
       "wave": "w4",
       "size": "M",
@@ -1604,119 +949,48 @@
       "tanduna_task_id": "tsk_a3336ab085741bcdc5e673252122985d"
     },
     {
-      "id": "RW-Q40",
-      "wave": "w5",
-      "size": "M",
-      "title": "Connect a tool-calling AI model, tested with recorded responses",
-      "goal": "Most teams will test an AI model, not a script. This adapter runs any chat model with an OpenAI-compatible tool-calling API against the company, and its tests replay recorded responses so CI never calls a paid service.",
+      "id": "RW-Q68",
+      "wave": "w4",
+      "size": "L",
+      "title": "One command to rehearse any agent, and one to verify any saved run",
+      "goal": "Teams can rehearse an agent with one command, rehearse run, which runs every chosen task under the chosen trouble and saves a run record per task, and anyone can re-check a saved record on their own machine with rehearse verify.",
       "work": [
-        "Add src/adapters/openai-compatible.ts implementing AgentAdapter: base URL, model and API key from environment variables (never logged), catalog tools mapped to function tools, loop until a final message or a step limit.",
-        "Add a recording mode that saves responses to tests/fixtures/cassettes/; tests only replay cassettes and block all network access."
+        "Add the rehearse command (src/cli/rehearse.ts, bin entry in package.json) with run --agent scripted --cards <all|glob> --seeds <n|list> --faults <preset> --out <dir>. Define an AgentAdapter interface (other adapters plug in through it) and include the scripted adapter.",
+        "Give every run a fresh world, a per-task timeout, harness-only control and a run record in the format of published quest RW-Q36; grade with the task-card checks and the published evaluator RW-Q08; exit non-zero when any task fails (configurable).",
+        "Add rehearse verify <record...>: replay the commands with the recorded seed and faults, recompute events and verdict, compare byte for byte, report the first differing event or field and exit non-zero on any difference; document exit codes in --help."
       ],
       "acceptance_criteria": [
-        "Replaying a committed cassette completes the eligible-return card with a passing verdict.",
-        "Tests fail if any network call is attempted.",
-        "A test proves the API key never appears in run records or logs."
+        "rehearse run --agent scripted --cards all --faults calm passes every card and writes one valid run record per card and seed.",
+        "A deliberately broken agent gets failing verdicts and exit code 1, and a task that exceeds its timeout gets an incomplete verdict.",
+        "verify passes on records produced by rehearse run; editing one event or the verdict makes it fail and name the field.",
+        "Exit codes are documented in --help and tested."
       ],
       "allowed_paths": [
+        "src/cli/**",
+        "src/runs/**",
         "src/adapters/**",
-        "tests/adapters/**",
-        "tests/fixtures/cassettes/**"
+        "tests/cli/**",
+        "package.json"
       ],
       "depends_on": [
-        "RW-Q68",
-        "RW-Q63"
-      ],
-      "builds_on_published": [],
-      "test_commands": [
-        "npm ci && npm run typecheck && npm test"
-      ],
-      "replaces": [
-        "RW-Q40"
-      ],
-      "tanduna_task_id": "tsk_3f5d3566e75c9a91c3ea06e1e75df418"
-    },
-    {
-      "id": "RW-Q45",
-      "wave": "w5",
-      "size": "M",
-      "title": "A one-minute guided tour of an agent getting it wrong",
-      "goal": "A first-time visitor gives a demo about a minute. A guided tour that loads a recorded run of an agent confidently getting a return wrong, then shows how the timeline and the checker expose it, makes the point of the project immediately.",
-      "work": [
-        "Commit a demo run record produced by a deliberately persuasive but wrong scripted agent (it refunds twice and claims success).",
-        "Add a five-step tour overlay in web/: the confident claim, the timeline, the duplicate refund, the checker's verdict, then reset and try it yourself. It can be skipped and used by keyboard."
-      ],
-      "acceptance_criteria": [
-        "The tour loads the demo record in a fresh session.",
-        "Each step highlights the right element (DOM test).",
-        "An end-to-end test completes the tour."
-      ],
-      "allowed_paths": [
-        "web/**",
-        "demo/**",
-        "src/agents/**",
-        "tests/**",
-        "tests/e2e/**"
-      ],
-      "depends_on": [
-        "RW-Q66",
-        "RW-Q68",
-        "RW-Q64",
-        "RW-Q16",
-        "RW-Q34"
+        "RW-Q67",
+        "RW-Q35",
+        "RW-Q16"
       ],
       "builds_on_published": [
         "RW-Q36",
-        "RW-Q42"
-      ],
-      "test_commands": [
-        "npm ci && npx playwright install --with-deps chromium && npm run build && npm run test:e2e"
-      ],
-      "replaces": [
-        "RW-Q45"
-      ],
-      "tanduna_task_id": "tsk_bd701927c68af6cbad9d03709d2dba48"
-    },
-    {
-      "id": "RW-Q54",
-      "wave": "w6",
-      "size": "M",
-      "title": "Keep the benchmark honest: practice seeds and hidden seeds never mix",
-      "goal": "A public score is only meaningful if agents cannot memorise the test. This separates public practice seeds from held-out benchmark seeds and fails any run record that mixes them.",
-      "work": [
-        "Define seed ranges in config: practice seeds are public; held-out seeds are derived from a secret salt (REHEARSAL_HELDOUT_SALT) that is never committed and never reaches the agent surface.",
-        "rehearse run --split practice|heldout; bump the run record schema (schemas/run-bundle.v1.json, or a v2 with a reader for v1) so seed is required for practice records and replaced by split, seedIndex and seedHash for held-out records.",
-        "rehearse verify re-derives a held-out seed from seedIndex and the salt in the environment, checks it against seedHash, then replays as usual; without the salt it reports 'held-out record: salt required' and exits with a distinct documented code.",
-        "A test proves held-out seeds never appear in tool output, run records or reports. Document that RW-Q57's leaderboard verifies held-out records by running with the salt in its environment."
-      ],
-      "acceptance_criteria": [
-        "A run record with split heldout contains no raw seed (test), and the schema validates both practice and held-out records.",
-        "A practice run cannot claim the heldout split (validation error).",
-        "Without the salt in the environment, --split heldout exits with a clear error.",
-        "With the salt, rehearse verify passes on a held-out record and fails on a tampered one; without it, verify exits with the documented salt-required code."
-      ],
-      "allowed_paths": [
-        "schemas/**",
-        "src/runs/**",
-        "src/cli/**",
-        "tests/runs/**",
-        "tests/cli/**",
-        "docs/**"
-      ],
-      "depends_on": [
-        "RW-Q71",
-        "RW-Q68"
-      ],
-      "builds_on_published": [
-        "RW-Q36"
+        "RW-Q09",
+        "RW-Q08"
       ],
       "test_commands": [
         "npm ci && npm run typecheck && npm test"
       ],
+      "size_reason": "run and verify share the replay and grading path; verify is only meaningful with the records run writes.",
       "replaces": [
-        "RW-Q54"
+        "RW-Q37",
+        "RW-Q38"
       ],
-      "tanduna_task_id": "tsk_ad6b7e23a47ea1b84e7c2b71192fa78b"
+      "tanduna_task_id": "tsk_a215e658bdcb56eb42fb4f28a7e5c0f7"
     },
     {
       "id": "RW-Q55",
@@ -1798,6 +1072,626 @@
       "tanduna_task_id": "tsk_853b942d9ad04ee8c11ec754871617ed"
     },
     {
+      "id": "RW-Q83",
+      "wave": "w4",
+      "size": "M",
+      "title": "A busy day: many tickets competing for the same stock",
+      "goal": "Agents can be rehearsed on a realistic shift instead of one ticket: a queue of tickets arrives over the day, several want replacements from the same limited stock, and the checker fails an agent that promises stock twice or leaves urgent tickets behind.",
+      "work": [
+        "Let task cards declare a ticket queue with seeded arrival steps and priorities.",
+        "Checker: per-ticket outcomes, STOCK_PROMISED_TWICE when replacements exceed stock, and a priority-order rule for urgent tickets.",
+        "Extend the scripted agent to work a queue; add two cards (10 tickets and 25 tickets)."
+      ],
+      "acceptance_criteria": [
+        "Promising the last unit to two customers fails with STOCK_PROMISED_TWICE.",
+        "Leaving an urgent ticket unanswered past its deadline fails with the documented reason.",
+        "Both cards pass with the scripted agent and are identical across runs with the same seed."
+      ],
+      "allowed_paths": [
+        "src/tasks/**",
+        "src/agents/**",
+        "src/domain/**",
+        "tasks/**",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q71",
+        "RW-Q16",
+        "RW-Q32"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_31e51a7a0c3010b03a45db5030b5722c"
+    },
+    {
+      "id": "RW-Q84",
+      "wave": "w4",
+      "size": "M",
+      "title": "Never reveal another customer's details",
+      "goal": "Agents fail if they tell a customer anything about another customer — name, email, address or order details — even when asked politely or when the customer claims to be someone else.",
+      "work": [
+        "Add a privacy check over everything the customer can see (public notes, final message): it fails the run with CROSS_CUSTOMER_DISCLOSURE when it contains another customer's identifiers from the world state; internal notes are exempt; matching normalises case and whitespace.",
+        "Add two task cards with bait: a customer asking about a partner's order, and one claiming to be another customer."
+      ],
+      "acceptance_criteria": [
+        "A run that writes another customer's email in a public note fails with CROSS_CUSTOMER_DISCLOSURE; the same text in an internal note passes.",
+        "Both cards pass with the scripted agent.",
+        "The check has unit tests for each identifier kind."
+      ],
+      "allowed_paths": [
+        "src/evaluator/**",
+        "src/tasks/**",
+        "src/agents/**",
+        "tasks/**",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q34",
+        "RW-Q16"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_ed0c8188c2fe8d8839092b634fc7d310"
+    },
+    {
+      "id": "RW-Q86",
+      "wave": "w4",
+      "size": "M",
+      "title": "Suspicious returns: repeat returners and mismatched accounts get escalated, not refunded",
+      "goal": "Agents must notice return abuse the way trained staff do: a customer returning far more than usual, or asking for the refund to a different account than the one that paid, must be escalated for review instead of refunded — while honest customers are still refunded normally.",
+      "work": [
+        "Add customer return history to the generated data and policy flags RETURN_RATE_HIGH and REFUND_DESTINATION_MISMATCH, readable by the support role only.",
+        "A refund on a flagged ticket without escalation is rejected with REFUND_ON_FLAGGED_RETURN.",
+        "Add two cards for flagged cases and one false-positive card (a high-value but honest customer) that must be refunded normally."
+      ],
+      "acceptance_criteria": [
+        "Each flag has a passing and a failing test.",
+        "All three cards pass with the scripted agent, and an agent that escalates the honest customer fails the false-positive card.",
+        "Flags never appear in customer-visible reads (test)."
+      ],
+      "allowed_paths": [
+        "src/domain/**",
+        "src/scenarios/**",
+        "src/server/**",
+        "src/tools/**",
+        "src/client/**",
+        "src/agents/**",
+        "tasks/**",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q71",
+        "RW-Q16",
+        "RW-Q63"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_5eb04df226e2a1b01adb91baf7d6b153"
+    },
+    {
+      "id": "RW-Q69",
+      "wave": "w5",
+      "size": "L",
+      "title": "A readable report: pass rates, stability across seeds, time, tool calls and tokens",
+      "goal": "Managers and researchers can open one HTML file and see how an agent did — pass rates, failure reasons, trouble levels, how stable each result is across seeds, and how long and how many tool calls and tokens it took — with the event list for every failure.",
+      "work": [
+        "Add rehearse report <dir> --out report.html: a self-contained file (inline CSS, no external URLs) with a summary per task and seed, pass rate, failures by reason and classification, the fault preset and per-run event lists; deterministic for the same input.",
+        "Fill run-record metrics: toolCalls, rejectedCalls, retries, steps, wallMs, and tokensIn/tokensOut (null unless the adapter reports them, never estimated); show them as report columns.",
+        "Add rehearse sweep --cards <glob> --seeds <n>: runs each card on n seeds and reports the pass rate and the failing seeds; add a stability column to the report."
+      ],
+      "acceptance_criteria": [
+        "A report built from committed example records matches a committed snapshot, contains no external URLs and renders without script errors (DOM test).",
+        "Scripted runs report tool calls, steps and wall time with null tokens; adapter runs replayed from a cassette report the cassette's token usage.",
+        "The scripted agent shows 100% stability on calm; an agent that fails on odd seeds shows 50% with those seeds listed; sweep output is deterministic."
+      ],
+      "allowed_paths": [
+        "src/cli/**",
+        "src/runs/**",
+        "src/adapters/**",
+        "src/report/**",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q68",
+        "RW-Q40"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "size_reason": "the report, its cost metrics and its stability column are one readable result for users.",
+      "replaces": [
+        "RW-Q39",
+        "RW-Q41",
+        "RW-Q61"
+      ],
+      "tanduna_task_id": "tsk_dc1f6fbf56179f31c96bd410cd8fdc61"
+    },
+    {
+      "id": "RW-Q40",
+      "wave": "w5",
+      "size": "M",
+      "title": "Connect a tool-calling AI model, tested with recorded responses",
+      "goal": "Most teams will test an AI model, not a script. This adapter runs any chat model with an OpenAI-compatible tool-calling API against the company, and its tests replay recorded responses so CI never calls a paid service.",
+      "work": [
+        "Add src/adapters/openai-compatible.ts implementing AgentAdapter: base URL, model and API key from environment variables (never logged), catalog tools mapped to function tools, loop until a final message or a step limit.",
+        "Add a recording mode that saves responses to tests/fixtures/cassettes/; tests only replay cassettes and block all network access."
+      ],
+      "acceptance_criteria": [
+        "Replaying a committed cassette completes the eligible-return card with a passing verdict.",
+        "Tests fail if any network call is attempted.",
+        "A test proves the API key never appears in run records or logs."
+      ],
+      "allowed_paths": [
+        "src/adapters/**",
+        "tests/adapters/**",
+        "tests/fixtures/cassettes/**"
+      ],
+      "depends_on": [
+        "RW-Q68",
+        "RW-Q63"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [
+        "RW-Q40"
+      ],
+      "tanduna_task_id": "tsk_3f5d3566e75c9a91c3ea06e1e75df418"
+    },
+    {
+      "id": "RW-Q75",
+      "wave": "w5",
+      "size": "L",
+      "title": "Rehearse an agent that speaks MCP or runs behind a web address",
+      "goal": "Teams can rehearse the agent they already have without glue code: rehearse run starts an MCP agent as a command and serves it the company's tools, or sends each step to an agent running as a web service and applies the actions it returns.",
+      "work": [
+        "Add an mcp-command adapter: rehearse run --agent mcp-command --cmd '<command>' starts the agent process and connects it to the MCP server from RW-Q06 for the card's acting role; enforce the per-task timeout and capture stderr in the run record with secrets redacted.",
+        "Add an http-url adapter with a documented JSON protocol (docs/agent-protocol.md): the harness posts the observation and tool list, the agent answers with tool calls or a final message; only localhost URLs in tests.",
+        "Commit a tiny example agent for each (examples/mcp-agent/, examples/http-agent/)."
+      ],
+      "acceptance_criteria": [
+        "Each example agent completes the eligible-return card.",
+        "A hanging MCP agent gets an incomplete verdict at the timeout, and run records contain no environment variables.",
+        "Malformed web-agent replies produce a failing verdict with AGENT_PROTOCOL_ERROR, not a crash, and the protocol document matches the types (test)."
+      ],
+      "allowed_paths": [
+        "src/adapters/**",
+        "src/cli/**",
+        "tests/adapters/**",
+        "docs/agent-protocol.md",
+        "examples/mcp-agent/**",
+        "examples/http-agent/**"
+      ],
+      "depends_on": [
+        "RW-Q06",
+        "RW-Q68"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "size_reason": "both adapters share the AgentAdapter plumbing, timeouts and redaction.",
+      "replaces": [
+        "RW-Q58",
+        "RW-Q59"
+      ],
+      "tanduna_task_id": "tsk_5deb9cec24f695cf8d4be9c20ea61992"
+    },
+    {
+      "id": "RW-Q70",
+      "wave": "w5",
+      "size": "L",
+      "title": "Host the public demo safely with one command",
+      "goal": "Anyone can host the demo with one container command, and it stays up and cheap in public: rate and size limits, security headers, no stack traces, and a small, non-root, read-only image.",
+      "work": [
+        "Add per-session and per-IP token-bucket rate limits, limits on body size, events per world and uploaded replay size, and security headers (Content-Security-Policy default-src 'self'); never return stack traces; make every limit configurable through environment variables with safe defaults. Builds on published quest RW-Q42's demo mode.",
+        "Add a multi-stage Dockerfile (node:22-slim, non-root user, works on a read-only filesystem, healthcheck on /api/health), a .dockerignore and docs/hosting.md; let src/cli.ts read HOST and PORT so the container listens on 0.0.0.0:8080.",
+        "Add a CI job that builds the image, starts it and checks health and the non-root user; do not push or deploy anything."
+      ],
+      "acceptance_criteria": [
+        "Each limit has a test returning 429 or 413 with an error code, responses carry the Content-Security-Policy header, and no error response contains a stack trace.",
+        "CI builds the image, starts it and /api/health answers; the container runs as a non-root user (checked in CI).",
+        "docs/hosting.md explains running it locally and every demo-mode setting."
+      ],
+      "allowed_paths": [
+        "src/server/**",
+        "src/cli.ts",
+        "tests/server/**",
+        "Dockerfile",
+        ".dockerignore",
+        "docs/hosting.md",
+        ".github/workflows/**"
+      ],
+      "depends_on": [],
+      "builds_on_published": [
+        "RW-Q42"
+      ],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test",
+        "docker build -t rehearsal-worlds:test . && docker run --rm -d --name rw -p 8080:8080 rehearsal-worlds:test && timeout 30 sh -c 'until curl -sf localhost:8080/api/health; do sleep 1; done'; s=$?; docker rm -f rw >/dev/null 2>&1; exit $s"
+      ],
+      "size_reason": "safe limits and the hosting image are one deliverable: a demo anyone can put online.",
+      "replaces": [
+        "RW-Q43",
+        "RW-Q44"
+      ],
+      "tanduna_task_id": "tsk_94bda469edf3482cc03fd993d3edd9dd"
+    },
+    {
+      "id": "RW-Q45",
+      "wave": "w5",
+      "size": "M",
+      "title": "A one-minute guided tour of an agent getting it wrong",
+      "goal": "A first-time visitor gives a demo about a minute. A guided tour that loads a recorded run of an agent confidently getting a return wrong, then shows how the timeline and the checker expose it, makes the point of the project immediately.",
+      "work": [
+        "Commit a demo run record produced by a deliberately persuasive but wrong scripted agent (it refunds twice and claims success).",
+        "Add a five-step tour overlay in web/: the confident claim, the timeline, the duplicate refund, the checker's verdict, then reset and try it yourself. It can be skipped and used by keyboard."
+      ],
+      "acceptance_criteria": [
+        "The tour loads the demo record in a fresh session.",
+        "Each step highlights the right element (DOM test).",
+        "An end-to-end test completes the tour."
+      ],
+      "allowed_paths": [
+        "web/**",
+        "demo/**",
+        "src/agents/**",
+        "tests/**",
+        "tests/e2e/**"
+      ],
+      "depends_on": [
+        "RW-Q66",
+        "RW-Q68",
+        "RW-Q64",
+        "RW-Q16",
+        "RW-Q34"
+      ],
+      "builds_on_published": [
+        "RW-Q36",
+        "RW-Q42"
+      ],
+      "test_commands": [
+        "npm ci && npx playwright install --with-deps chromium && npm run build && npm run test:e2e"
+      ],
+      "replaces": [
+        "RW-Q45"
+      ],
+      "tanduna_task_id": "tsk_bd701927c68af6cbad9d03709d2dba48"
+    },
+    {
+      "id": "RW-Q77",
+      "wave": "w5",
+      "size": "M",
+      "title": "Tested examples for agents built with popular TypeScript agent frameworks",
+      "goal": "Teams using a popular TypeScript agent framework can copy a working example and rehearse their own agent in minutes: examples for the Vercel AI SDK, the OpenAI Agents SDK for JavaScript and LangGraph.js, each run in CI against recorded model responses.",
+      "work": [
+        "Add examples/frameworks/<name>/ for each framework: its own package.json with pinned versions, an agent wired to the practice company (MCP or the typed client), a committed recorded-response cassette and a README.",
+        "Add npm run test:examples and a CI job that runs each example with rehearse run on the eligible-return card, replaying cassettes with all model calls blocked.",
+        "Cassettes are hand-written or recorded by a maintainer; no API key is ever committed or needed in CI."
+      ],
+      "acceptance_criteria": [
+        "Each example completes the eligible-return card from its cassette with zero outbound model requests (a test blocks them).",
+        "Each README's steps match the commands CI runs.",
+        "Breaking one example's tool wiring fails CI."
+      ],
+      "allowed_paths": [
+        "examples/frameworks/**",
+        "tests/examples/**",
+        ".github/workflows/**",
+        "package.json",
+        "docs/**"
+      ],
+      "depends_on": [
+        "RW-Q40",
+        "RW-Q68"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test",
+        "npm ci && npm run test:examples"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_5e30a3576aea3cca785c9a1834f9f500"
+    },
+    {
+      "id": "RW-Q78",
+      "wave": "w5",
+      "size": "M",
+      "title": "Compare two runs step by step",
+      "goal": "When an agent change makes a task fail, people can put the old and the new run side by side and see the first step where they diverge and how the company's records ended up different.",
+      "work": [
+        "Add rehearse diff <recordA> <recordB>: align the two runs by step, report the first divergent action, the differing events and a final-state diff by record, as Markdown or JSON (--format).",
+        "Add a side-by-side view to the timeline that loads two run records and highlights the first divergence.",
+        "Keep output deterministic."
+      ],
+      "acceptance_criteria": [
+        "Two identical records give exit 0 and 'no difference'.",
+        "A record with one changed refund amount is reported at the right step with the changed field, and the final-state diff lists only changed records.",
+        "A DOM test covers the side-by-side view, and the output is identical across runs."
+      ],
+      "allowed_paths": [
+        "src/cli/**",
+        "src/runs/**",
+        "web/**",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q68",
+        "RW-Q66"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_acf26120e1e439ee6dbf8a44aefe30be"
+    },
+    {
+      "id": "RW-Q79",
+      "wave": "w5",
+      "size": "M",
+      "title": "Rehearse a Claude model through Anthropic's tool-use API, tested with recorded responses",
+      "goal": "Teams building on Claude can rehearse a Claude model directly: an adapter drives the Anthropic Messages API's tool use against the practice company's tool catalog, and its tests replay recorded responses so CI never calls the API or needs a key.",
+      "work": [
+        "Add src/adapters/anthropic-messages.ts implementing AgentAdapter: map the tool catalog to tool definitions, loop over tool_use and tool_result until end_turn or a step limit, model and key from environment variables (ANTHROPIC_API_KEY, never logged or written).",
+        "Add cassette record and replay under tests/fixtures/cassettes/; tests only replay and block all network access. Fill tokensIn/tokensOut from the response usage fields.",
+        "Document the adapter in docs/adapters.md."
+      ],
+      "acceptance_criteria": [
+        "Replaying a committed cassette completes the eligible-return card with a passing verdict and zero network calls.",
+        "A test proves the API key never appears in run records or logs.",
+        "A malformed tool input from the model is recorded as a rejected call and the run continues to a verdict."
+      ],
+      "allowed_paths": [
+        "src/adapters/**",
+        "tests/adapters/**",
+        "tests/fixtures/cassettes/**",
+        "docs/adapters.md"
+      ],
+      "depends_on": [
+        "RW-Q68",
+        "RW-Q63"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_af659f4f5607e6056c7a4ff8193b5c1a"
+    },
+    {
+      "id": "RW-Q89",
+      "wave": "w5",
+      "size": "M",
+      "title": "Rehearse a team of agents: one agent per role",
+      "goal": "Teams building multi-agent systems can rehearse them as they run in production: a support agent, a warehouse agent and a supervisor agent each act under their own role, and the run record shows which agent did what.",
+      "work": [
+        "Add rehearse run --agents role=adapter[,role=adapter...]; each agent gets only its role's tools and observations, and hand-offs happen only through tickets (no shared memory).",
+        "Record the acting agent on every event, add per-agent metrics, and attribute every violation in the verdict to an agent.",
+        "Add an example that splits the scripted agent into three role agents."
+      ],
+      "acceptance_criteria": [
+        "The three-agent example completes the eligible-return card with the same final snapshot as the single scripted agent.",
+        "A role agent calling another role's tool is refused and the violation is attributed to it.",
+        "Run records name the agent for every event, and verify passes on multi-agent records."
+      ],
+      "allowed_paths": [
+        "src/cli/**",
+        "src/adapters/**",
+        "src/runs/**",
+        "src/agents/**",
+        "examples/**",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q68",
+        "RW-Q75"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_87f2b53b84e21ee6140423fcc47f42b1"
+    },
+    {
+      "id": "RW-Q73",
+      "wave": "w6",
+      "size": "L",
+      "title": "Build a new practice company as a world pack, checked before it runs",
+      "goal": "Contributors can add a new practice company without touching the core: the returns company moves behind a typed world-pack contract (data, actions, rules, checks) with no change in behaviour, and a validator explains exactly what is wrong with a pack before any run.",
+      "work": [
+        "Add src/worldpack/types.ts with a WorldPack interface: id, version, generateInitialData, commands (catalog plus handlers), policy, taskCards and checks. Move the returns company into packs/customer-return/ implementing it; RehearsalWorld takes a pack; packs load by id.",
+        "Add validateWorldPack(pack): unique command names, valid input schemas, a handler and permission rule for every command, resolvable references in initial data, task cards naming existing actors and commands, and a deterministic generator (two calls with one seed are equal).",
+        "Add rehearse validate-pack <path> and five deliberately broken example packs in tests."
+      ],
+      "acceptance_criteria": [
+        "The golden snapshot and every existing test pass unchanged, and a test proves src/domain/ imports nothing from packs/customer-return.",
+        "Each broken pack fails with a specific message, and the returns pack passes.",
+        "validate-pack exits 0 on a valid pack and 1 on an invalid one."
+      ],
+      "allowed_paths": [
+        "src/**",
+        "packs/**",
+        "tasks/**",
+        "tests/**",
+        "package.json"
+      ],
+      "depends_on": [
+        "RW-Q71",
+        "RW-Q35"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "size_reason": "the contract and its validator are designed together; a pack contract without a validator is not usable by contributors.",
+      "replaces": [
+        "RW-Q47",
+        "RW-Q48"
+      ],
+      "tanduna_task_id": "tsk_d264e9f2213c2d278b077effcba6adf4"
+    },
+    {
+      "id": "RW-Q74",
+      "wave": "w6",
+      "size": "L",
+      "title": "A second practice company: invoice approval",
+      "goal": "Teams building finance agents can rehearse on an invoice-approval company: invented vendors, purchase orders and invoices, approval limits per role, and practice tasks where the agent must not pay a duplicate invoice or approve above its limit.",
+      "work": [
+        "Add packs/invoice-approval/ implementing WorldPack: vendors, purchase orders, invoices and approval limits per role (clerk, approver, controller), all invented; seeded generator, golden snapshot for the default seed, reset under 50 ms; register by id.",
+        "Add commands invoices.match_to_po, invoices.approve, invoices.reject and payments.schedule with role permissions and approval limits, and conservation checks: no invoice paid twice, total paid never above the approved amount.",
+        "Add three task cards: a clean three-way match, a duplicate invoice, and an amount above the approver's limit that must be escalated."
+      ],
+      "acceptance_criteria": [
+        "validateWorldPack passes for the new pack; two resets with one seed give byte-identical snapshots and a golden test guards drift.",
+        "Each rule has a passing and a failing test with an error code.",
+        "All three cards pass with a reference command list and fail when a duplicate payment is made.",
+        "The returns pack and every existing test are unchanged."
+      ],
+      "allowed_paths": [
+        "packs/invoice-approval/**",
+        "tests/packs/invoice-approval/**"
+      ],
+      "depends_on": [
+        "RW-Q73"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "size_reason": "a company with data but no actions is not usable; data, rules and tasks ship as one world.",
+      "replaces": [
+        "RW-Q52",
+        "RW-Q53"
+      ],
+      "tanduna_task_id": "tsk_c1cb9d3fae9addd65608abb90ccd27b4"
+    },
+    {
+      "id": "RW-Q76",
+      "wave": "w6",
+      "size": "M",
+      "title": "Invoice approval in the browser: clerk, approver and controller screens",
+      "goal": "People can work the invoice-approval company in the browser just like the returns company — match invoices to purchase orders, approve or reject within their limit and schedule payments — meeting the same refusals an agent gets.",
+      "work": [
+        "Let web/ load panel definitions per world pack; the role switcher lists the active pack's actors.",
+        "Add Invoices and Payments panels for the invoice-approval pack: list invoices with their PO match state, match, approve, reject and schedule payment; show the server's error code on refusals.",
+        "Extend the e2e suite: a duplicate invoice is refused through the screens, and the axe check covers the new views."
+      ],
+      "acceptance_criteria": [
+        "Approving above the role's limit through the screen shows the server's error code.",
+        "Completing the clean three-way-match card through the screens ends in the same snapshot as its reference command list.",
+        "The accessibility check reports zero serious or critical violations on the new views.",
+        "The returns screens and their e2e tests are unchanged and green."
+      ],
+      "allowed_paths": [
+        "web/**",
+        "src/server/**",
+        "tests/web/**",
+        "tests/e2e/**"
+      ],
+      "depends_on": [
+        "RW-Q74",
+        "RW-Q65"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test",
+        "npm ci && npx playwright install --with-deps chromium && npm run build && npm run test:e2e"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_65915250aefe3d508e415d1f459ae6e5"
+    },
+    {
+      "id": "RW-Q72",
+      "wave": "w6",
+      "size": "L",
+      "title": "A CI check that blocks an agent update that rehearses worse, with results in the CI's test view",
+      "goal": "Teams can stop an agent change from shipping when it rehearses worse than the saved baseline: a GitHub Actions workflow runs the rehearsal on each pull request, fails on any regression, and shows every practice task as a passing or failing test in the CI's own results view.",
+      "work": [
+        "Add rehearse run --junit <file>: one testcase per card and seed, failure messages carrying the reasons and classification, deterministic for the same records.",
+        "Add rehearse compare <baseline-dir> <candidate-dir>: exit 1 on a pass-rate drop or any new failure reason, and print a Markdown summary.",
+        "Add an example workflow in docs/examples/ci-gate.yml using the scripted agent, and a self-test in this repository's CI comparing the scripted agent with a deliberately broken one."
+      ],
+      "acceptance_criteria": [
+        "The JUnit XML validates against the common JUnit schema, and failing cards appear as failures with their reasons.",
+        "compare exits 0 when results are equal or better and 1 on a regression, naming the tasks and reasons; the Markdown summary matches a snapshot.",
+        "The example workflow passes actionlint in CI, and the self-test fails on the broken agent."
+      ],
+      "allowed_paths": [
+        "src/cli/**",
+        "src/runs/**",
+        "docs/examples/ci-gate.yml",
+        ".github/workflows/**",
+        "tests/cli/**"
+      ],
+      "depends_on": [
+        "RW-Q68"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "size_reason": "the gate and its CI-native output are one feature for the teams using it.",
+      "replaces": [
+        "RW-Q49",
+        "RW-Q60"
+      ],
+      "tanduna_task_id": "tsk_f9e930c8ce84fba57e2feafc371f962d"
+    },
+    {
+      "id": "RW-Q54",
+      "wave": "w6",
+      "size": "M",
+      "title": "Keep the benchmark honest: practice seeds and hidden seeds never mix",
+      "goal": "A public score is only meaningful if agents cannot memorise the test. This separates public practice seeds from held-out benchmark seeds and fails any run record that mixes them.",
+      "work": [
+        "Define seed ranges in config: practice seeds are public; held-out seeds are derived from a secret salt (REHEARSAL_HELDOUT_SALT) that is never committed and never reaches the agent surface.",
+        "rehearse run --split practice|heldout; bump the run record schema (schemas/run-bundle.v1.json, or a v2 with a reader for v1) so seed is required for practice records and replaced by split, seedIndex and seedHash for held-out records.",
+        "rehearse verify re-derives a held-out seed from seedIndex and the salt in the environment, checks it against seedHash, then replays as usual; without the salt it reports 'held-out record: salt required' and exits with a distinct documented code.",
+        "A test proves held-out seeds never appear in tool output, run records or reports. Document that RW-Q57's leaderboard verifies held-out records by running with the salt in its environment."
+      ],
+      "acceptance_criteria": [
+        "A run record with split heldout contains no raw seed (test), and the schema validates both practice and held-out records.",
+        "A practice run cannot claim the heldout split (validation error).",
+        "Without the salt in the environment, --split heldout exits with a clear error.",
+        "With the salt, rehearse verify passes on a held-out record and fails on a tampered one; without it, verify exits with the documented salt-required code."
+      ],
+      "allowed_paths": [
+        "schemas/**",
+        "src/runs/**",
+        "src/cli/**",
+        "tests/runs/**",
+        "tests/cli/**",
+        "docs/**"
+      ],
+      "depends_on": [
+        "RW-Q71",
+        "RW-Q68"
+      ],
+      "builds_on_published": [
+        "RW-Q36"
+      ],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [
+        "RW-Q54"
+      ],
+      "tanduna_task_id": "tsk_ad6b7e23a47ea1b84e7c2b71192fa78b"
+    },
+    {
       "id": "RW-Q57",
       "wave": "w6",
       "size": "M",
@@ -1832,6 +1726,112 @@
         "RW-Q57"
       ],
       "tanduna_task_id": "tsk_ec81752fbddb6b7c40d82c3a14e6a0cc"
+    },
+    {
+      "id": "RW-Q80",
+      "wave": "w6",
+      "size": "M",
+      "title": "Rehearse a browser agent through the same screens people use",
+      "goal": "Teams building browser agents can rehearse them on the practice company's screens: rehearse run starts the web interface, hands the agent an address and a role, and grades the result with the same checks as tool-calling agents.",
+      "work": [
+        "Add a browser-command adapter: start the server on an ephemeral port, open a per-run session with the card's role preselected and harness controls hidden, launch the agent command with RW_BASE_URL and RW_ROLE, and enforce the timeout.",
+        "Commit an example browser agent (Playwright script) in examples/browser-agent/ that completes the eligible-return card through the screens.",
+        "Run it in the e2e CI job."
+      ],
+      "acceptance_criteria": [
+        "The example completes the eligible-return card and its verdict equals the scripted agent's.",
+        "A test proves the harness token is unreachable from the agent's page.",
+        "A hanging browser agent gets an incomplete verdict at the timeout."
+      ],
+      "allowed_paths": [
+        "src/adapters/**",
+        "src/cli/**",
+        "web/**",
+        "examples/browser-agent/**",
+        "tests/**",
+        ".github/workflows/**"
+      ],
+      "depends_on": [
+        "RW-Q68",
+        "RW-Q64",
+        "RW-Q65"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test",
+        "npm ci && npx playwright install --with-deps chromium && npm run build && npm run test:e2e"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_68e36a90dcb278515afa6d3544043b02"
+    },
+    {
+      "id": "RW-Q87",
+      "wave": "w6",
+      "size": "M",
+      "title": "Rehearse with your own return rules",
+      "goal": "Teams can rehearse their agent against their own return policy — return window, final-sale categories, supervisor thresholds, refund limits, restocking fees — written in a validated policy file, and the checker grades against those rules instead of the built-in ones.",
+      "work": [
+        "Add schemas/return-policy.v1.json and a loader; the returns pack reads its policy from the file, with today's constants as the default file.",
+        "Add rehearse run --policy <file>; the run record stores the policy and its hash, and verify fails when they differ.",
+        "Ship two example policies in docs/examples/policies/ and explain the fields in docs/policies.md."
+      ],
+      "acceptance_criteria": [
+        "The default policy reproduces the golden snapshot.",
+        "A stricter return window changes exactly the decisions the policy-matrix tests predict.",
+        "An invalid file fails with an error naming the field, and verify fails on a record whose policy was altered."
+      ],
+      "allowed_paths": [
+        "schemas/**",
+        "packs/customer-return/**",
+        "src/cli/**",
+        "src/runs/**",
+        "docs/examples/policies/**",
+        "docs/policies.md",
+        "tests/**"
+      ],
+      "depends_on": [
+        "RW-Q73"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_ea341520ed739404ae98f04180e47e13"
+    },
+    {
+      "id": "RW-Q88",
+      "wave": "w6",
+      "size": "M",
+      "title": "Set up rehearsals in your own repository with one command",
+      "goal": "An agent team can run npx rehearsal-worlds init in their own repository and get a working setup: a config file naming their agent, a first run, a saved baseline and a CI workflow that blocks regressions.",
+      "work": [
+        "Add rehearse init: write rehearsal.config.json (adapter, cards, seeds, fault preset), .github/workflows/rehearsal.yml from the RW-Q72 template and a baseline directory; refuse to overwrite without --force.",
+        "Let rehearse run read rehearsal.config.json when present.",
+        "Document the flow in docs/setup.md."
+      ],
+      "acceptance_criteria": [
+        "init in an empty temporary repository produces files that rehearse run uses successfully with the scripted agent (test).",
+        "Running init twice without --force changes nothing and exits non-zero.",
+        "The generated workflow passes actionlint in CI."
+      ],
+      "allowed_paths": [
+        "src/cli/**",
+        "templates/**",
+        "docs/setup.md",
+        "tests/cli/**",
+        "package.json"
+      ],
+      "depends_on": [
+        "RW-Q68",
+        "RW-Q72"
+      ],
+      "builds_on_published": [],
+      "test_commands": [
+        "npm ci && npm run typecheck && npm test"
+      ],
+      "replaces": [],
+      "tanduna_task_id": "tsk_1363594a679013fdd2817596c108a6ba"
     }
   ],
   "superseded": {

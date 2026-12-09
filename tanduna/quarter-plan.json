@@ -92,18 +92,6 @@
           "taskId": "tsk_15dace6c3af9cdabcab261dcdfa89293"
         },
         {
-          "id": "RW-Q81",
-          "taskId": "tsk_22a7fdcd6d722b95ff1ca00eace1ab18"
-        },
-        {
-          "id": "RW-Q82",
-          "taskId": "tsk_44738a612064b8d3c41da12ac07b0946"
-        },
-        {
-          "id": "RW-Q85",
-          "taskId": "tsk_4127227b66a338bdd68980504abd1fce"
-        },
-        {
           "id": "RW-Q31",
           "taskId": "tsk_802b21f6178d3c96f5dd074027629b36"
         },
@@ -114,6 +102,18 @@
         {
           "id": "RW-Q33",
           "taskId": "tsk_2a08d37b280e44f912c7099042c5f449"
+        },
+        {
+          "id": "RW-Q81",
+          "taskId": "tsk_22a7fdcd6d722b95ff1ca00eace1ab18"
+        },
+        {
+          "id": "RW-Q82",
+          "taskId": "tsk_44738a612064b8d3c41da12ac07b0946"
+        },
+        {
+          "id": "RW-Q85",
+          "taskId": "tsk_4127227b66a338bdd68980504abd1fce"
         }
       ],
       "openFromEarlierPlans": []
@@ -123,8 +123,24 @@
       "dates": "Jan 19–Feb 1",
       "quests": [
         {
+          "id": "RW-Q34",
+          "taskId": "tsk_78599fca6a857c73ee99e88d0eaeab25"
+        },
+        {
+          "id": "RW-Q35",
+          "taskId": "tsk_a3336ab085741bcdc5e673252122985d"
+        },
+        {
           "id": "RW-Q68",
           "taskId": "tsk_a215e658bdcb56eb42fb4f28a7e5c0f7"
+        },
+        {
+          "id": "RW-Q55",
+          "taskId": "tsk_1aded5ef29122d5c9d1db21d5e62e173"
+        },
+        {
+          "id": "RW-Q56",
+          "taskId": "tsk_853b942d9ad04ee8c11ec754871617ed"
         },
         {
           "id": "RW-Q83",
@@ -137,22 +153,6 @@
         {
           "id": "RW-Q86",
           "taskId": "tsk_5eb04df226e2a1b01adb91baf7d6b153"
-        },
-        {
-          "id": "RW-Q34",
-          "taskId": "tsk_78599fca6a857c73ee99e88d0eaeab25"
-        },
-        {
-          "id": "RW-Q35",
-          "taskId": "tsk_a3336ab085741bcdc5e673252122985d"
-        },
-        {
-          "id": "RW-Q55",
-          "taskId": "tsk_1aded5ef29122d5c9d1db21d5e62e173"
-        },
-        {
-          "id": "RW-Q56",
-          "taskId": "tsk_853b942d9ad04ee8c11ec754871617ed"
         }
       ],
       "openFromEarlierPlans": [
@@ -172,12 +172,20 @@
           "taskId": "tsk_dc1f6fbf56179f31c96bd410cd8fdc61"
         },
         {
-          "id": "RW-Q70",
-          "taskId": "tsk_94bda469edf3482cc03fd993d3edd9dd"
+          "id": "RW-Q40",
+          "taskId": "tsk_3f5d3566e75c9a91c3ea06e1e75df418"
         },
         {
           "id": "RW-Q75",
           "taskId": "tsk_5deb9cec24f695cf8d4be9c20ea61992"
+        },
+        {
+          "id": "RW-Q70",
+          "taskId": "tsk_94bda469edf3482cc03fd993d3edd9dd"
+        },
+        {
+          "id": "RW-Q45",
+          "taskId": "tsk_bd701927c68af6cbad9d03709d2dba48"
         },
         {
           "id": "RW-Q77",
@@ -194,14 +202,6 @@
         {
           "id": "RW-Q89",
           "taskId": "tsk_87f2b53b84e21ee6140423fcc47f42b1"
-        },
-        {
-          "id": "RW-Q40",
-          "taskId": "tsk_3f5d3566e75c9a91c3ea06e1e75df418"
-        },
-        {
-          "id": "RW-Q45",
-          "taskId": "tsk_bd701927c68af6cbad9d03709d2dba48"
         }
       ],
       "openFromEarlierPlans": [
@@ -217,10 +217,6 @@
       "dates": "Feb 16–Mar 1",
       "quests": [
         {
-          "id": "RW-Q72",
-          "taskId": "tsk_f9e930c8ce84fba57e2feafc371f962d"
-        },
-        {
           "id": "RW-Q73",
           "taskId": "tsk_d264e9f2213c2d278b077effcba6adf4"
         },
@@ -233,6 +229,18 @@
           "taskId": "tsk_65915250aefe3d508e415d1f459ae6e5"
         },
         {
+          "id": "RW-Q72",
+          "taskId": "tsk_f9e930c8ce84fba57e2feafc371f962d"
+        },
+        {
+          "id": "RW-Q54",
+          "taskId": "tsk_ad6b7e23a47ea1b84e7c2b71192fa78b"
+        },
+        {
+          "id": "RW-Q57",
+          "taskId": "tsk_ec81752fbddb6b7c40d82c3a14e6a0cc"
+        },
+        {
           "id": "RW-Q80",
           "taskId": "tsk_68e36a90dcb278515afa6d3544043b02"
         },
@@ -243,14 +251,6 @@
         {
           "id": "RW-Q88",
           "taskId": "tsk_1363594a679013fdd2817596c108a6ba"
-        },
-        {
-          "id": "RW-Q54",
-          "taskId": "tsk_ad6b7e23a47ea1b84e7c2b71192fa78b"
-        },
-        {
-          "id": "RW-Q57",
-          "taskId": "tsk_ec81752fbddb6b7c40d82c3a14e6a0cc"
         }
       ],
       "openFromEarlierPlans": []

@@ -25,7 +25,7 @@ Factual log of repository state, merged work, and ready-to-pick contributor ques
 ## Ready for Contributors Now
 
 - 50 quests are open on [Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap): the 42-quest re-planned quarter plan plus `RW-Q05`, `RW-Q08`, `RW-Q09`, `RW-Q15`, `RW-Q26`, `RW-Q27`, `RW-Q36` and `RW-Q42` from earlier plans. Quests open for claiming once their prerequisites are done.
-- See [tanduna/quests.json](tanduna/quests.json) for 12 scoped quests (`RW-Q01` through `RW-Q12`, spanning Q1–Q4) and matching GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest).
+- [tanduna/quests.json](tanduna/quests.json) and the GitHub `quest` issues are the original 12-quest catalog (`RW-Q01`–`RW-Q12`), kept for history; claim work from the Tanduna roadmap or [tanduna/quarter-1.json](tanduna/quarter-1.json).
 - Best starting points (no prerequisites on `main` today): `RW-Q62` (every rehearsal provably repeatable, correct and fast; it absorbs `RW-Q01`–`RW-Q03`), `RW-Q63` (one contract for every action), `RW-Q05` (role-scoped reads), `RW-Q08` (the state checker) and `RW-Q09` (repeatable trouble). GitHub issues #3–#6 still mirror the superseded `RW-Q01`–`RW-Q04`.
 - Quests `RW-Q01`–`RW-Q06` were re-scoped on 2026-12-08 so none duplicates work already merged (`W1`, PR #16) and `W2` API, PR #17. Every quest now builds on that foundation: golden snapshots, policy matrix, replay fuzzing, OpenAPI contract, role-scoped reads, MCP adapter, then UI, evaluator and fault injection.
 

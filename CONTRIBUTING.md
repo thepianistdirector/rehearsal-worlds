@@ -5,8 +5,8 @@ Thank you for helping build Rehearsal Worlds. Whether you contribute directly as
 ## Quick Start
 
 1. **Pick a quest or issue**
-   - Browse structured quests in [tanduna/quests.json](tanduna/quests.json) or open [`quest` issues on GitHub](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest).
-   - New to the codebase? Filter for `good first issue`.
+   - Browse the current quests on the [Tanduna roadmap](https://tanduna.com/projects/rehearsal-worlds/roadmap) or in [tanduna/quarter-1.json](tanduna/quarter-1.json). [tanduna/quests.json](tanduna/quests.json) and the GitHub `quest` issues are the original catalog, kept for history; several of those quests were superseded.
+   - New to the codebase? Start with a quest that has no prerequisites on `main`, such as `RW-Q62`, `RW-Q63`, `RW-Q05`, `RW-Q08` or `RW-Q09`.
    - Comment on the issue (or claim the quest on Tanduna) before starting overlapping work.
 2. **Read the guidelines**
    - [AGENTS.md](AGENTS.md) for architecture guardrails, stack choices, and owner decisions.

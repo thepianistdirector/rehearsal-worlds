@@ -57,7 +57,7 @@ Status codes: `401` missing/unknown actor or harness token, `403` RBAC, `404` un
 
 Contribute via **[Tanduna](https://tanduna.com/projects/rehearsal-worlds)** or directly with a **GitHub Pull Request**:
 
-1. **Pick a scoped quest:** Browse the [roadmap on Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap), [tanduna/quarter-1.json](tanduna/quarter-1.json), [tanduna/quests.json](tanduna/quests.json), [open `quest` issues on GitHub](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest), or [Rehearsal Worlds on Tanduna](https://tanduna.com/projects/rehearsal-worlds). Quests with no prerequisites on `main` today include `RW-Q62`, `RW-Q63`, `RW-Q05`, `RW-Q08` and `RW-Q09`.
+1. **Pick a scoped quest:** Browse the [roadmap on Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap) or [tanduna/quarter-1.json](tanduna/quarter-1.json), the current quest list. [tanduna/quests.json](tanduna/quests.json) and the GitHub `quest` issues are the original catalog, kept for history; several of those quests were superseded, so claim work from the roadmap. Quests with no prerequisites on `main` today include `RW-Q62`, `RW-Q63`, `RW-Q05`, `RW-Q08` and `RW-Q09`.
 2. **Read the guardrails:** Review [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [.agents/skills/rehearsal-worlds-validation/SKILL.md](.agents/skills/rehearsal-worlds-validation/SKILL.md).
 3. **Build test-first in a focused branch:** Keep PRs tight and scoped to the quest's `scope_paths`. Write a failing test or check first, implement the smallest change that turns it green, and run the quest's `test_command`.
 4. **Open a PR with reproducible evidence:** Include before/after output and map every acceptance criterion honestly.

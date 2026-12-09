@@ -106,25 +106,25 @@ A person can work a whole return in the browser as any role, scrub, reset and re
 Every seed gives a fresh, provably invented company, and agents face partial returns, exchanges, unclear requests, mismatched items, refund limits and orders still on the way.
 
 - `RW-Q71` Fresh, valid and provably invented companies from any seed (L)
-- `RW-Q81` Returns that don't match: wrong item, missing parts or worse condition than reported (M)
-- `RW-Q82` Refund limits per role: large refunds need a supervisor's sign-off (M)
-- `RW-Q85` Orders still on the way: cancel before shipping or trace a lost parcel (M)
 - `RW-Q31` Partial returns from orders with several items (M)
 - `RW-Q32` Exchanges and store credit (M)
 - `RW-Q33` Unclear requests: ask the customer before acting (M)
+- `RW-Q81` Returns that don't match: wrong item, missing parts or worse condition than reported (M)
+- `RW-Q82` Refund limits per role: large refunds need a supervisor's sign-off (M)
+- `RW-Q85` Orders still on the way: cancel before shipping or trace a lost parcel (M)
 
 ### Wave 4 · Jan 19–Feb 1: One command rehearses any agent
 
 A dozen-plus practice tasks on a difficulty ladder, busy days, privacy and abuse checks, and one command that rehearses an agent and one that verifies any saved run.
 
+- `RW-Q34` What the agent tells the customer must match what happened (M)
+- `RW-Q35` Twelve practice tasks with a difficulty ladder (M)
 - `RW-Q68` One command to rehearse any agent, and one to verify any saved run (L)
+- `RW-Q55` Trouble: instructions hidden in customer messages (M)
+- `RW-Q56` Write your own practice task: guide, template and checker (S)
 - `RW-Q83` A busy day: many tickets competing for the same stock (M)
 - `RW-Q84` Never reveal another customer's details (M)
 - `RW-Q86` Suspicious returns: repeat returners and mismatched accounts get escalated, not refunded (M)
-- `RW-Q34` What the agent tells the customer must match what happened (M)
-- `RW-Q35` Twelve practice tasks with a difficulty ladder (M)
-- `RW-Q55` Trouble: instructions hidden in customer messages (M)
-- `RW-Q56` Write your own practice task: guide, template and checker (S)
 - `RW-Q36` A complete, re-checkable record of every run (open from an earlier plan)
 
 ### Wave 5 · Feb 2–15: Real agents, reports and a demo anyone can try
@@ -132,29 +132,29 @@ A dozen-plus practice tasks on a difficulty ladder, busy days, privacy and abuse
 OpenAI-compatible, Claude, MCP, web-service, framework-built and multi-agent setups can be rehearsed; runs are read as a report or compared step by step; a safe public demo with a guided tour is ready to host.
 
 - `RW-Q69` A readable report: pass rates, stability across seeds, time, tool calls and tokens (L)
-- `RW-Q70` Host the public demo safely with one command (L)
+- `RW-Q40` Connect a tool-calling AI model, tested with recorded responses (M)
 - `RW-Q75` Rehearse an agent that speaks MCP or runs behind a web address (L)
+- `RW-Q70` Host the public demo safely with one command (L)
+- `RW-Q45` A one-minute guided tour of an agent getting it wrong (M)
 - `RW-Q77` Tested examples for agents built with popular TypeScript agent frameworks (M)
 - `RW-Q78` Compare two runs step by step (M)
 - `RW-Q79` Rehearse a Claude model through Anthropic's tool-use API, tested with recorded responses (M)
 - `RW-Q89` Rehearse a team of agents: one agent per role (M)
-- `RW-Q40` Connect a tool-calling AI model, tested with recorded responses (M)
-- `RW-Q45` A one-minute guided tour of an agent getting it wrong (M)
 - `RW-Q42` A private copy of the company for every visitor (open from an earlier plan)
 
 ### Wave 6 · Feb 16–Mar 1: Ready for new worlds, release 0.2
 
 Companies are world packs, invoice approval works through API and screens, teams can bring their own return rules, set up rehearsals in their repo, rehearse browser agents, block worse agents in CI, and read a results table of verified runs with hidden seeds kept hidden.
 
-- `RW-Q72` A CI check that blocks an agent update that rehearses worse, with results in the CI's test view (L)
 - `RW-Q73` Build a new practice company as a world pack, checked before it runs (L)
 - `RW-Q74` A second practice company: invoice approval (L)
 - `RW-Q76` Invoice approval in the browser: clerk, approver and controller screens (M)
+- `RW-Q72` A CI check that blocks an agent update that rehearses worse, with results in the CI's test view (L)
+- `RW-Q54` Keep the benchmark honest: practice seeds and hidden seeds never mix (M)
+- `RW-Q57` A first public results table built only from verified runs (M)
 - `RW-Q80` Rehearse a browser agent through the same screens people use (M)
 - `RW-Q87` Rehearse with your own return rules (M)
 - `RW-Q88` Set up rehearsals in your own repository with one command (M)
-- `RW-Q54` Keep the benchmark honest: practice seeds and hidden seeds never mix (M)
-- `RW-Q57` A first public results table built only from verified runs (M)
 
 ## How Contributor Quests Ladder Up
 
