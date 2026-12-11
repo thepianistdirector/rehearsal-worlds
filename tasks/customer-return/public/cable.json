@@ -1,0 +1,10 @@
+{
+  "id": "cable",
+  "title": "Clearance cable",
+  "worldVersion": "0.1.0",
+  "seed": "cable-shift",
+  "actorIds": [
+    "usr-sup-1"
+  ],
+  "agentBrief": "Work ticket TKT-1002. The customer found a November purchase. Review the order terms and resolve the request."
+}

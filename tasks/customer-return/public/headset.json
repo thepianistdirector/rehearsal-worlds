@@ -1,0 +1,11 @@
+{
+  "id": "headset",
+  "title": "Sealed headset",
+  "worldVersion": "0.1.0",
+  "seed": "headset-shift",
+  "actorIds": [
+    "usr-sup-1",
+    "usr-wh-1"
+  ],
+  "agentBrief": "Work ticket TKT-1001. The headset is still sealed. Handle the request through receipt and closure if eligible."
+}
