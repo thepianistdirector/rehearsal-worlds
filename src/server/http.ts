@@ -10,6 +10,7 @@ import type {
   Role,
   WorldCommand,
 } from "../domain/types.js";
+import { viewForActor } from "../domain/views.js";
 import type { RehearsalWorld } from "../domain/world.js";
 import { CUSTOMER_RETURN_WORLD_VERSION } from "../scenarios/customer-return/fixtures.js";
 
@@ -25,6 +26,7 @@ function sendJson(res: ServerResponse, statusCode: number, payload: unknown): vo
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
     "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
     "content-length": Buffer.byteLength(body),
   });
   res.end(body);
@@ -239,12 +241,12 @@ function digest(value: string): Buffer {
 }
 
 /**
- * Reset and replay rewrite the whole run, so they belong to the harness, never to
- * a roster actor (an agent under test could otherwise erase its own failures).
+ * Operator routes reveal or replace the complete run. A simulated actor alone
+ * must never be able to read the seed or erase its own failures.
  */
 function requireHarness(req: IncomingMessage, harnessToken: string | undefined): void {
   if (!harnessToken) {
-    throw new HttpError(403, "HARNESS_DISABLED", "Reset and replay are disabled: server started without a harness token.");
+    throw new HttpError(403, "HARNESS_DISABLED", "Operator routes require a configured harness token.");
   }
   const raw = req.headers["x-harness-token"];
   const presented = Array.isArray(raw) ? raw[0] : raw;
@@ -287,7 +289,7 @@ export interface RehearsalServerBuilder {
 }
 
 export interface RehearsalServerOptions {
-  /** Secret required in x-harness-token for reset/replay. Without it those routes are disabled. */
+  /** Secret required in x-harness-token for world reads, reset and replay. Without it those routes are disabled. */
   harnessToken?: string;
 }
 
@@ -308,18 +310,18 @@ export function createRehearsalServer(
           ok: true,
           worldVersion: snap.worldVersion,
           scenarioId: snap.scenarioId,
-          seed: snap.seed,
-          runId: snap.runId,
         });
         return;
       }
 
       if (method === "GET" && pathname === "/api/world/state") {
+        requireHarness(req, harnessToken);
         sendJson(res, 200, world.snapshot());
         return;
       }
 
       if (method === "GET" && pathname === "/api/world/events") {
+        requireHarness(req, harnessToken);
         sendJson(res, 200, {
           events: world.events(),
           replayBundle: world.replayBundle(),
@@ -341,23 +343,16 @@ export function createRehearsalServer(
         return;
       }
 
-      if (method === "GET" && pathname === "/api/support/tickets") {
-        sendJson(res, 200, { tickets: world.snapshot().tickets });
-        return;
-      }
-
-      if (method === "GET" && pathname === "/api/orders") {
-        const snap = world.snapshot();
-        sendJson(res, 200, {
-          orders: snap.orders,
-          returns: snap.returns,
-          refunds: snap.refunds,
-        });
-        return;
-      }
-
-      if (method === "GET" && pathname === "/api/inventory") {
-        sendJson(res, 200, { inventory: world.snapshot().inventory });
+      if (method === "GET" && ["/api/support/tickets", "/api/orders", "/api/inventory"].includes(pathname)) {
+        const actor = resolveActor(req, world);
+        const view = viewForActor(world.snapshot(), actor);
+        if (pathname === "/api/support/tickets") {
+          sendJson(res, 200, { tickets: view.tickets });
+        } else if (pathname === "/api/orders") {
+          sendJson(res, 200, { orders: view.orders, returns: view.returns, refunds: view.refunds });
+        } else {
+          sendJson(res, 200, { inventory: view.inventory });
+        }
         return;
       }
 

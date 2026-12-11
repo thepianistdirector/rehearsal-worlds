@@ -12,7 +12,7 @@ async function jsonRequest(
 ) {
   const headers: Record<string, string> = {};
   if (options?.actorId) headers["x-actor-id"] = options.actorId;
-  const isHarnessRoute = path === "/api/world/reset" || path === "/api/world/replay";
+  const isHarnessRoute = path.startsWith("/api/world/");
   const token = options?.harnessToken ?? (isHarnessRoute ? HARNESS_TOKEN : undefined);
   if (token) headers["x-harness-token"] = token;
   if (options?.body !== undefined || options?.rawBody !== undefined) {
