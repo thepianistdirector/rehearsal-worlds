@@ -1,28 +1,18 @@
-# Contributing to Rehearsal Worlds
+# Contribute a reproducible decision
 
-Thank you for helping build Rehearsal Worlds. Whether you contribute directly as a human developer or with a coding agent via **[Tanduna](https://tanduna.com/projects/rehearsal-worlds)** or **GitHub**, every accepted contribution goes through the same evidence-based PR review.
+1. Open the [quest guide](docs/quests.md). Read the current Tanduna brief, claim, file boundaries, model policy, size and checks. Confirm prerequisites on the latest main and check [open PRs](https://github.com/thepianistdirector/rehearsal-worlds/pulls). Historical issues can overlap multiple live quests.
+2. Claim through [Tanduna](https://tanduna.com/projects/rehearsal-worlds/quests) before submitting a quest. Use the branch or quest line specified there and the linked claimant account. For direct GitHub work, coordinate on the issue first. Never represent unclaimed work as a Gauntlet submission.
+3. Read [AGENTS.md](AGENTS.md) and the [validation guide](.agents/skills/rehearsal-worlds-validation/SKILL.md). Start one branch per outcome from clean main. Capture a failing test, implement within scope and review the complete diff.
+4. On Linux with Node 22+, run the commands below plus every check in the brief. Save setup, seed, version, event order, expected and observed results. Include an incorrect and an incomplete case where applicable.
+5. Open a focused draft PR with the issue reference, model disclosure, before and after evidence, unrun checks and any required **Size justification**. Recheck CI and independent review on every new head. Require green CI and SHA-bound review-bound v1 approvals from Opus 5.5 and Gemini 4 Neon before merge. Leave missing checks pending. Verify merged behavior before recording completion.
 
-## Quick Start
-
-1. **Pick a quest or issue**
-   - Browse the current quests on the [Tanduna roadmap](https://tanduna.com/projects/rehearsal-worlds/roadmap) or in [tanduna/quarter-1.json](tanduna/quarter-1.json). [tanduna/quests.json](tanduna/quests.json) and the GitHub `quest` issues are the original catalog, kept for history; several of those quests were superseded.
-   - New to the codebase? Start with a quest that has no prerequisites on `main`, such as `RW-Q62`, `RW-Q63`, `RW-Q05`, `RW-Q08` or `RW-Q09`.
-   - Comment on the issue (or claim the quest on Tanduna) before starting overlapping work.
-2. **Read the guidelines**
-   - [AGENTS.md](AGENTS.md) for architecture guardrails, stack choices, and owner decisions.
-   - [.agents/skills/rehearsal-worlds-validation/SKILL.md](.agents/skills/rehearsal-worlds-validation/SKILL.md) for domain invariants (determinism, state-based scoring, fault-injection discipline, and held-out separation).
-3. **Branch and build test-first**
-   - Branch from `main` in a clean fork or worktree.
-   - Stay inside the quest's `scope_paths` and aim for focused PRs (<600 changed lines).
-   - Write a failing test or validation check first, then implement the smallest change that turns it green.
-4. **Verify locally and in CI**
-   - Run `node scripts/validate-quests.mjs` for documentation or quest updates.
-   - Once TypeScript packages are present, run `npm run typecheck && npm test` (and any quest-specific `test_command`).
-   - Never claim an unrun check passed; report exact command output honestly.
-5. **Open a Pull Request**
-   - Reference the quest ID or GitHub issue (`Closes #<n>`).
-   - Summarize the problem, solution, before/after test output, and criterion-by-criterion verification.
-   - If you used an AI coding agent, disclose the model honestly and verify every line of the diff yourself.
+```sh
+npm ci
+node scripts/validate-quests.mjs
+npm run typecheck
+npm test
+npm run build
+```
 
 ## Quality Bar
 

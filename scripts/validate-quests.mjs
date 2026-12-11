@@ -140,3 +140,39 @@ if (errors.length > 0) {
 const quests = JSON.parse(readFileSync(questsPath, "utf8")).quests;
 const gfiCount = quests.filter((q) => q.good_first_issue).length;
 console.log(`OK: validated ${requiredFiles.length} required files and ${quests.length} quests (${gfiCount} good first issues).`);
+
+// Validate the current guide separately from the founding issue catalog.
+const plan = JSON.parse(readFileSync("tanduna/quarter-1.json", "utf8"));
+const guide = readFileSync("docs/quests.md", "utf8");
+const active = new Map(plan.quests.map(q => [q.id, q]));
+for (const [id, q] of Object.entries(plan.open_from_earlier_plans)) active.set(id, q);
+const seen = new Set();
+const visiting = new Set();
+function checkBrief(id) {
+  if (visiting.has(id)) throw new Error(`Circular prerequisite at ${id}`);
+  if (seen.has(id)) return;
+  const q = active.get(id);
+  if (!q) throw new Error(`Missing active prerequisite ${id}`);
+  visiting.add(id);
+  // Dependencies on the older publication are absent from its short summary.
+  const earlier = { "RW-Q26": ["RW-Q09"], "RW-Q27": ["RW-Q09", "RW-Q15"] };
+  const deps = q.depends_on ? [...q.depends_on, ...q.builds_on_published] : earlier[id] ?? [];
+  const link = `[${id}](https://tanduna.com/projects/rehearsal-worlds/quests/${q.tanduna_task_id})`;
+  const rows = guide.split("\n").filter(line => line.startsWith(`| ${link} `));
+  const expected = deps.map(key => key.slice(4)).join(", ") || "None";
+  if (rows.length !== 1 || rows[0].split("|")[2]?.trim() !== expected) {
+    throw new Error(`Check brief link and prerequisites for ${id} (expected ${expected})`);
+  }
+  deps.forEach(checkBrief);
+  visiting.delete(id);
+  seen.add(id);
+}
+for (const id of active.keys()) checkBrief(id);
+const roadmap = JSON.parse(readFileSync("tanduna/roadmap.json", "utf8"));
+const prose = readFileSync("ROADMAP.md", "utf8");
+for (const item of [...roadmap.horizons, ...roadmap.quarters]) {
+  for (const text of [item.label, item.theme ?? roadmap.vision, item.summary, ...item.goals]) {
+    if (!prose.includes(text)) throw new Error(`Roadmap text missing for ${item.label}: ${text}`);
+  }
+}
+console.log(`OK: ${seen.size} active briefs, their prerequisites and roadmap text.`);
