@@ -1,9 +1,12 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import { isDeepStrictEqual as equal } from "node:util";
+import { evaluateReturnEligibility } from "../../src/scenarios/customer-return/policy.js";
 import { SeededPrng } from "../../src/domain/prng.js";
 import { RehearsalWorld } from "../../src/domain/world.js";
 import type { RecordedCommand, WorldCommand, WorldEvent, WorldSnapshot } from "../../src/domain/types.js";
 
 function generate(seed: string, length: number): RecordedCommand[] {
+  const attempted: RecordedCommand[] = [];
   const random = new SeededPrng(seed);
   const world = new RehearsalWorld(seed);
   const { actors, tickets, orders } = world.snapshot();
@@ -34,9 +37,10 @@ function generate(seed: string, length: number): RecordedCommand[] {
     const command = scripted ? headsetStep(step, world.snapshot().returns[0]?.id) : pick(commands);
     const actor = scripted ? actors.find(a => a.role === (step === 1 ? "warehouse_clerk" : "support_agent"))!
       : pick(actors);
+    attempted.push(structuredClone({ actor, command }));
     world.applyCommand(actor, command);
   }
-  return world.commandLog();
+  return attempted;
 }
 
 function headsetStep(step: number, returnId = "missing"): WorldCommand {
@@ -60,6 +64,19 @@ function permitted(event: WorldEvent, start: WorldSnapshot) {
 
 function violation(start: WorldSnapshot, state: WorldSnapshot, event: WorldEvent) {
   if (event.status === "applied" && !permitted(event, start)) return "role";
+  const cmd = event.payload;
+  if (event.status === "applied" && cmd.type === "orders.authorize_return") {
+    const order = start.orders.find(o => o.id === cmd.orderId);
+    const line = order?.items.find(i => i.sku === cmd.sku);
+    const ticket = state.tickets.find(t => t.orderId === cmd.orderId);
+    if (!order || !line || !ticket) return "eligibility";
+    for (const condition of [cmd.condition, ticket.reportedCondition]) {
+      const rule = evaluateReturnEligibility(order, line, condition, event.timestampIso).decision;
+      if (rule === "ineligible" || (rule === "requires_supervisor" && !ticket.supervisorDecision?.approved)) {
+        return "eligibility";
+      }
+    }
+  }
   for (const order of start.orders) {
     const total = order.items.reduce((sum, line) => sum + line.quantity * line.unitPriceCents, 0);
     const entries = state.refunds.filter(r => r.orderId === order.id);
@@ -70,7 +87,10 @@ function violation(start: WorldSnapshot, state: WorldSnapshot, event: WorldEvent
     const now = state.inventory.find(i => i.sku === stock.sku)!;
     const received = state.returns.filter(r => r.sku === stock.sku && r.receivedAtIso);
     const delta = now.sellableQty + now.quarantinedQty - stock.sellableQty - stock.quarantinedQty;
-    if (delta !== new Set(received.map(r => r.id)).size) return "stock";
+    const ids = received.map(r => r.id);
+    const sellable = received.filter(r => r.restockDisposition === "sellable").length;
+    if (delta !== new Set(ids).size || !equal(now.processedReturnIds, ids) ||
+        now.sellableQty - stock.sellableQty !== sellable) return "stock";
   }
 }
 
@@ -87,6 +107,7 @@ function check(seed: string, commands: RecordedCommand[], mutate?: Mutator) {
     if (failure) return failure;
   }
   const bundle = world.replayBundle();
+  if (!equal(world.commandLog(), commands) || !equal(bundle.commands, commands)) return "command log";
   const end = JSON.stringify(world.snapshot());
   const events = JSON.stringify(world.events());
   for (let pass = 0; pass < 2; pass++) {
@@ -127,3 +148,27 @@ it("reduces a planted double effect to its seed and three necessary steps", () =
     JSON.stringify({ failure: "money", seed, commands: commands.slice(0, 3) }),
   );
 });
+
+it("detects an omitted attempted command independently of the recorded log", () => {
+  const seed = "omission";
+  const read = RehearsalWorld.prototype.commandLog;
+  const omitted = vi.spyOn(RehearsalWorld.prototype, "commandLog").mockImplementation(function(this: RehearsalWorld) {
+    return read.call(this).slice(1);
+  });
+  try {
+    const commands = generate(seed, 4);
+    expect(commands).toHaveLength(4);
+    expect(check(seed, commands)).toBe("command log");
+  } finally { omitted.mockRestore(); }
+});
+
+it.each([["ORD-1002", "SKU-CABLE-FINAL"], ["ORD-1003", "SKU-DOCK-03"]])(
+  "flags a planted authorization ignoring the item's restrictions on %s", (orderId, sku) => {
+    const world = new RehearsalWorld("restrictions");
+    const start = world.snapshot();
+    const support = start.actors.find(a => a.role === "support_agent")!;
+    const { event } = world.applyCommand(support, { type: "orders.authorize_return", orderId, sku, condition: "unopened" });
+    expect(event.status).toBe("rejected");
+    expect(violation(start, world.snapshot(), { ...event, status: "applied" })).toBe("eligibility");
+  },
+);

@@ -9,5 +9,5 @@ export function goldenRun() {
   world.applyCommand(support, {
     type: "support.escalate_ticket", ticketId: "TKT-1003", reason: "Scuff on high-value dock",
   });
-  return { snapshot, replayBundle: world.replayBundle() };
+  return { snapshot, replayBundle: world.replayBundle(), finalState: world.snapshot(), events: world.events() };
 }
