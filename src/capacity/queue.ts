@@ -19,7 +19,7 @@ const id = (day: number) => "R-" + String(day).padStart(4, "0");
 
 // A frozen projection of the public practice-1 spring fixture, days 1–14.
 export function example(): Input {
-  return { runId: "practice-1/spring/14", days: 14,
+  return { runId: "0f3c4632d5d94b3c7fe318e68921e480c32e1f397297159cb1de3f4125013d59", days: 14,
     arrivals: [2, 3, 7, 14].map(day => ({ day, caseId: id(day) })),
     protectedIds: [2, 3, 7].map(id) };
 }

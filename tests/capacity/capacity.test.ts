@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { it, expect } from "vitest";
 import { experiment, schedule, example, fromLedger } from "../../src/capacity/queue.js";
 import { run } from "../../src/capacity/command.js";
@@ -68,4 +69,9 @@ it("takes only changed refusals from a matched ledger with an intact timeline", 
   const input = ledger();
   input.before.events[1]!.at = input.after.events[1]!.at = input.after.events[0]!.at;
   expect(() => fromLedger(input)).toThrow();
+});
+
+it("retains the source run identity for the 14-day spring projection", () => {
+  const runId = createHash("sha256").update(JSON.stringify(["returns", "practice-1", "spring", 14])).digest("hex");
+  expect(example().runId).toBe(runId);
 });
