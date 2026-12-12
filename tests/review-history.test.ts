@@ -57,9 +57,10 @@ function scenario(pr = 29) {
   const api = new Map<string, unknown>([
     ["pulls/" + pr, pull], ["branches/main", { commit: { sha: target } }],
     ["pulls?state=open", [pull]], ["issues/" + pr + "/comments", comments],
+    ["commits/" + pin.candidate + "/statuses", []],
     ["commits/" + pin.candidate, commit], ["actions/runs/123", run],
     ["actions/workflows/ci.yml/runs?event=pull_request&head_sha=" + pin.candidate, { workflow_runs: [run] }],
-    ["actions/runs/123/jobs", { jobs: [{ name: "validate", conclusion: "success" }] }],
+    ["actions/runs/123/jobs", { total_count: 1, jobs: [{ run_id: 123, status: "completed", name: "validate", conclusion: "success" }] }],
   ]);
   for (const [i, sha] of [...heads, pin.candidate].entries()) {
     api.set("compare/" + target + "..." + sha, { merge_base_commit: { sha: pin.base } });
@@ -196,4 +197,77 @@ it("keeps notification code unprivileged and separate from the single status wri
   expect(writer).toContain("workflows: [CI, Review metadata]");
   expect(writer.match(/\w+: write/g)).toEqual(["statuses: write"]);
   expect(writer).not.toMatch(/artifact|pull_request_target|workflow_dispatch/);
+});
+
+it.each(["deleted", "edited"])("F1: keeps an owner withdrawal blocking after it is %s", async action => {
+  const { get, api, comments, pull } = scenario();
+  const previous = { ...comments[0]!, id: 40, body: marker + "REVOKED" };
+  const comment = action === "deleted" ? previous :
+    { ...previous, body: "Removed marker", updated_at: "2026-01-02T00:00:00Z" };
+  if (action === "edited") comments.push(comment);
+  const payload = { action, issue: { number: 29, pull_request: {} }, comment, changes: { body: { from: previous.body } } };
+  const statuses: Row[] = [];
+  api.set("commits/" + pull.head.sha + "/statuses", statuses);
+  const post = async (_: string, data: Row) => statuses.unshift({ ...data, creator: { login: "github-actions[bot]" } });
+  // The reduced comment list may already be visible on the first notification.
+  await recordStatus(repo, 29, target, "fixture", get, post, undefined, payload);
+  expect(statuses[0]!.state).toBe("failure");
+  statuses.unshift(...Array.from({ length: 105 }, () => ({ context: "other" })));
+  await recordStatus(repo, 29, target, "fixture", get, post);
+  expect(statuses[0]!.state).toBe("failure");
+});
+
+it("F1: blocks an unverifiable history and accepts an intact growing sequence", async () => {
+  const { get, api, comments, pull } = scenario();
+  const path = "commits/" + pull.head.sha + "/statuses";
+  const log: Row[] = [];
+  const check = async () => {
+    await recordStatus(repo, 29, target, "fixture", get, async (_: string, data: Row) =>
+      log.unshift({ ...data, creator: { login: "github-actions[bot]" } }));
+    return log[0]!.state;
+  };
+  api.set(path, log);
+  const last = comments.pop()!;
+  expect(await check()).toBe("failure");
+  comments.push(last);
+  expect(await check()).toBe("success");
+  api.delete(path);
+  expect(await check()).toBe("failure");
+});
+
+it("F3: rejects a corrected receipt borrowing validate from another run", async () => {
+  const { api, run, check } = scenario(28);
+  expect(await check()).toBe(true);
+  const path = "actions/workflows/ci.yml/runs?event=pull_request&head_sha=" + run.head_sha;
+  api.set(path, { workflow_runs: [{ ...run, id: 456 }, run] });
+  api.set("actions/runs/456/jobs", { total_count: 1, jobs: [{ run_id: 456, status: "completed", name: "validate", conclusion: "success" }] });
+  api.set("actions/runs/123/jobs", { total_count: 1, jobs: [{ run_id: 123, status: "completed", name: "validate", conclusion: "failure" }] });
+  expect(await check()).toBe(false);
+  api.set("actions/runs/123/jobs", { jobs: [] });
+  expect(await check()).toBe(false);
+});
+
+it("F3: rejects incomplete or conflicting job listings on the attested run", async () => {
+  const { api, check } = scenario(31);
+  const job = { run_id: 123, status: "completed", name: "validate", conclusion: "success" };
+  for (const jobs of [{ total_count: 2, jobs: [job] }, { total_count: 2, jobs: [job, job] },
+    { total_count: 1, jobs: [{ ...job, run_id: 456 }] }, { total_count: 1, jobs: [{ ...job, status: "in_progress" }] }]) {
+    api.set("actions/runs/123/jobs", jobs);
+    expect(await check()).toBe(false);
+  }
+});
+
+it("F1: refuses replacement of an observed objection even at the same comment count", async () => {
+  const { comments, get, api, pull } = scenario();
+  const log: Row[] = [];
+  api.set("commits/" + pull.head.sha + "/statuses", log);
+  const post = async (_: string, data: Row) => log.unshift({ ...data, creator: { login: "github-actions[bot]" } });
+  const original = comments.pop()!;
+  comments.push({ ...original, body: marker + "REVOKED" });
+  await recordStatus(repo, 29, target, "fixture", get, post);
+  expect(log[0]!.state).toBe("failure");
+  comments.pop();
+  comments.push({ ...original, id: 50 });
+  await recordStatus(repo, 29, target, "fixture", get, post);
+  expect(log[0]!.state).toBe("failure");
 });

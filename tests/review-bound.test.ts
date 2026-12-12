@@ -138,7 +138,7 @@ function fixture() {
     ["compare/" + pull.base.sha + "..." + scope.head, { merge_base_commit: { sha: scope.base } }],
     ["issues/7/comments", valid],
     ["actions/workflows/ci.yml/runs?event=pull_request&head_sha=" + scope.head, { workflow_runs: [run] }],
-    ["actions/runs/4/jobs", { jobs: [{ name: "validate", conclusion: "success" }] }],
+    ["actions/runs/4/jobs", { total_count: 1, jobs: [{ run_id: 4, status: "completed", name: "validate", conclusion: "success" }] }],
     ["commits/" + scope.head + "/statuses", [{ context: "review-bound", state: "success",
       creator: { login: "github-actions[bot]" }, target_url: "https://github.com/fixture/practice/actions/runs/55" }]],
     ["actions/runs/55", { path: ".github/workflows/review-bound.yml", status: "completed", head_sha: pull.base.sha, workflow_id: 6, conclusion: "success", event: "issue_comment" }],
@@ -160,7 +160,7 @@ it("uses the real merge base, CI job and owner receipts and ignores PR prose", a
   api.set("compare/" + pull.base.sha + "..." + scope.head, { merge_base_commit: { sha: hash("8") } });
   expect((await evaluatePull(repo, 7, get)).ok).toBe(false);
   api.set("compare/" + pull.base.sha + "..." + scope.head, { merge_base_commit: { sha: scope.base } });
-  api.set("actions/runs/4/jobs", { jobs: [{ name: "validate", conclusion: "failure" }] });
+  api.set("actions/runs/4/jobs", { total_count: 1, jobs: [{ run_id: 4, status: "completed", name: "validate", conclusion: "failure" }] });
   expect((await evaluatePull(repo, 7, get)).ok).toBe(false);
 });
 
@@ -275,4 +275,70 @@ it("rejects unresolved findings or unverified supplementary evidence", () => {
   const { context, full, rounds } = grouped();
   const unresolved = record({ ...rounds[0], supplementary: { ...author, verdict: "UNVERIFIED" } }, 10);
   expect(decide(context, full.map(c => c.id === 10 ? unresolved : c)).ok).toBe(false);
+});
+
+it("F1: refuses a shorter ordinary history after an observed withdrawal", async () => {
+  const { repo, get, api, pull } = fixture();
+  const { recordStatus } = await import(adapter);
+  const statuses: object[] = [];
+  api.set("commits/" + scope.head + "/statuses", statuses);
+  const check = async () => {
+    let state = "";
+    await recordStatus(repo, 7, pull.base.sha, "test", get, async (_: string, data: { state: string }) => {
+      state = data.state;
+      statuses.unshift({ ...data, creator: { login: "github-actions[bot]" } });
+    });
+    return state;
+  };
+  expect(await check()).toBe("success");
+  api.set("issues/7/comments", [...valid, record({ ...first, verdict: "CHANGES" }, 4)]);
+  expect(await check()).toBe("failure");
+  api.set("issues/7/comments", valid);
+  expect(await check()).toBe("failure");
+  expect(await check()).toBe("failure");
+});
+
+async function groupedWriter(count: number) {
+  const { repo, get, api, pull } = fixture();
+  const { recordStatus } = await import(adapter);
+  const { full, context } = grouped();
+  const records = [full[0]!, ...full.slice(3, 3 + count)];
+  api.set("issues/7/comments", records);
+  const heads = context.lineage.slice(0, count);
+  for (const [i, h] of heads.entries()) {
+    api.set("compare/" + pull.base.sha + "..." + h, { merge_base_commit: { sha: scope.base } });
+    api.set("compare/" + h + "..." + (heads[i + 1] ?? scope.head), { merge_base_commit: { sha: h } });
+  }
+  const check = async () => {
+    const url = "https://github.com/fixture/practice/actions/runs/55";
+    let state = "";
+    await recordStatus(repo, 7, pull.base.sha, url, get, async (_: string, data: { state: string }) => {
+      state = data.state;
+      api.set("commits/" + scope.head + "/statuses", [{ ...data, creator: { login: "github-actions[bot]" } }]);
+    });
+    return [state, (await readyForAudit(repo, 7, get)).ok];
+  };
+  return { records, check, api };
+}
+
+it.each([0, 1, 2])("F2: allows preflight without approval after %i grouped rounds", async count => {
+  const { check } = await groupedWriter(count);
+  expect(await check()).toEqual(["failure", true]);
+});
+
+it("F2: blocks round four, broken lineage, bad CI, invalid evidence and premature votes", async () => {
+  expect(await (await groupedWriter(3)).check()).toEqual(["failure", false]);
+  for (const change of ["ancestry", "CI", "gap", "proof", "vote", "effort", "fix", "unverified"]) {
+    const { records, check, api } = await groupedWriter(2);
+    const { rounds, fix } = grouped();
+    if (change === "ancestry") api.delete("compare/" + hash("c") + "..." + hash("d"));
+    if (change === "CI") api.set("actions/runs/4/jobs", { jobs: [] });
+    if (change === "gap") records.splice(1, 1);
+    if (change === "proof") records[2] = record({ ...rounds[1], evidence: rounds[0]!.evidence }, 11);
+    if (change === "vote") records.push(record(first, 12), record(second, 13));
+    if (change === "effort") records[1] = record({ ...rounds[0], supplementary: { ...author, effort: "medium", verdict: "CLEAR" } }, 10);
+    if (change === "fix") records.push(record(fix, 13));
+    if (change === "unverified") records[1] = record({ ...rounds[0], supplementary: { ...author, verdict: "UNVERIFIED" } }, 10);
+    expect(await check(), change).toEqual(["failure", false]);
+  }
 });
