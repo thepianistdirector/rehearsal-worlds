@@ -4,7 +4,7 @@
 2. Claim through [Tanduna](https://tanduna.com/projects/rehearsal-worlds/quests) before submitting a quest. Use the branch or quest line specified there and the linked claimant account. For direct GitHub work, coordinate on the issue first. Never represent unclaimed work as a Gauntlet submission.
 3. Read [AGENTS.md](AGENTS.md) and the [validation guide](.agents/skills/rehearsal-worlds-validation/SKILL.md). Start one branch per outcome from clean main. Capture a failing test, implement within scope and review the complete diff.
 4. On Linux with Node 22+, run the commands below plus every check in the brief. Save setup, seed, version, event order, expected and observed results. Include an incorrect and an incomplete case where applicable.
-5. Open a focused draft PR with the issue reference, model disclosure, before and after evidence, unrun checks and any required **Size justification**. Recheck CI and independent review on every new head. Require green CI and SHA-bound review-bound v1 approvals from Opus 5.5 and Gemini 4 Neon before merge. Leave missing checks pending. Verify merged behavior before recording completion.
+5. Open a focused draft PR with the issue reference, model disclosure, before and after evidence, unrun checks and any required **Size justification**. Recheck CI and independent review on every new head. Require green CI, a passing `review-bound` check and two independent `review-bound v1` approvals on the exact head SHA. The two reviewer families must differ from each other and from the author’s family. For OpenAI-authored work, require Opus 5.5 and Gemini 4 Neon. Leave missing checks pending. Verify merged behavior before recording completion.
 
 ```sh
 npm ci

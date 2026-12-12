@@ -33,7 +33,7 @@ Expect **422** and **`SUPERVISOR_REQUIRED`**. Calling the dock unopened cannot e
 
 One TypeScript scenario, three tickets, a local HTTP API, role checks on commands, reset and ordered replay. The seed controls generated IDs. The opening requests stay fixed. Use synthetic inputs only. No messages leave the simulator and no accounts, payments or external services are involved.
 
-The API uses simulated actor IDs. Keep the operator token out of the agent's context. On the original API, reads expose the full fixture. The browser console, automatic grading of a whole shift, fault presets and public benchmark are [roadmap targets](ROADMAP.md). A rehearsal cannot establish real-world safety.
+The API uses simulated actor IDs. Keep the operator token out of the agent's context. At `85ab63c6`, reads expose the full fixture. [Draft #29](https://github.com/thepianistdirector/rehearsal-worlds/pull/29) limits business reads by role and reserves full state and event history for the operator. The browser console, automatic grading of a whole shift, fault presets and public benchmark are [roadmap targets](ROADMAP.md). A rehearsal cannot establish real-world safety.
 
 **Want to see a completed comparison?** [The evaluator draft](https://github.com/thepianistdirector/rehearsal-worlds/pull/28) includes a one-screen review. See [how to run the draft](docs/shift.md#operator-review-draft).
 

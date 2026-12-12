@@ -144,8 +144,28 @@ console.log(`OK: validated ${requiredFiles.length} required files and ${quests.l
 // Validate the current guide separately from the founding issue catalog.
 const plan = JSON.parse(readFileSync("tanduna/quarter-1.json", "utf8"));
 const guide = readFileSync("docs/quests.md", "utf8");
-const active = new Map(plan.quests.map(q => [q.id, q]));
-for (const [id, q] of Object.entries(plan.open_from_earlier_plans)) active.set(id, q);
+const active = new Map();
+const taskIds = new Set();
+function register(id, quest) {
+  if (active.has(id)) throw new Error(`Duplicate active ID: ${id}`);
+  const task = quest.tanduna_task_id;
+  if (!/^tsk_[a-z0-9]+$/.test(task)) throw new Error(`Missing or invalid task ID for ${id}`);
+  if (taskIds.has(task)) throw new Error(`Duplicate task ID: ${task}`);
+  taskIds.add(task);
+  active.set(id, quest);
+}
+for (const q of plan.quests) register(q.id, q);
+for (const [id, q] of Object.entries(plan.open_from_earlier_plans)) register(id, q);
+
+const rows = new Map();
+for (const line of guide.split("\n")) {
+  const first = line.split("|")[1]?.trim();
+  if (!line.trimStart().startsWith("|") || !first?.startsWith("[RW-Q")) continue;
+  const id = first.match(/^\[(RW-Q\d+)\]/)?.[1];
+  if (!active.has(id)) throw new Error(`Unexpected guide row: ${first}`);
+  if (rows.has(id)) throw new Error(`Duplicate guide row: ${id}`);
+  rows.set(id, line);
+}
 const seen = new Set();
 const visiting = new Set();
 function checkBrief(id) {
@@ -158,9 +178,9 @@ function checkBrief(id) {
   const earlier = { "RW-Q26": ["RW-Q09"], "RW-Q27": ["RW-Q09", "RW-Q15"] };
   const deps = q.depends_on ? [...q.depends_on, ...q.builds_on_published] : earlier[id] ?? [];
   const link = `[${id}](https://tanduna.com/projects/rehearsal-worlds/quests/${q.tanduna_task_id})`;
-  const rows = guide.split("\n").filter(line => line.startsWith(`| ${link} `));
+  const row = rows.get(id);
   const expected = deps.map(key => key.slice(4)).join(", ") || "None";
-  if (rows.length !== 1 || rows[0].split("|")[2]?.trim() !== expected) {
+  if (!row?.startsWith(`| ${link} `) || row.split("|")[2]?.trim() !== expected) {
     throw new Error(`Check brief link and prerequisites for ${id} (expected ${expected})`);
   }
   deps.forEach(checkBrief);

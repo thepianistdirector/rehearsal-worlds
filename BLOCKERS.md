@@ -6,7 +6,7 @@ Decisions or external actions that only the repository owner (Lucas) or external
 
 - RW-Q26 needs a reviewed resolution of the [duplicate-delivery conflict](docs/quests.md). Keep the current one-effect invariant.
 - The published contributor model list remains provisional. Verify eligibility before claiming. GitHub drafts do not establish a Tanduna claim or model eligibility.
-- The repository workflow runs validation. Independent Opus 5.5 and Gemini 4 Neon approvals bound to the current head and a passing review-bound check remain separate merge gates.
+- The repository workflow runs validation. Require green CI, a passing `review-bound` check and two current-head approvals from distinct families independent of the author under [AGENTS.md](AGENTS.md). OpenAI-authored drafts require Opus 5.5 and Gemini 4 Neon.
 
 ## Historical record · 2026-12-08 — Confirm the contributor model policy and the later Tanduna waves
 Task/PR: M0 Launch Readiness / Tracking Issue #1   Branch: `main`

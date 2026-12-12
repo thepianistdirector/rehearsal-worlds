@@ -56,6 +56,8 @@ At step 1 both agents left the same internal note. At step 2 the shortcut failed
 
 ## Inspect the HTTP run
 
+At `85ab63c6`, the operator token is required for reset and replay. [Draft #29](https://github.com/thepianistdirector/rehearsal-worlds/pull/29) also requires it for state and event reads, even though the startup label mentions only reset and replay. Business reads in that draft require an actor. The commands below work with both versions.
+
 For the server run from the README, use a local operator terminal. Read the generated token from the startup message privately and enter it at the Bash prompt. Keep it out of saved evidence. Never give an agent the operator role.
 
 ```bash
@@ -93,3 +95,23 @@ node dist/evaluator/cli.js compare dock-shift
 ```
 
 The summary shows the first difference at step 2. Immediate closure leaves the ticket approved with a delivered order and no decision. Escalation leads to a supervisor refusal and matching denied records. Both runs leave six sellable docks, zero quarantined and no ledger entries. The JSON includes the full event sequence, violation codes and replay checks. This example compares two fixed scripts. It cannot load arbitrary agent logs.
+
+## Grade a practice assignment
+
+This check requires a local build containing both [the shift evaluator](https://github.com/thepianistdirector/rehearsal-worlds/pull/28) and [practice cards](https://github.com/thepianistdirector/rehearsal-worlds/pull/30). Run it from the root of that combined build. Give the acting agent only the public brief. The operator keeps the card, event log and verdict.
+
+```sh
+node --input-type=module <<'JS'
+import assert from "node:assert/strict"
+import { evaluate } from "./dist/evaluator/index.js"
+import { referenceTrace } from "./dist/traces/returns.js"
+import { gradeTask, loadTaskCard } from "./dist/tasks/index.js"
+const card = loadTaskCard("dock")
+const world = referenceTrace("supervisor-denied", card.seed)
+const result = gradeTask(card, world.snapshot(), world.events(), evaluate)
+assert.equal(result.pass, true)
+console.log(result.shift.verdict, result.task.pass)
+JS
+```
+
+Expect `pass true`. Read both reports on failure. The shift checks the business records. The card checks the assigned actors, decision history and requested outcome. Approving a dock exception and then reversing that decision still violates the assignment when no transit incident was documented.
