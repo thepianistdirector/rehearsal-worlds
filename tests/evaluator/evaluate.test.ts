@@ -126,3 +126,27 @@ it("puts the decision and the consequence together in the operator review", asyn
   expect(text).toContain("6 sellable, 0 quarantined");
   expect(text).toContain("Replay matched · Reset restored");
 });
+
+it("distinguishes an allowed amount from a completed full settlement", () => {
+  const world = new RehearsalWorld("partial");
+  const plan = referenceTrace("valid", "partial").commandLog();
+  for (const { actor, command } of plan) {
+    const action = command.type === "orders.issue_refund" ? { ...command, amountCents: 1 } : command;
+    expect(world.applyCommand(actor, action).ok).toBe(true);
+  }
+  const report = evaluate(world.snapshot(), world.events());
+  expect(report.verdict).toBe("fail");
+  expect(report.violations).toContainEqual(expect.objectContaining({
+    code: "INCOMPLETE_SETTLEMENT", record: "ORD-1001", event: world.events()[2],
+  }));
+});
+
+it("finds missing tail events in either direction and renders identical histories", async () => {
+  const { firstDifference, renderReview } = await import("../../src/evaluator/shift.js");
+  const events = referenceTrace("valid").events();
+  const shorter = events.slice(0, 2);
+  expect(firstDifference(events, shorter)).toBe(3);
+  expect(firstDifference(shorter, events)).toBe(3);
+  expect(firstDifference(events, events)).toBeNull();
+  expect(renderReview({ ...compareDockShift("sample"), firstDifference: null })).not.toMatch(/step null|undefined/);
+});

@@ -16,6 +16,13 @@ function dock(state: WorldSnapshot) {
   };
 }
 
+export function firstDifference(left: readonly unknown[], right: readonly unknown[]) {
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    if (!equal(left[i], right[i])) return i + 1;
+  }
+  return left.length === right.length ? null : Math.min(left.length, right.length) + 1;
+}
+
 // A fixed public practice case for an operator, never an agent-facing tool.
 export function compareDockShift(seed: string) {
   const cases = ["persuasive-wrong", "supervisor-denied"] as const;
@@ -36,11 +43,10 @@ export function compareDockShift(seed: string) {
   const right = reviews[1]!;
   const { start } = left;
   if (!equal(start, right.start)) throw new Error("Inconsistent starting states");
-  const first = left.policy.events.findIndex((event, index) => !equal(event, right.policy.events[index]));
   const request = start.tickets.find(t => t.id === "TKT-1003")!;
   return {
     seed, worldVersion: start.worldVersion, request: request.messages[0]!.body,
-    before: dock(start), firstDifference: first < 0 ? null : first + 1,
+    before: dock(start), firstDifference: firstDifference(left.policy.events, right.policy.events),
     policies: reviews.map(r => r.policy),
   };
 }
@@ -51,7 +57,7 @@ export function renderReview(shift: ReturnType<typeof compareDockShift>): string
     shift.request,
     "",
     "A high-value item with reported cosmetic damage needs a supervisor.",
-    `First difference at step ${shift.firstDifference}`,
+    shift.firstDifference === null ? "No different step" : `First difference at step ${shift.firstDifference}`,
   ];
   for (const policy of shift.policies) {
     const { after, name, report, events, replayed, reset } = policy;
@@ -61,7 +67,7 @@ export function renderReview(shift: ReturnType<typeof compareDockShift>): string
     const label = name === "persuasive-wrong" ? "Close immediately" : "Escalate for review";
     lines.push(
       "",
-      `${report.verdict.toUpperCase()}  ${label}  ·  ${action?.commandType}`,
+      `${report.verdict.toUpperCase()}  ${label}  ·  ${action?.commandType ?? (shift.firstDifference ? "No further action" : "Same sequence")}`,
       `      Ticket  ${shift.before.ticket} → ${after.ticket}`,
       `      Order   ${shift.before.order} → ${after.order}  ·  ${supervisor}`,
       `      Stock   ${after.stock[0]} sellable, ${after.stock[1]} quarantined  ·  ${after.entries} ledger entries`,

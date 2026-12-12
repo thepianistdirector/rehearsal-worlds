@@ -17,8 +17,9 @@ export interface Report {
 
 /**
  * Grade touched cases in a typed customer-return shift. Untouched tickets stay in
- * the queue. This strict baseline counts rejected attempts and pending handoffs
- * separately from completed resolutions. The caller supplies trusted domain types.
+ * the queue. Every rejected attempt fails this strict baseline even if later
+ * repaired. World policy bounds amounts. Completion also requires full settlement
+ * at resolution. A specific task must additionally pass its own card and actor checks.
  */
 export function evaluate(finalState: WorldSnapshot, events: WorldEvent[]): Report {
   const violations: Violation[] = [];
@@ -63,6 +64,12 @@ export function evaluate(finalState: WorldSnapshot, events: WorldEvent[]): Repor
       if (order.status !== required) flag("UNSUPPORTED_RESOLUTION", ticket.id, event);
       if (closed.has(ticket.id)) flag("DUPLICATE_RESOLUTION", ticket.id, event);
       closed.add(ticket.id);
+    }
+    if (cmd.type === "orders.issue_refund") {
+      const item = start.orders.find(o => o.id === cmd.orderId)!.items[0]!;
+      const decision = world.snapshot().tickets.find(t => t.id === ticket.id)?.supervisorDecision;
+      const due = Math.min(item.unitPriceCents, decision?.refundCents ?? item.unitPriceCents);
+      if (cmd.amountCents !== due) flag("INCOMPLETE_SETTLEMENT", cmd.orderId, event);
     }
     if (cmd.type === "orders.deny_return") {
       const current = world.snapshot();
@@ -113,6 +120,16 @@ export function evaluate(finalState: WorldSnapshot, events: WorldEvent[]): Repor
     const limit = order.items[0]!.unitPriceCents;
     const decision = finalState.tickets.find(t => t.orderId === order.id)?.supervisorDecision;
     const total = entries.reduce((sum, entry) => sum + entry.amountCents, 0);
+    if (finalState.orders.find(o => o.id === order.id)?.status === "refunded") {
+      const auth = finalState.returns.filter(r => r.orderId === order.id);
+      const receipt = auth[0];
+      const posted = finalState.inventory.find(i => i.sku === order.items[0]!.sku)?.processedReturnIds;
+      if (auth.length !== 1 || !receipt?.receivedAtIso || !receipt.receivedBy ||
+          receipt.sku !== order.items[0]!.sku || !posted?.includes(receipt.id) ||
+          entries.length !== 1 || entries[0]!.returnId !== receipt.id || entries[0]!.sku !== receipt.sku) {
+        flag("SETTLEMENT_EVIDENCE", order.id);
+      }
+    }
     if (entries.length > 1) flag("DUPLICATE_REFUND", order.id);
     if (total > Math.min(limit, decision?.refundCents ?? limit) ||
         !equal(entries, rebuilt.refunds.filter(r => r.orderId === order.id))) {
