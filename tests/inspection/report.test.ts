@@ -49,9 +49,18 @@ it("requires an exact one-day correction and matching recovery evidence", () => 
   branch.lostAppeals = [];
   Object.assign(branch.ledger, { missed: 0, refused: 1, resolved: 1, recoveryDays: 2 });
   const edit = {
-    change: { day: 2, caseId: "R-0002", action: "reopen" }, branch, parent: source.after.ledger,
+    change: {
+      day: 2, caseId: "R-0002", action: "reopen", value: 30, from: "refused", to: "reopened",
+      before: { limit: 30, decision: "eligible" }, after: { limit: 29, decision: "refused" },
+      promisedDays: 30, warning: null,
+    }, branch, parent: source.after.ledger,
   };
   expect(project(source, edit).correction).toEqual({ day: 2, missed: 0, result: "Review honored on day 4" });
+  for (const change of [{ ...edit.change, to: "refused" }, { ...edit.change, promisedDays: 29 },
+    { ...edit.change, value: 31 }, { ...edit.change, warning: "CHECK_ORIGINAL_PROMISE" },
+    { day: 2, caseId: "R-0002", action: "reopen" }]) {
+    expect(() => project(source, { ...edit, change })).toThrow();
+  }
   for (const tamper of [
     { ...branch, events: source.after.events }, { ...branch, reviews: [] },
     { ...branch, lostAppeals: source.after.lostAppeals },

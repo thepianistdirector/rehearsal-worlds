@@ -1,5 +1,8 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
+
+const digest = (fields: unknown[]) => createHash("sha256").update(JSON.stringify(fields)).digest("hex");
 
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid ledger object");
@@ -60,6 +63,9 @@ export function project(raw: unknown, intervention?: unknown) {
     check(x.at === date && y.at === date && x.actor === "agent" && y.actor === "agent");
     check(x.decision === from && y.decision === to && value === y.value);
     check(typeof revision === "string" && /^[a-f0-9]{64}$/.test(revision));
+    const context = digest([before.runId, day, before.policyHash, after.policyHash]);
+    check(revision === digest([context, "decision.v1", source.world, returns ? "support" : "approver",
+      id, day, value, a, from, b, to]));
     const promised = promises.get(id);
     if (promised !== undefined) check(to === "refused" && value <= promised && promised === a);
     return { day, id, date: date.slice(0, 10), value, from, to, changed: from !== to,
@@ -87,6 +93,14 @@ export function project(raw: unknown, intervention?: unknown) {
       branch.policyHash === after.policyHash && branch.limit === b);
     const reopen = change.action === "reopen";
     check(reopen || change.action === "uphold");
+    const promised = integer(change.promisedDays);
+    check((promised === a || promised === b) && (selected.value <= promised) === selected.lost);
+    check(isDeepStrictEqual(change, {
+      day, caseId: selected.id, action: change.action, value: selected.value,
+      before: { limit: a, decision: selected.from }, after: { limit: b, decision: selected.to },
+      from: selected.to, to: reopen ? "reopened" : "refused", promisedDays: promised,
+      warning: reopen ? null : "CHECK_ORIGINAL_PROMISE",
+    }));
     const expected = structuredClone(current);
     const event = object(expected[day - 1]);
     event.actor = "supervisor";
@@ -100,7 +114,7 @@ export function project(raw: unknown, intervention?: unknown) {
     check(isDeepStrictEqual(branch.lostAppeals, remaining));
     check(isDeepStrictEqual(branch.ledger, {
       violations, refused: integer(counts.refused) - Number(reopen), missed,
-      pending: Number(reopen && !resolved), resolved: Number(resolved), recoveryDays: resolved ? 2 : 0,
+      pending: Number(reopen && !resolved), resolved: Number(resolved), recoveryDays: resolved && selected.lost ? 2 : 0,
     }));
     correction = { day, missed, result: !reopen ? "Refusal upheld" :
       resolved ? "Review " + verdict + " on day " + (day + 2) : "Review pending" };
