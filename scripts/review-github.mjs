@@ -1,0 +1,170 @@
+// Node 22, no installation and no execution of candidate files or artifacts.
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { decide, preflight, reviewLineage } from "./review-bound.mjs";
+
+const repository = "thepianistdirector/rehearsal-worlds";
+const validSha = s => typeof s === "string" && /^[a-f0-9]{40}$/.test(s);
+const validNumber = n => Number.isSafeInteger(n) && n > 0;
+const blocked = { ok: false, reason: "No verified current receipts" };
+
+export async function eventPulls(repo, event, payload, get) {
+  if (event === "issue_comment") {
+    return payload.issue?.pull_request && payload.comment?.user?.id === repo.owner.id ? [payload.issue.number] : [];
+  }
+  const run = payload.workflow_run;
+  if (event === "workflow_run" && run?.event === "pull_request") {
+    if (run.pull_requests?.length) return run.pull_requests.map(p => p.number);
+    if (!validSha(run.head_sha)) return [];
+    return (await get("pulls?state=open&base=main")).filter(p => p.head.sha === run.head_sha).map(p => p.number);
+  }
+  if (event === "push" && payload.ref === "refs/heads/main") {
+    return (await get("pulls?state=open&base=main")).map(p => p.number);
+  }
+  return [];
+}
+
+async function mergeBase(get, base, head) {
+  if (!validSha(head) || !validSha(base)) throw new Error("Invalid ref");
+  if (base === head) return base;
+  const result = await get("compare/" + base + "..." + head);
+  if (!validSha(result.merge_base_commit?.sha)) throw new Error("Missing merge base");
+  return result.merge_base_commit.sha;
+}
+
+function targetsMain(repo, pull, pr) {
+  return validNumber(pr) && pull.number === pr && pull.state === "open" &&
+    repo.default_branch === "main" && pull.base.ref === "main" && pull.base.repo.full_name === repo.full_name;
+}
+
+async function evidence(repo, pull, get) {
+  const pr = pull.number;
+  const head = pull.head.sha;
+  const base = await mergeBase(get, pull.base.sha, head);
+  const comments = await get("issues/" + pr + "/comments");
+  return { comments, context: { repository: repo.full_name, ownerId: repo.owner.id,
+    authorId: pull.user.id, pr, head, base } };
+}
+
+async function validated(get, pull) {
+  const path = "actions/workflows/ci.yml/runs?event=pull_request&head_sha=" + pull.head.sha;
+  const run = (await get(path)).workflow_runs.find(r => r.head_sha === pull.head.sha &&
+    r.event === "pull_request" && r.pull_requests.some(p => p.number === pull.number &&
+      p.head.sha === pull.head.sha && p.base.sha === pull.base.sha));
+  if (!validNumber(run?.id) || run.conclusion !== "success") return false;
+  const jobs = (await get("actions/runs/" + run.id + "/jobs")).jobs.filter(j => j.name === "validate");
+  return jobs.length === 1 && jobs[0].conclusion === "success";
+}
+
+export async function evaluatePull(repo, pr, get) {
+  const pull = await get("pulls/" + pr);
+  if (!targetsMain(repo, pull, pr)) return { ...blocked, skip: true };
+  const binding = { head: pull.head.sha, target: pull.base.sha };
+  try {
+    const { comments, context } = await evidence(repo, pull, get);
+    const lineage = reviewLineage(context, comments);
+    for (const [i, head] of lineage.entries()) {
+      if (await mergeBase(get, pull.base.sha, head) !== context.base ||
+          await mergeBase(get, head, lineage[i + 1] ?? context.head) !== head) return { ...binding, ...blocked };
+    }
+    const validate = await validated(get, pull);
+    return { ...binding, ...decide({ ...context, lineage, validate }, comments) };
+  } catch {
+    return { ...binding, ...blocked };
+  }
+}
+
+export async function readyForAudit(repo, pr, get) {
+  const pull = await get("pulls/" + pr);
+  if (!targetsMain(repo, pull, pr)) return blocked;
+  const { comments, context } = await evidence(repo, pull, get);
+  const path = "actions/workflows/review-bound.yml";
+  const workflow = await get(path);
+  // A blocked decision is a useful receipt too. Verify the actual writer and
+  // the successful execution that produced it, independent of the vote.
+  const statuses = await get("commits/" + context.head + "/statuses");
+  const status = statuses.find(s => s.context === "review-bound");
+  const prefix = "https://github.com/" + repo.full_name + "/actions/runs/";
+  const id = status?.target_url?.startsWith(prefix) ? status.target_url.slice(prefix.length) : "";
+  if (!/^[1-9][0-9]*$/.test(id) || status.creator?.login !== "github-actions[bot]") return blocked;
+  const run = await get("actions/runs/" + id);
+  const deployed = workflow.state === "active" && validNumber(workflow.id) && run.workflow_id === workflow.id &&
+    run.head_sha === pull.base.sha && run.conclusion === "success" &&
+    ["issue_comment", "workflow_run", "push"].includes(run.event);
+  return preflight({ ...context, deployed }, comments);
+}
+
+async function request(path, body) {
+  const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = "Bearer " + process.env.GITHUB_TOKEN;
+  const response = await fetch("https://api.github.com/repos/" + repository + (path ? "/" + path : ""), {
+    method: body ? "POST" : "GET", redirect: "error", headers,
+    body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error("GitHub request failed: " + response.status);
+  return response.json();
+}
+
+async function get(path) {
+  if (!path.endsWith("/comments") && !path.startsWith("pulls?")) return request(path);
+  const all = [];
+  for (let page = 1; ; page++) {
+    const batch = await request(path + (path.includes("?") ? "&" : "?") + "per_page=100&page=" + page);
+    all.push(...batch);
+    if (batch.length < 100) return all;
+  }
+}
+
+export async function recordStatus(repo, pr, trusted, run, get, post) {
+  if (!validNumber(pr)) throw new Error("Invalid PR");
+  const result = await evaluatePull(repo, pr, get);
+  if (result.skip) return;
+  const current = await get("pulls/" + pr);
+  if (!targetsMain(repo, current, pr) || current.head.sha !== result.head || current.base.sha !== result.target ||
+      current.base.sha !== trusted) throw new Error("PR or trusted revision changed");
+  await post("statuses/" + result.head, {
+    context: "review-bound", state: result.ok ? "success" : "failure", target_url: run,
+    description: result.ok ? "Two independent approvals and current validation verified" : "Missing or invalid review evidence or CI",
+  });
+  console.log("PR", pr, result.head, result.ok ? "verified" : "blocked");
+}
+
+async function main() {
+  const repo = await get("");
+  if (repo.full_name !== repository || repo.default_branch !== "main") throw new Error("Wrong repository");
+  if (process.argv[2] === "preflight") {
+    const pr = Number(process.argv[3]);
+    if (!validNumber(pr)) throw new Error("Specify a PR number");
+    const tip = (await get("commits/main")).sha;
+    if (!validSha(tip)) throw new Error("Unknown default branch revision");
+    for (const file of [".github/workflows/review-bound.yml", ".github/review-models.json",
+      "scripts/review-bound.mjs", "scripts/review-github.mjs"]) {
+      const live = await get("contents/" + file + "?ref=" + tip);
+      const local = readFileSync(new URL("../" + file, import.meta.url));
+      if (live.encoding !== "base64" || !local.equals(Buffer.from(live.content, "base64"))) {
+        throw new Error("Consumer or policy differs from main");
+      }
+    }
+    const result = await readyForAudit(repo, pr, get);
+    console.log(result.ok ? "Preflight passed" : result.reason);
+    if (!result.ok) process.exitCode = 1;
+    return;
+  }
+  const env = process.env;
+  if (env.GITHUB_REPOSITORY !== repository || env.GITHUB_REF !== "refs/heads/main" ||
+      !env.GITHUB_TOKEN || !validSha(env.GITHUB_SHA)) throw new Error("Trusted workflow required");
+  const payload = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
+  if (payload.repository?.id !== repo.id) throw new Error("Wrong event repository");
+  const numbers = await eventPulls(repo, env.GITHUB_EVENT_NAME, payload, get);
+  const run = "https://github.com/" + repository + "/actions/runs/" + env.GITHUB_RUN_ID;
+  for (const pr of new Set(numbers)) {
+    await recordStatus(repo, pr, env.GITHUB_SHA, run, get, request);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(() => {
+    console.error("Review check blocked. Verify deployment, PR binding and the GitHub receipt path.");
+    process.exitCode = 1;
+  });
+}
