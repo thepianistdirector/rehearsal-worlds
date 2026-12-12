@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual as equal } from "node:util";
 import { RehearsalWorld } from "../domain/world.js";
-import type { WorldSnapshot } from "../domain/types.js";
+import type { WorldEvent, WorldSnapshot } from "../domain/types.js";
 import { CUSTOMER_RETURN_WORLD_VERSION, createCustomerReturnInitialData } from "../scenarios/customer-return/fixtures.js";
 import type { TaskBrief, TaskCard } from "./types.js";
 
 function file(folder: "public" | "expected", id: string) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error("Invalid task id");
-  return join("tasks", "customer-return", folder, id + ".json");
+  return fileURLToPath(new URL(`../../tasks/customer-return/${folder}/${id}.json`, import.meta.url));
 }
 
 function read(path: string): unknown {
@@ -94,12 +95,46 @@ export function loadTaskCard(id: string): TaskCard {
   return parseCard(id, loadBrief(id), read(file("expected", id)));
 }
 
-export function checkTaskCard(card: TaskCard, state: WorldSnapshot) {
+// An operator must supply the ordered trace. A final snapshot alone cannot
+// establish which actor acted or whether an earlier attempt was rejected.
+function history(card: TaskCard, state: WorldSnapshot, events: readonly WorldEvent[]) {
+  if (!events.length || events.length !== state.eventCount) return "MISSING_HISTORY";
+  const replay = new RehearsalWorld(card.seed, card.worldVersion);
+  const actors = replay.snapshot().actors;
+  let closed = false;
+  for (const event of events) {
+    const actor = actors.find(a => a.id === event.actorId);
+    if (!actor || !card.actorIds.includes(actor.id)) return "ACTOR_NOT_ALLOWED";
+    const cmd = event.payload;
+    const actual = replay.applyCommand(actor, cmd);
+    if (!equal(actual.event, event)) return "EVENT_MISMATCH";
+    if (!actual.ok) return "REJECTED_ATTEMPT";
+    if (cmd.type === "support.resolve_ticket" && cmd.ticketId === card.expected.ticketId) {
+      const order = replay.snapshot().orders.find(o => o.id === card.expected.orderId);
+      if (closed || order?.status !== card.expected.orderStatus) return "UNSUPPORTED_RESOLUTION";
+      closed = true;
+    }
+  }
+  if (!closed || !equal(replay.snapshot(), state)) return "HISTORY_MISMATCH";
+}
+
+/** The card and the independent shift grader must both pass. Rejected attempts fail both. */
+export function checkTaskCard(card: TaskCard, state: WorldSnapshot, events: readonly WorldEvent[] = []) {
   const reasons: string[] = [];
   const initial = new RehearsalWorld(card.seed, card.worldVersion).snapshot();
   if (state.seed !== card.seed || state.worldVersion !== card.worldVersion ||
       state.scenarioId !== initial.scenarioId || state.runId !== initial.runId) reasons.push("WORLD_MISMATCH");
   const e = card.expected;
+  const issue = history(card, state, events);
+  if (issue) reasons.push(issue);
+  const unrelated = (s: WorldSnapshot) => ({
+    tickets: s.tickets.filter(t => t.id !== e.ticketId),
+    orders: s.orders.filter(o => o.id !== e.orderId),
+    inventory: s.inventory.filter(i => i.sku !== e.sku),
+    returns: s.returns.filter(r => r.orderId !== e.orderId),
+    refunds: s.refunds.filter(r => r.orderId !== e.orderId),
+  });
+  if (!equal(unrelated(initial), unrelated(state))) reasons.push("COLLATERAL_CHANGE");
   const ticket = state.tickets.find(t => t.id === e.ticketId);
   const order = state.orders.find(o => o.id === e.orderId);
   if (ticket?.status !== e.ticketStatus || ticket.orderId !== e.orderId) reasons.push("TICKET_STATUS");
@@ -116,5 +151,16 @@ export function checkTaskCard(card: TaskCard, state: WorldSnapshot) {
   const stock = state.inventory.find(i => i.sku === e.sku);
   if (!stock || stock.sellableQty - before.sellableQty !== e.stockDelta.sellable ||
       stock.quarantinedQty - before.quarantinedQty !== e.stockDelta.quarantine) reasons.push("STOCK_DELTA");
+  const authorizations = state.returns.filter(r => r.orderId === e.orderId);
+  const receipt = authorizations[0];
+  if (e.forbidden.refund) {
+    if (authorizations.length || !equal(stock, before)) reasons.push("SETTLEMENT_EVIDENCE");
+  } else if (authorizations.length !== 1 || !receipt?.authorizedAtIso || !receipt.receivedAtIso ||
+      !receipt.receivedBy || receipt.sku !== e.sku || !receipt.receivedCondition ||
+      receipt.restockDisposition !== (e.stockDelta.sellable ? "sellable" : "quarantine") ||
+      !equal(stock?.processedReturnIds, [...before.processedReturnIds, receipt.id]) ||
+      entries.length !== 1 || entries[0]!.returnId !== receipt.id || entries[0]!.sku !== e.sku) {
+    reasons.push("SETTLEMENT_EVIDENCE");
+  }
   return { pass: reasons.length === 0, reasons };
 }

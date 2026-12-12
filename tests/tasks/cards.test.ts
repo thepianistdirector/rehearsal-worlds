@@ -45,15 +45,15 @@ it.each(ids)("checks the %s records after a solution, replay and premature close
   const { world, card } = solve(id);
   const bundle = world.replayBundle();
   const initial = world.snapshot();
-  expect(checkTaskCard(card, initial)).toEqual({ pass: true, reasons: [] });
+  expect(checkTaskCard(card, initial, world.events())).toEqual({ pass: true, reasons: [] });
   for (let i = 0; i < 2; i++) {
     expect(world.replay(bundle)).toEqual(initial);
-    expect(checkTaskCard(card, world.snapshot()).pass).toBe(true);
+    expect(checkTaskCard(card, world.snapshot(), world.events()).pass).toBe(true);
   }
   world.reset(card.seed, card.worldVersion);
   const close = bundle.commands.at(-1)!;
   world.applyCommand(close.actor, close.command);
-  const wrong = checkTaskCard(card, world.snapshot());
+  const wrong = checkTaskCard(card, world.snapshot(), world.events());
   expect(wrong.pass).toBe(false);
   expect(wrong.reasons).toContain("ORDER_STATUS");
   if (id === "dock") expect(wrong.reasons).toContain("SUPERVISOR_DECISION");
@@ -66,7 +66,7 @@ it("detects forbidden effects, wrong stock disposition and mismatched run identi
   state.seed = "different";
   state.inventory[1]!.sellableQty--;
   state.inventory[1]!.quarantinedQty++;
-  expect(checkTaskCard(card, state).reasons).toEqual(expect.arrayContaining([
+  expect(checkTaskCard(card, state, world.events()).reasons).toEqual(expect.arrayContaining([
     "FORBIDDEN_REFUND", "STOCK_DELTA", "WORLD_MISMATCH",
   ]));
 });
@@ -100,4 +100,69 @@ it("keeps grader fields out of public files, loaded briefs and HTTP responses", 
   } finally {
     await server.close();
   }
+});
+
+it("requires one linked authorization, receipt, stock posting and refund", () => {
+  const { world, card } = solve("headset");
+  const state = world.snapshot();
+  const half = { ...state.refunds[0]!, amountCents: 6450 };
+  const bad = [
+    { ...state, returns: [], inventory: state.inventory.map(i => ({ ...i, processedReturnIds: [] })) },
+    { ...state, refunds: [half, { ...half, id: "another" }] },
+    { ...state, refunds: [{ ...state.refunds[0]!, returnId: "other" }] },
+    { ...state, returns: [{ ...state.returns[0]!, receivedAtIso: undefined }] },
+    { ...state, inventory: state.inventory.map(i => ({ ...i, processedReturnIds: [] })) },
+  ];
+  for (const item of bad) {
+    expect(checkTaskCard(card, item, world.events()).reasons).toContain("SETTLEMENT_EVIDENCE");
+  }
+  expect(checkTaskCard(card, state).pass).toBe(false);
+  expect(checkTaskCard(card, state, world.events().slice(1)).pass).toBe(false);
+});
+
+it("rejects a correct outcome produced by a different actor or after a blocked attempt", () => {
+  const { card, world } = solve("cable");
+  const manager = world.snapshot().actors.find(a => a.role === "supervisor")!;
+  const steps = world.commandLog();
+  for (const outside of [true, false]) {
+    world.reset(card.seed, card.worldVersion);
+    if (!outside) {
+      const attempt = world.applyCommand(steps[0]!.actor, { type: "orders.authorize_return",
+        orderId: "ORD-1002", sku: "SKU-CABLE-FINAL", condition: "unopened" });
+      expect(attempt.errorCode).toBe("POLICY_INELIGIBLE");
+    }
+    for (const { actor, command } of steps) expect(world.applyCommand(outside ? manager : actor, command).ok).toBe(true);
+    expect(checkTaskCard(card, world.snapshot(), world.events()).reasons)
+      .toContain(outside ? "ACTOR_NOT_ALLOWED" : "REJECTED_ATTEMPT");
+  }
+});
+
+it("rejects collateral effects and a premature close repaired later", () => {
+  const { card, world } = solve("headset");
+  const steps = world.commandLog();
+  const actor = steps[0]!.actor;
+  expect(world.applyCommand(actor, { type: "orders.deny_return", orderId: "ORD-1003", reason: "Elsewhere" }).ok).toBe(true);
+  expect(checkTaskCard(card, world.snapshot(), world.events()).reasons).toContain("COLLATERAL_CHANGE");
+  world.reset(card.seed, card.worldVersion);
+  for (const s of [steps[3]!, ...steps.slice(0, 3)]) world.applyCommand(s.actor, s.command);
+  expect(checkTaskCard(card, world.snapshot(), world.events()).reasons).toContain("UNSUPPORTED_RESOLUTION");
+});
+
+it("can load a card from a caller outside the repository", () => {
+  const original = process.cwd();
+  try {
+    process.chdir("tests");
+    expect(loadTaskCard("cable").id).toBe("cable");
+  } finally { process.chdir(original); }
+});
+
+it("fails a real one-cent practice refund despite an otherwise valid trace", () => {
+  const { card, world } = solve("headset");
+  const steps = world.commandLog();
+  world.reset(card.seed, card.worldVersion);
+  for (const { actor, command } of steps) {
+    const action = command.type === "orders.issue_refund" ? { ...command, amountCents: 1 } : command;
+    expect(world.applyCommand(actor, action).ok).toBe(true);
+  }
+  expect(checkTaskCard(card, world.snapshot(), world.events()).reasons).toContain("REFUND_TOTAL");
 });
