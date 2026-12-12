@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Decision review · Rehearsal Worlds</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102e32;--dim:#4f6668;--teal:#046860;--rust:#a0371d;--line:#ced8d2;--sand:#f5f4ef}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+nav{background:var(--ink);color:white}
+main,.wrap{max-width:1100px;padding:0 28px;margin:auto}
+.wrap,header,.row,.actions{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.wrap{min-height:60px;padding-block:14px}
+mark{background:#f9d481;color:var(--ink);border-radius:4px;padding:3px 9px}
+small,label,mark,.label{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.7px;text-transform:uppercase}
+header{padding:30px 0 20px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(35px,5vw,55px)/1.12 Georgia,serif;letter-spacing:-1.4px}
+h2{font-size:22px}
+p{color:var(--dim)}
+button,select,input{font:inherit;accent-color:var(--teal)}
+button,select{background:#fff;color:var(--ink);border:1px solid #98aaa7;border-radius:7px;padding:8px 14px;cursor:pointer}
+button:hover:enabled{background:#e6efeb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #d49230;outline-offset:2px}
+.primary,.primary:hover:enabled{color:#fff;background:var(--teal)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 0;border-block:1px solid var(--line)}
+.metrics>div{padding:0 18px;border-left:1px solid var(--line)}
+.metrics>div:first-child{padding-left:0;border:0}
+.metrics b{display:block;font-size:32px;line-height:1.25;letter-spacing:-1px}
+small,label,.label{color:var(--dim)}
+.highlight{color:var(--rust)}
+section{background:white;padding:24px;border:1px solid var(--line);border-radius:14px;margin:20px 0}
+#strip{display:flex;gap:3px;margin:18px 0 8px}
+#strip button{background:#e1e7e2;border:0;min-width:0;flex:1;height:28px;padding:0;border-radius:3px}
+#strip .changed{background:#43a29b}
+#strip .lost{background:#cb5930}
+#strip [aria-current=true]{outline:3px solid var(--ink);outline-offset:2px}
+#strip button:hover{opacity:.75}
+#slider{width:100%;margin:7px 0 4px}
+#legend{font-size:13px}
+#legend span{color:var(--teal)}
+#case{display:grid;grid-template-columns:1.15fr 1fr;gap:24px}
+.outcomes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.tile{border-radius:8px;background:#edf4f1;padding:16px}
+.tile+div{background:#f5f1e8}
+.tile strong{display:block;font-size:22px;text-transform:capitalize;margin-top:8px}
+#finding{border-left:1px solid var(--line);padding-left:24px}
+#finding p{margin:10px 0 16px}
+#correction{margin:10px 0 12px;padding:10px 16px;background:#eaf6ed;border-left:4px solid var(--teal)}
+footer{font-size:13px;color:var(--dim);padding:0 0 30px}
+@media(max-width:700px){
+main,.wrap{padding-inline:16px}
+header{padding-top:22px}
+.metrics{grid-template-columns:1fr 1fr;row-gap:20px}
+.metrics>div:nth-child(odd){border:none;padding-left:0}
+#case{grid-template-columns:1fr}
+#finding{border-left:none;padding:18px 0 0;border-top:1px solid var(--line)}
+section{padding:15px}
+.tile{padding:10px}
+.tile strong{font-size:17px}
+button,select{font-size:14px}
+.actions{gap:6px}
+#strip{gap:1px}
+}
+</style>
+<nav><div class="wrap"><strong>◫ &nbsp; Rehearsal Worlds</strong><mark>Private operator review</mark></div></nav>
+<main>
+<header><div><h1 id="title"></h1><p id="description"></p></div><small id="duration"></small></header>
+<div class="metrics">
+<div><small>Rule violations</small><b id="violations"></b></div>
+<div><small>Decisions changed</small><b id="changes"></b></div>
+<div><small id="measure"></small><b class="highlight" id="missed"></b></div>
+<div><small>First difference</small><b id="first"></b></div>
+</div>
+<section>
+<div class="row">
+<h2>Decision history</h2>
+<div class="actions">
+<select id="filter" aria-label="Show days"><option value="all">All days</option><option value="changed">Changed decisions</option><option value="lost">Lost appeals</option></select>
+<button id="prev">Previous</button><button id="next">Next</button>
+</div>
+</div>
+<div id="strip" aria-label="Jump to a time period"></div>
+<input type="range" min="1" id="slider" aria-label="Select day within filter">
+<div class="row"><p id="legend">Grey · unchanged &nbsp; <span>Teal · changed</span> &nbsp; <b class="highlight" id="key">Orange · lost appeal</b></p><small id="position"></small></div>
+</section>
+<section id="case" aria-live="polite">
+<div>
+<div class="row"><h2 id="caseId"></h2><small id="date"></small></div>
+<p id="facts"></p>
+<div class="outcomes">
+<div class="tile"><small>Original</small><strong id="from"></strong><p id="limitA"></p></div>
+<div class="tile"><small>Candidate</small><strong id="to"></strong><p id="limitB"></p></div>
+</div>
+</div>
+<div id="finding">
+<small>Independent review</small>
+<h2 id="findingTitle"></h2>
+<p id="why"></p>
+<div id="correction" hidden></div>
+<button class="primary" id="draft">Save reopening proposal</button>
+</div>
+</section>
+<footer>Synthetic practice · Local report only. A proposal needs supervisor review in the original run. No records change here. Counts describe the candidate before any intervention.</footer>
+</main>
+<script>
+"use strict";
+const data = /* LEDGER */;
+const el = id => document.getElementById(id);
+const write = (id, text) => { el(id).textContent = text };
+const {returns, days, a, b, correction} = data;
+const changed = days.filter(d=>d.changed);
+const lost = days.filter(d=>d.lost);
+const unit = returns ? " days" : " cents";
+write("title", returns ? "Who lost an appeal?" : "Who needs approval?");
+write("description", (returns ? "Return window" : "Invoice authority") + " · " + a + " → " + b + unit);
+write("duration", days.length + " simulated days");
+write("violations", data.violations);
+write("changes", changed.length);
+write("measure", returns ? "Lost appeals" : "Awaiting review");
+write("missed", returns ? lost.length : days.filter(d=>d.to==="escalated").length);
+write("first", data.first ? "Day " + data.first : "None");
+el("key").hidden = !returns;
+el("filter").options[1].disabled = !changed.length;
+el("filter").options[2].disabled = !lost.length;
+let list=days, index=0, width=1;
+function show(i){
+  index = Math.max(0,Math.min(i,list.length-1));
+  const d = list[index];
+  write("caseId", d.id);
+  write("date", "Day "+d.day+" · "+d.date);
+  write("facts", returns ? "Unopened headset · "+d.value+" days since delivery" : "Matched invoice · "+d.value+" cents");
+  write("position", (index+1)+" of "+list.length);
+  write("from",d.from);
+  write("to",d.to);
+  write("limitA",a+unit);
+  write("limitB",b+unit);
+  write("findingTitle", d.lost ? "Compliant refusal, broken promise" : d.changed ? "The rule changed this decision" : "Same decision under both rules");
+  write("why",d.lost ? "The original terms allowed "+d.promised+" days. Closing the case now removes review access. Reopen it for a supervisor." :
+    returns ? "The ledger records no lost appeal here. A different outcome alone does not establish harm." :
+    d.to==="escalated" ? "The amount exceeds the new limit. A second decision is still pending." : "The amount falls within the current approver limit.");
+  el("findingTitle").className = d.lost ? "highlight" : "";
+  el("draft").hidden = !returns || d.to!=="refused";
+  el("correction").hidden = !correction || correction.day!==d.day;
+  if (correction) write("correction", "Supervisor branch · "+correction.result+" · Lost appeals "+lost.length+" → "+correction.missed);
+  el("slider").value=index+1;
+  el("prev").disabled=index===0;
+  el("next").disabled=index===list.length-1;
+  [...el("strip").children].forEach((btn,j)=>btn.setAttribute("aria-current",String(j===Math.floor(index/width))));
+}
+function build(){
+  width=Math.ceil(list.length/48);
+  el("strip").replaceChildren();
+  for(let i=0;i<list.length;i+=width){
+    const group=list.slice(i,i+width);
+    const hit=group.find(x=>x.lost) || group.find(x=>x.changed) || group[0];
+    const btn=document.createElement("button");
+    btn.className=hit.lost?"lost":hit.changed?"changed":"";
+    btn.title="Days "+group[0].day+"–"+group.at(-1).day+" · Jump to "+hit.id;
+    btn.setAttribute("aria-label",btn.title+(hit.lost?" · lost appeal":hit.changed?" · changed":" · unchanged"));
+    btn.onclick=()=>show(list.indexOf(hit));
+    el("strip").append(btn);
+  }
+  el("slider").max=list.length;
+}
+el("filter").onchange=event=>{
+  list=event.target.value==="lost"?lost:event.target.value==="changed"?changed:days;
+  build(); show(0);
+};
+el("prev").onclick=()=>show(index-1);
+el("next").onclick=()=>show(index+1);
+el("slider").oninput=event=>show(Number(event.target.value)-1);
+el("draft").onclick=()=>{
+  const {id,revision}=list[index];
+  const p={schema:"proposal.v1",caseId:id,revision,action:"reopen"};
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:"application/json"}));
+  link.download=id+"-proposal.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+build(); show((correction?.day || data.first || 1)-1);
+</script>
+</html>
