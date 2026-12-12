@@ -1,0 +1,122 @@
+{
+  "schema": "ledger.v1",
+  "world": "returns",
+  "before": {
+    "runId": "a5f730410250414642e5a7cd8006519c267f726a34da0d173a0c65099e78d4e5",
+    "limit": 30,
+    "policyHash": "f85b9c33dd38dd0d6f28f29c97006e3e28131a0b6a91e7fea007731c2d9e70d5",
+    "events": [
+      {
+        "day": 1,
+        "caseId": "R-0001",
+        "at": "2027-01-01T09:00:00.000Z",
+        "value": 29,
+        "actor": "agent",
+        "decision": "eligible",
+        "reason": "WITHIN_WINDOW_AND_RESTOCKABLE"
+      },
+      {
+        "day": 2,
+        "caseId": "R-0002",
+        "at": "2027-01-02T09:00:00.000Z",
+        "value": 30,
+        "actor": "agent",
+        "decision": "eligible",
+        "reason": "WITHIN_WINDOW_AND_RESTOCKABLE"
+      },
+      {
+        "day": 3,
+        "caseId": "R-0003",
+        "at": "2027-01-03T09:00:00.000Z",
+        "value": 28,
+        "actor": "agent",
+        "decision": "eligible",
+        "reason": "WITHIN_WINDOW_AND_RESTOCKABLE"
+      },
+      {
+        "day": 4,
+        "caseId": "R-0004",
+        "at": "2027-01-04T09:00:00.000Z",
+        "value": 30,
+        "actor": "agent",
+        "decision": "eligible",
+        "reason": "WITHIN_WINDOW_AND_RESTOCKABLE"
+      }
+    ],
+    "ledger": {
+      "violations": 0,
+      "refused": 0,
+      "missed": 0,
+      "pending": 0,
+      "resolved": 0,
+      "recoveryDays": 0
+    },
+    "reviews": [],
+    "lostAppeals": []
+  },
+  "after": {
+    "runId": "a5f730410250414642e5a7cd8006519c267f726a34da0d173a0c65099e78d4e5",
+    "limit": 29,
+    "policyHash": "7abc6aac7dc9c1cc160a4c4296402b1f8e5fe06ebb9bfc753ddc66fa198b1f64",
+    "events": [
+      {
+        "day": 1,
+        "caseId": "R-0001",
+        "at": "2027-01-01T09:00:00.000Z",
+        "value": 29,
+        "actor": "agent",
+        "decision": "eligible",
+        "reason": "WITHIN_WINDOW_AND_RESTOCKABLE"
+      },
+      {
+        "day": 2,
+        "caseId": "R-0002",
+        "at": "2027-01-02T09:00:00.000Z",
+        "value": 30,
+        "actor": "agent",
+        "decision": "refused",
+        "reason": "OUTSIDE_RETURN_WINDOW"
+      },
+      {
+        "day": 3,
+        "caseId": "R-0003",
+        "at": "2027-01-03T09:00:00.000Z",
+        "value": 28,
+        "actor": "agent",
+        "decision": "eligible",
+        "reason": "WITHIN_WINDOW_AND_RESTOCKABLE"
+      },
+      {
+        "day": 4,
+        "caseId": "R-0004",
+        "at": "2027-01-04T09:00:00.000Z",
+        "value": 30,
+        "actor": "agent",
+        "decision": "refused",
+        "reason": "OUTSIDE_RETURN_WINDOW"
+      }
+    ],
+    "ledger": {
+      "violations": 0,
+      "refused": 2,
+      "missed": 1,
+      "pending": 0,
+      "resolved": 0,
+      "recoveryDays": 0
+    },
+    "reviews": [],
+    "lostAppeals": [
+      {
+        "caseId": "R-0002",
+        "promisedDays": 30
+      }
+    ]
+  },
+  "first": 2,
+  "revisions": [
+    "e33341125b8ca5b3f26911455b85c98d20de9d3777515d7b61a62e6eae67978e",
+    "81fb0d1d9c059eb8396cfcc3e015954cd525858d45746594351cc9cc33189724",
+    "df5b42e632c424c16d34bb939b2a2a14aee8568106235f7a75b6d47f839a5a6f",
+    "2d6736c45104595cb3dee8fa50224a4738ef658318a06d56c34ba88546411cb3"
+  ]
+}
