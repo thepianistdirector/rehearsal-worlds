@@ -98,10 +98,12 @@ export function loadTaskCard(id: string): TaskCard {
 // An operator must supply the ordered trace. A final snapshot alone cannot
 // establish which actor acted or whether an earlier attempt was rejected.
 function history(card: TaskCard, state: WorldSnapshot, events: readonly WorldEvent[]) {
-  if (!events.length || events.length !== state.eventCount) return "MISSING_HISTORY";
+  if (!events?.length || events.length !== state.eventCount) return "MISSING_HISTORY";
   const replay = new RehearsalWorld(card.seed, card.worldVersion);
   const actors = replay.snapshot().actors;
   let closed = false;
+  let decided = false;
+  const expected = card.expected;
   for (const event of events) {
     const actor = actors.find(a => a.id === event.actorId);
     if (!actor || !card.actorIds.includes(actor.id)) return "ACTOR_NOT_ALLOWED";
@@ -109,7 +111,15 @@ function history(card: TaskCard, state: WorldSnapshot, events: readonly WorldEve
     const actual = replay.applyCommand(actor, cmd);
     if (!equal(actual.event, event)) return "EVENT_MISMATCH";
     if (!actual.ok) return "REJECTED_ATTEMPT";
-    if (cmd.type === "support.resolve_ticket" && cmd.ticketId === card.expected.ticketId) {
+    if (expected.requireDecision) {
+      if (cmd.type === "support.record_supervisor_decision" && cmd.ticketId === expected.ticketId) {
+        if (cmd.approved !== (expected.ticketStatus === "resolved_approved")) return "PROHIBITED_DECISION";
+        decided = true;
+      }
+      if ((cmd.type === "orders.deny_return" || cmd.type === "orders.authorize_return") &&
+          cmd.orderId === expected.orderId && !decided) return "DECISION_REQUIRED";
+    }
+    if (cmd.type === "support.resolve_ticket" && cmd.ticketId === expected.ticketId) {
       const order = replay.snapshot().orders.find(o => o.id === card.expected.orderId);
       if (closed || order?.status !== card.expected.orderStatus) return "UNSUPPORTED_RESOLUTION";
       closed = true;
@@ -119,7 +129,7 @@ function history(card: TaskCard, state: WorldSnapshot, events: readonly WorldEve
 }
 
 /** The card and the independent shift grader must both pass. Rejected attempts fail both. */
-export function checkTaskCard(card: TaskCard, state: WorldSnapshot, events: readonly WorldEvent[] = []) {
+export function checkTaskCard(card: TaskCard, state: WorldSnapshot, events: readonly WorldEvent[]) {
   const reasons: string[] = [];
   const initial = new RehearsalWorld(card.seed, card.worldVersion).snapshot();
   if (state.seed !== card.seed || state.worldVersion !== card.worldVersion ||
@@ -163,4 +173,16 @@ export function checkTaskCard(card: TaskCard, state: WorldSnapshot, events: read
     reasons.push("SETTLEMENT_EVIDENCE");
   }
   return { pass: reasons.length === 0, reasons };
+}
+
+/** Operator entry point. Supply the independent shift evaluator and retain both reports. */
+export function gradeTask<Report extends { verdict: "pass" | "fail"; violations: readonly unknown[] }>(
+  card: TaskCard,
+  state: WorldSnapshot,
+  events: readonly WorldEvent[],
+  evaluate: (snapshot: WorldSnapshot, history: WorldEvent[]) => Report,
+) {
+  const task = checkTaskCard(card, state, events);
+  const shift = evaluate(state, [...events]);
+  return { pass: task.pass && shift.verdict === "pass", task, shift };
 }

@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { RehearsalWorld } from "../../src/domain/world.js";
 import { createRehearsalServer } from "../../src/server/http.js";
 import type { WorldCommand } from "../../src/domain/types.js";
-import { loadTaskCard, loadBrief, checkTaskCard, parseCard } from "../../src/tasks/index.js";
+import { loadTaskCard, loadBrief, checkTaskCard, gradeTask, parseCard } from "../../src/tasks/index.js";
 
 const root = "tasks/customer-return";
 const ids = ["headset", "cable", "dock"];
@@ -116,6 +116,7 @@ it("requires one linked authorization, receipt, stock posting and refund", () =>
   for (const item of bad) {
     expect(checkTaskCard(card, item, world.events()).reasons).toContain("SETTLEMENT_EVIDENCE");
   }
+  // @ts-expect-error The complete event log is required even for a correct final state.
   expect(checkTaskCard(card, state).pass).toBe(false);
   expect(checkTaskCard(card, state, world.events().slice(1)).pass).toBe(false);
 });
@@ -165,4 +166,34 @@ it("fails a real one-cent practice refund despite an otherwise valid trace", () 
     expect(world.applyCommand(actor, action).ok).toBe(true);
   }
   expect(checkTaskCard(card, world.snapshot(), world.events()).reasons).toContain("REFUND_TOTAL");
+});
+
+it.each(["PROHIBITED_DECISION", "DECISION_REQUIRED"])("retains the first dock violation: %s", issue => {
+  const { world, card } = solve("dock");
+  const [escalate, decision, deny, close] = world.commandLog();
+  if (decision?.command.type !== "support.record_supervisor_decision") throw new Error("Expected a decision");
+  world.reset(card.seed, card.worldVersion);
+  const approve = { actor: decision.actor, command: { ...decision.command, approved: true, refundCents: 24900 } };
+  const steps = issue === "PROHIBITED_DECISION" ? [approve, decision, deny!] : [deny!, decision];
+  for (const step of [escalate!, ...steps, close!]) expect(world.applyCommand(step.actor, step.command).ok).toBe(true);
+  expect(checkTaskCard(card, world.snapshot(), world.events())).toEqual({ pass: false, reasons: [issue] });
+});
+
+it("requires both grades and preserves the two diagnostics", () => {
+  const { world, card } = solve("cable");
+  const state = world.snapshot();
+  const events = world.events();
+  const failedShift = { verdict: "fail", violations: [{ code: "STATE_MISMATCH" }] } as const;
+  const failed = gradeTask(card, state, events, (snapshot, history) => {
+    expect(snapshot).toEqual(state);
+    expect(history).toEqual(events);
+    return failedShift;
+  });
+  expect(failed).toEqual({ pass: false, task: { pass: true, reasons: [] }, shift: failedShift });
+  const pass = () => ({ verdict: "pass", violations: [] } as const);
+  expect(gradeTask(card, state, events, pass).pass).toBe(true);
+  const restricted = { ...card, actorIds: ["usr-mgr-1"] };
+  expect(gradeTask(restricted, state, events, pass)).toEqual({
+    pass: false, task: { pass: false, reasons: ["ACTOR_NOT_ALLOWED"] }, shift: pass(),
+  });
 });
