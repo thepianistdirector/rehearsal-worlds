@@ -16,10 +16,10 @@ Start in a clone of this repository with Node 22+, npm, Git and Bash. Inspect th
 ```bash
 set -eo pipefail
 lab=$(mktemp -d)
-history_ref=b06fc56c284338071415df399804d606209b44a2
-role_ref=3c35d5a67eaead7976a5fe1a156d6c1540f8df83
-report_ref=3a3c194c9ace840a44da83217fbf2a74b0bd48e7
-queue_ref=debc5fed242ffa8630668dbd56efd8d67cb9b221
+history_ref=8001dd6d3bdc96afe5632835ed5ea937976d97a2
+role_ref=191b71b8db38f8de2fa724813fe5c539d403cd3b
+report_ref=b6cc0050c0ed1b4049545110de0fd3e4d47a464f
+queue_ref=5567dccd4dccfaca8403d44a7edfa559d38bc8ce
 git fetch --no-tags https://github.com/thepianistdirector/rehearsal-worlds.git \
   "$history_ref" "$role_ref" "$report_ref" "$queue_ref"
 git archive "$history_ref" | tar -x -C "$lab"
@@ -60,4 +60,37 @@ node dist/capacity/cli.js --prioritize R-0007
 
 Open `review.html` locally. The agent resumed on day 3. The separate review honored R-0002 on day 4. The unchanged parent still shows 38 lost appeals in this 365-day practice fixture. Its branch shows 37. The last command runs a **different** 14-day fixture. Two promises are honored in either schedule, but prioritizing R-0007 displaces R-0003.
 
-These are small, deterministic exercises. The local model votes among five examples. The role boundary assumes a trusted operator and a separate file handoff. The 3,650-day option generates one request a day. A full multi-role organization, hosted isolation and validation against unseen scenarios remain [targets](../ROADMAP.md).
+These are small, deterministic exercises. The three nearest examples from a pool of five vote on the suggested action. The role boundary assumes a trusted operator and a separate file handoff. The 3,650-day option generates one request a day. A full multi-role organization, hosted isolation and validation against unseen scenarios remain [targets](../ROADMAP.md).
+
+## Check the example histories
+
+From the same temporary directory, verify that the two fixtures and the spring queue match the runner. Changing elapsed days and the old decision while keeping the same revision must stop the exchange. A completed but declined review must contribute zero recovery days.
+
+```bash
+node --input-type=module <<'JS'
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { brief, ledger, preview, fork } from "./dist/recourse/history.js"
+import { openCase } from "./dist/exchange/case.js"
+import { project } from "./dist/inspection/report.js"
+import { fromLedger, example } from "./dist/capacity/queue.js"
+const setup = { world: "returns", version: "practice-1", seed: "winter", days: 365 }
+const read = name => readFileSync(name, "utf8")
+const view = brief(setup)
+assert.equal(JSON.stringify(view, null, 2) + "\n", read("tests/exchange/example.json"))
+assert.equal(JSON.stringify(ledger({...setup, days: 4}), null, 2) + "\n", read("tests/inspection/ledger.json"))
+assert.deepEqual(fromLedger(ledger({...setup, seed: "spring", days: 14})), example())
+const changed = {...view, value: 31, before: {...view.before, decision: "refused"}}
+assert.throws(() => openCase(changed), /STALE_DECISION/)
+const year = ledger(setup)
+const corrected = project(year, JSON.parse(read("branch.json")))
+assert.deepEqual([year.after.ledger.missed, corrected.correction.missed], [38, 37])
+const day = year.after.events.find(e => e.value === 31).day
+const proposal = {...openCase(brief(setup, day)).suggest().proposal, action: "reopen"}
+const change = preview(setup, proposal, day)
+const branch = fork(setup, proposal, "supervisor", day)
+assert.equal(branch.ledger.recoveryDays, 0)
+assert.match(project(year, {change, branch, parent: year.after.ledger}).correction.result, /declined/)
+console.log("Checked the fixtures, the 38 to 37 correction and the declined review.")
+JS
+```
