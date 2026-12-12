@@ -98,20 +98,45 @@ The summary shows the first difference at step 2. Immediate closure leaves the t
 
 ## Grade a practice assignment
 
-This check requires a local build containing both [the shift evaluator](https://github.com/thepianistdirector/rehearsal-worlds/pull/28) and [practice cards](https://github.com/thepianistdirector/rehearsal-worlds/pull/30). Run it from the root of that combined build. Give the acting agent only the public brief. The operator keeps the card, event log and verdict.
+Try [the shift evaluator](https://github.com/thepianistdirector/rehearsal-worlds/pull/28) with [practice cards](https://github.com/thepianistdirector/rehearsal-worlds/pull/30). Review both drafts first. Run this Bash block from a clone with Node 22+, npm and Git. It builds two pinned revisions in a temporary directory. Give the acting agent only the public brief. The operator keeps the card, event log and verdict.
 
-```sh
+```bash
+(
+set -eo pipefail
+lab=$(mktemp -d)
+evaluator_ref=23c970265b3aa29d8ea77b797b981719e909e00b
+card_ref=699d2495184d252f036d7349e379b2edc0043f62
+git fetch --no-tags https://github.com/thepianistdirector/rehearsal-worlds.git "$evaluator_ref" "$card_ref"
+git archive "$evaluator_ref" | tar -x -C "$lab"
+git archive "$card_ref" src/tasks tasks tests/tasks | tar -x -C "$lab"
+cd "$lab"
+npm ci
+npm run typecheck
+npm test -- tests/evaluator tests/tasks
+npm run build
 node --input-type=module <<'JS'
 import assert from "node:assert/strict"
 import { evaluate } from "./dist/evaluator/index.js"
 import { referenceTrace } from "./dist/traces/returns.js"
 import { gradeTask, loadTaskCard } from "./dist/tasks/index.js"
-const card = loadTaskCard("dock")
-const world = referenceTrace("supervisor-denied", card.seed)
-const result = gradeTask(card, world.snapshot(), world.events(), evaluate)
-assert.equal(result.pass, true)
-console.log(result.shift.verdict, result.task.pass)
+for (const [id, trace] of [["headset", "valid"], ["cable", "denied"], ["dock", "supervisor-denied"]]) {
+  const card = loadTaskCard(id)
+  const world = referenceTrace(trace, card.seed)
+  const events = world.events()
+  const result = gradeTask(card, world.snapshot(), events, evaluate)
+  assert.equal(result.pass, true)
+  console.log(id, result.shift.verdict, result.task.pass)
+  if (id === "cable") {
+    events[0].timestampIso = "invalid"
+    const changed = gradeTask(card, world.snapshot(), events, evaluate)
+    assert.equal(changed.pass, false)
+    assert.equal(changed.shift.violations[0].code, "EVENT_MISMATCH")
+    assert.ok(changed.task.reasons.includes("EVENT_MISMATCH"))
+    console.log("Edited denial rejected by both graders")
+  }
+}
 JS
+)
 ```
 
-Expect `pass true`. Read both reports on failure. The shift checks the business records. The card checks the assigned actors, decision history and requested outcome. Approving a dock exception and then reversing that decision still violates the assignment when no transit incident was documented.
+Expect `pass true` for each intact trace. Both graders must reject the edited cable denial. Read both reports on failure. The shift checks the business records. The card checks the assigned actors, decision history and requested outcome. Approving a dock exception and then reversing that decision still violates the assignment when no transit incident was documented.

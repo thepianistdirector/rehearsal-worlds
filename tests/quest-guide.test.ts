@@ -15,6 +15,10 @@ it.each([
   ["obsolete row", "Unexpected guide row"],
   ["repeated row", "Duplicate guide row"],
   ["missing row", "Check brief link"],
+  ["misplaced row", "Unexpected guide row"],
+  ["bold duplicate", "Unexpected guide row"],
+  ["bold obsolete", "Unexpected guide row"],
+  ["unrecognized body row", "Unexpected guide row"],
   ["stale link", "Check brief link"],
 ] as const)("rejects %s without modifying the checkout", (mutation, error) => {
   const cwd = mkdtempSync(join(tmpdir(), "quest-guide-"));
@@ -32,7 +36,16 @@ it.each([
       case "reused task ID": plan.quests[1].tanduna_task_id = plan.quests[0].tanduna_task_id; break;
       case "obsolete row": guide += row.replace("RW-Q62", "RW-Q01") + "\n"; break;
       case "repeated row": guide += row + "\n"; break;
-      case "missing row": guide = guide.replace(row, ""); break;
+      case "missing row": guide = guide.replace(row + "\n", ""); break;
+      case "misplaced row": guide += "\n" + row + "\n"; break;
+      case "bold duplicate":
+      case "bold obsolete": {
+        const bold = row.replace(/^(\| )(.+?)( \|)/, "$1**$2**$3");
+        const extra = mutation === "bold obsolete" ? bold.replace("RW-Q62", "RW-Q01") : bold;
+        guide = guide.replace(row, row + "\n" + extra);
+        break;
+      }
+      case "unrecognized body row": guide += "Unlinked brief | None | Test | Exclusion\n"; break;
       case "stale link": guide = guide.replace(row, row.replace("tsk_", "tsk_old")); break;
     }
     mkdirSync(join(cwd, "docs"));
