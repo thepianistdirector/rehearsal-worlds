@@ -27,7 +27,9 @@ The example's day-30 purchase promise makes this suggestion wrong. Edit the acti
 node dist/exchange/cli.js http tests/exchange/example.json
 ```
 
-The command prints a loopback address with an ephemeral port. GET `/api/decision`, `/api/explanation` and `/api/advice` return the selected record, the rule change and the local suggestion. POST a proposal object to `/api/preview`. The server accepts local clients without a browser Origin header. It is read-only, intended for a trusted single-user machine. Other local processes can read the selected case. Stop with Ctrl+C.
+The command prints a loopback address with an ephemeral port. Open the address to review one suggestion. Choose **Reopen for review**. Check the preview and download the proposal. The browser receives the same limited view and cannot apply a change.
+
+GET `/api/decision`, `/api/explanation` and `/api/advice` return the selected record, the rule change and the local suggestion. POST a proposal object to `/api/preview`. The server accepts the exact loopback origin and local clients without an Origin header. It is read-only, intended for a trusted single-user machine. Other local processes can read the selected case. Stop with Ctrl+C.
 
 For an MCP stdio client, use `node` with absolute paths to `dist/exchange/cli.js`, the argument `mcp` and the selected decision JSON path, in that order. The protocol version is 2025-06-18. The callable module `openCase` from `dist/exchange/case.js` exposes the same four operations via `call(name, args)`.
 

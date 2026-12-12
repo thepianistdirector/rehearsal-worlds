@@ -40,3 +40,25 @@ it("requires initialization, offers four tools and returns the same suggestion a
     server.close();
   }
 });
+
+it("offers a same-origin role preview and keeps operator routes unavailable", async () => {
+  const server = api(openCase(sample));
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("No port");
+    const base = "http://127.0.0.1:" + address.port;
+    const page = await fetch(base);
+    expect(page.status).toBe(200);
+    expect(page.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+    expect(await page.text()).toContain("Download proposal");
+    const preview = (origin: string) => fetch(base + "/api/preview", {
+      method: "POST", headers: { origin }, body: JSON.stringify(openCase(sample).suggest().proposal),
+    });
+    expect((await preview(base + ".invalid")).status).toBe(403);
+    expect((await preview("null")).status).toBe(403);
+    expect(await (await preview(base)).json()).toMatchObject({ applied: false, caseId: sample.caseId });
+    expect((await fetch(base + "/api/accept", { method: "POST" })).status).toBe(404);
+    expect((await fetch(base + "/api/ledger")).status).toBe(404);
+  } finally { server.close(); }
+});

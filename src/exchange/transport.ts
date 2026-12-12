@@ -1,3 +1,4 @@
+import { page } from "./page.js";
 import { createServer } from "node:http";
 import type { openCase } from "./case.js";
 
@@ -15,8 +16,18 @@ export function api(session: Session) {
       res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
       res.end(JSON.stringify(body));
     };
-    if (req.headers.host !== "127.0.0.1:" + req.socket.localPort || req.headers.origin) {
+    const host = "127.0.0.1:" + req.socket.localPort;
+    const origin = req.headers.origin;
+    if (req.headers.host !== host || (origin !== undefined && origin !== "http://" + host)) {
       return send(403, { error: "LOCAL_ONLY" });
+    }
+    if (req.method === "GET" && req.url === "/") {
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; " +
+          "script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'",
+      });
+      return res.end(page);
     }
     const name = methods.get(req.method + " " + req.url);
     if (!name) return send(404, { error: "UNKNOWN_ROUTE" });
