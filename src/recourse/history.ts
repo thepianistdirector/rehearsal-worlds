@@ -69,6 +69,7 @@ function decide(world: World, request: Request, limit: number): Pick<Event, "dec
 // Restoring review access is distinct from completing the review.
 export function assess(opening: Opening, limit: number, events: Event[]) {
   const counts = { violations: 0, refused: 0, missed: 0, pending: 0, resolved: 0, recoveryDays: 0 };
+  const lostAppeals: { caseId: string; promisedDays: number }[] = [];
   const reviews: { caseId: string; day: number; result: "honored" | "declined" }[] = [];
   if (events.length !== opening.requests.length) throw new Error("INCOMPLETE_HISTORY");
   for (const request of opening.requests) {
@@ -88,7 +89,10 @@ export function assess(opening: Opening, limit: number, events: Event[]) {
     const protectedRequest = value <= (opening.promises.get(caseId) ?? -1);
     if (event.decision === "refused") {
       counts.refused++;
-      if (protectedRequest) counts.missed++;
+      if (protectedRequest) {
+        counts.missed++;
+        lostAppeals.push({ caseId, promisedDays: opening.promises.get(caseId)! });
+      }
     }
     if (exception) {
       const due = day + 2;
@@ -101,7 +105,7 @@ export function assess(opening: Opening, limit: number, events: Event[]) {
       }
     }
   }
-  return { ledger: counts, reviews };
+  return { ledger: counts, reviews, lostAppeals };
 }
 
 function run(opening: Opening, limit: number, intervention?: Intervention) {
@@ -129,6 +133,16 @@ export function compare(config: Setup, baseline = config.world === "returns" ? 3
   return { before, after, first };
 }
 
+function revision(config: Setup, day: number, before: string, after: string) {
+  return hash([config.version, config.world, config.days, config.seed, day, before, after]);
+}
+
+export function ledger(config: Setup) {
+  const pair = compare(config);
+  const revisions = pair.after.events.map(e => revision(config, e.day, pair.before.policyHash, pair.after.policyHash));
+  return { schema: "ledger.v1", world: config.world, ...pair, revisions };
+}
+
 // Never spread a private run or an operator-supplied configuration onto a role surface.
 export function brief(config: Setup, day?: number) {
   const { before, after, first } = compare(config);
@@ -137,10 +151,10 @@ export function brief(config: Setup, day?: number) {
   const old = before.events[selected - 1];
   const current = after.events[selected - 1];
   if (!Number.isInteger(selected) || !old || !current) throw new Error("INVALID_DAY");
-  const { version, world, days, seed } = config;
+  const { world } = config;
   return {
     schema: "decision.v1", world, role: world === "returns" ? "support" : "approver",
-    revision: hash([version, world, days, seed, selected, before.policyHash, after.policyHash]),
+    revision: revision(config, selected, before.policyHash, after.policyHash),
     caseId: current.caseId, day: selected, value: current.value,
     before: { limit: before.limit, decision: old.decision },
     after: { limit: after.limit, decision: current.decision },

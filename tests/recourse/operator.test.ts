@@ -29,3 +29,14 @@ it("detects forged decisions and binds a record even to short histories with ide
   expect(assess(start, 29, report.events).ledger.violations).toBe(1);
   expect(() => assess(start, 29, [])).toThrow("INCOMPLETE");
 });
+
+it("lets operators distinguish a changed decision from a lost appeal and draft a scoped correction", () => {
+  const args = ["--days", "6"];
+  const report = JSON.parse(operator(["ledger", ...args]));
+  const dayTwo = JSON.parse(operator(["brief", ...args]));
+  expect(report.after.lostAppeals).toEqual([{ caseId: "R-0002", promisedDays: 30 }]);
+  expect(report.revisions[1]).toBe(dayTwo.revision);
+  expect(report.revisions[3]).not.toBe(dayTwo.revision);
+  expect(report.before.lostAppeals).toEqual([]);
+  expect(dayTwo).not.toHaveProperty("lostAppeals");
+});

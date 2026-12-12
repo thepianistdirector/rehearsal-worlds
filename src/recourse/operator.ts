@@ -1,4 +1,4 @@
-import { brief, compare, fork, preview, verify, type Setup } from "./history.js";
+import { brief, compare, fork, ledger, preview, verify, type Setup } from "./history.js";
 
 export function operator(argv: string[], input = ""): string {
   const [command = "compare", ...args] = argv;
@@ -29,9 +29,9 @@ export function operator(argv: string[], input = ""): string {
     if (!verify(config, branch, proposal, selected)) throw new Error("REPLAY_FAILED");
     return json({ change, parent: compare(config).after.ledger, branch });
   }
-  if (command !== "compare" && command !== "ledger") throw new Error("UNKNOWN_COMMAND");
+  if (command === "ledger") return json(ledger(config));
+  if (command !== "compare") throw new Error("UNKNOWN_COMMAND");
   const { first, before, after } = compare(config);
-  if (command === "ledger") return json({ schema: "ledger.v1", world, first, before, after });
   const item = brief(config, selected);
   const { violations, refused, missed, pending } = after.ledger;
   const receipt = world === "returns" ? "elapsed days" : "invoice cents";
