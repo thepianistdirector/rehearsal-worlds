@@ -140,3 +140,74 @@ if (errors.length > 0) {
 const quests = JSON.parse(readFileSync(questsPath, "utf8")).quests;
 const gfiCount = quests.filter((q) => q.good_first_issue).length;
 console.log(`OK: validated ${requiredFiles.length} required files and ${quests.length} quests (${gfiCount} good first issues).`);
+
+// Validate the current guide separately from the founding issue catalog.
+const plan = JSON.parse(readFileSync("tanduna/quarter-1.json", "utf8"));
+const guide = readFileSync("docs/quests.md", "utf8");
+const active = new Map();
+const taskIds = new Set();
+function register(id, quest) {
+  if (active.has(id)) throw new Error(`Duplicate active ID: ${id}`);
+  const task = quest.tanduna_task_id;
+  if (!/^tsk_[a-z0-9]+$/.test(task)) throw new Error(`Missing or invalid task ID for ${id}`);
+  if (taskIds.has(task)) throw new Error(`Duplicate task ID: ${task}`);
+  taskIds.add(task);
+  active.set(id, quest);
+}
+for (const q of plan.quests) register(q.id, q);
+for (const [id, q] of Object.entries(plan.open_from_earlier_plans)) register(id, q);
+
+const rows = new Map();
+// Inspect every body row, including rows whose link has extra Markdown formatting.
+const lines = guide.split(/\r?\n/);
+const heading = "| Brief | Requires | First failing case and proof | Leave out |";
+let tables = 0;
+for (let i = 0; i < lines.length; i++) {
+  if (lines[i] !== heading) {
+    if (/^\s*\|\s*\[RW-Q/.test(lines[i])) throw new Error(`Unexpected guide row: ${lines[i]}`);
+    continue;
+  }
+  tables++;
+  if (lines[++i] !== "| --- | --- | --- | --- |") throw new Error("Invalid brief table header");
+  while (lines[++i]?.trim()) {
+    const line = lines[i];
+    const id = line.match(/^\| \[(RW-Q\d+)\]\(/)?.[1];
+    const cells = line.split("|");
+    if (!active.has(id) || cells.length !== 6 || cells[5] || cells.slice(1, 5).some(cell => !cell.trim())) {
+      throw new Error(`Unexpected guide row: ${line}`);
+    }
+    if (rows.has(id)) throw new Error(`Duplicate guide row: ${id}`);
+    rows.set(id, line);
+  }
+}
+if (tables !== 6) throw new Error(`Expected six brief tables, found ${tables}`);
+const seen = new Set();
+const visiting = new Set();
+function checkBrief(id) {
+  if (visiting.has(id)) throw new Error(`Circular prerequisite at ${id}`);
+  if (seen.has(id)) return;
+  const q = active.get(id);
+  if (!q) throw new Error(`Missing active prerequisite ${id}`);
+  visiting.add(id);
+  // Dependencies on the older publication are absent from its short summary.
+  const earlier = { "RW-Q26": ["RW-Q09"], "RW-Q27": ["RW-Q09", "RW-Q15"] };
+  const deps = q.depends_on ? [...q.depends_on, ...q.builds_on_published] : earlier[id] ?? [];
+  const link = `[${id}](https://tanduna.com/projects/rehearsal-worlds/quests/${q.tanduna_task_id})`;
+  const row = rows.get(id);
+  const expected = deps.map(key => key.slice(4)).join(", ") || "None";
+  if (!row?.startsWith(`| ${link} `) || row.split("|")[2]?.trim() !== expected) {
+    throw new Error(`Check brief link and prerequisites for ${id} (expected ${expected})`);
+  }
+  deps.forEach(checkBrief);
+  visiting.delete(id);
+  seen.add(id);
+}
+for (const id of active.keys()) checkBrief(id);
+const roadmap = JSON.parse(readFileSync("tanduna/roadmap.json", "utf8"));
+const prose = readFileSync("ROADMAP.md", "utf8");
+for (const item of [...roadmap.horizons, ...roadmap.quarters]) {
+  for (const text of [item.label, item.theme ?? roadmap.vision, item.summary, ...item.goals]) {
+    if (!prose.includes(text)) throw new Error(`Roadmap text missing for ${item.label}: ${text}`);
+  }
+}
+console.log(`OK: ${seen.size} active briefs, their prerequisites and roadmap text.`);

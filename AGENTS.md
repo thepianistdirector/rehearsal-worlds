@@ -26,7 +26,8 @@ Project-specific instructions for coding agents and maintainers working in `thep
 ## Repository Map
 
 - [ROADMAP.md](ROADMAP.md) — 12-month world-changing vision, what must be true, and full Q1–Q4 quarterly roadmap (`M0`, `W1`–`W6`).
-- [tanduna/quests.json](tanduna/quests.json) — 12 contributor-ready quests in Tanduna format laddering across Q1–Q4 (validated by `scripts/validate-quests.mjs`).
+- [docs/quests.md](docs/quests.md) — Active quest links, dependencies and review examples.
+- [tanduna/quests.json](tanduna/quests.json) — 12 historical quests in Tanduna format laddering across Q1–Q4 (validated by `scripts/validate-quests.mjs`).
 - [PROGRESS.md](PROGRESS.md) — Factual status of what is built, merged, and ready to pick up.
 - [BLOCKERS.md](BLOCKERS.md) — Decisions or actions that only the repository owner can unblock.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution workflow for humans and coding agents via Tanduna or GitHub PRs.

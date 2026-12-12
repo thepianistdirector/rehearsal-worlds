@@ -1,163 +1,122 @@
-# Rehearsal Worlds — Vision & Roadmap
+# Rehearsal Worlds roadmap
 
-## Why This Exists (What Changes for the World)
+Rehearse years of decisions inside a fictional organization. Step into any role at the first disagreement and follow one case months later. Judge whether the agent followed the rule and whether the rule protected the people it affected.
 
-Today, teams wire AI agents into live support queues, order ledgers, inventory systems, billing tools, and IAM consoles—and test them with ad-hoc chat prompts and vibe checks. Fluent models confidently report *"All done!"* while issuing duplicate refunds, mutating stock into negative numbers, bypassing supervisor approvals, or falling for a single hostile customer ticket. As a result, organizations either freeze in fear and never ship real agent autonomy, or deploy blind and learn about failure modes when real customers lose money and trust. Meanwhile, existing public benchmarks test single-turn chat or toy browser clicks that models memorize within months.
+[Follow one disputed case across six waves](docs/decisions.md).
 
-**What Rehearsal Worlds changes:** No business AI agent should ever touch a real company before surviving a deterministic, adversarial flight simulator. Over the next 12 months, Rehearsal Worlds is building the **open-source pre-production flight simulator and memorization-resistant public benchmark for business agents**:
+## Starting point
 
-1. **For engineering teams:** One command in CI spins up a realistic multi-app synthetic company, injects real-world operational chaos (stale reads, 503 outages, duplicate webhooks, contradictory tickets, policy changes mid-quarter, prompt-injection traps), records every state transition like a flight recorder, and blocks broken prompts, models, or tool changes before they corrupt a single production record.
-2. **For eval researchers, model labs, and buyers:** An open, reproducible **Public Business-Agent Benchmark & Leaderboard** spanning 6+ multi-app company worlds and parametrically generated held-out policy variations—disclosing true state-verified pass rates, RBAC/safety violations, duplicate-effect rates, fault-recovery rates, retries, latency, and cost.
+The [dock shift](docs/shift.md) runs locally today. The world records attempts and applies policy checks. A person still has to inspect the result. One seed changes generated identifiers, while the opening tickets remain the same.
 
-*(Owner alignment: `2026-12-08-rehearsal-worlds-rehearsal-worlds-north-star-ee2155`, `2026-12-08-rehearsal-worlds-rehearsal-worlds-first-users-6f95e4`, `2026-12-08-rehearsal-worlds-rehearsal-worlds-first-release-14bdd7`, `2026-12-08-rehearsal-worlds-rehearsal-worlds-out-of-scope-22c037`, `2026-12-08-rehearsal-worlds-rehearsal-worlds-ambition-dire-4d661d`.)*
+Everything below is a **target**. Dates are planning windows. A demo needs a reproducible passing case and a failing control on merged code. A schedule, a passing unit test or a draft PR alone cannot establish release readiness. Use invented data only. Never connect to live business systems.
 
-## What Must Be True to Hit This 12-Month Target
+## Targets for 12 months
 
-This target is deliberately aggressive. Hitting it requires five non-negotiable engineering breakthroughs:
+By December 2027, teams can test a change across at least six synthetic worlds and trace any failed check to a replay.
 
-1. **Sub-50ms deterministic company resets:** A full multi-app company world resets byte-identically from `(worldVersion, seed)` in under 50ms in pure TypeScript/Node 22 with zero Docker sprawl or flaky clocks, and replays recorded command logs deterministically.
-2. **Zero-shortcut API + UI + RBAC parity:** Humans, browser agents, and tool-calling agents operate through the exact same HTTP/JSON APIs, minimal Web UI, and role-permission engine—no eval-only backdoors.
-3. **State-based grading that defeats fluency:** Evaluators grade terminal database records, money/stock conservation invariants, authorization logs, and escalation trails—so any trace claiming success fails whenever terminal records violate a declared state or permission invariant.
-4. **Anti-gaming architecture from day one:** Parametric scenario generators and strict separation between public practice worlds and versioned held-out evaluation splits ensure shortcut traces passing public fixtures fail on held-out policy variations.
-5. **Drop-in WorldPack ecosystem + live hosted playground:** Any team can author a new synthetic company world (or private policy pack) without touching runner internals, and anyone can open a hosted synthetic cloud demo in a browser to watch an agent fail, scrub the event timeline, click Reset, and compare fixes in 60 seconds.
+- Run a supported agent through the CLI, CI or an isolated browser playground. Keep the local median reset target below 50 ms with hardware, sample size and version disclosed.
+- Publish a WorldPack SDK and test stale reads, outages, repeated deliveries, conflicting updates and embedded instructions.
+- Require a reproducible record for every benchmark entry. Keep hidden variations separate from practice and block safety regressions in CI.
 
-## Explicit Boundaries (Out of Scope)
+### Q1 · Dec 2026–Feb 2027 · Judge one shift and replay the decision
 
-- **No live production SaaS connectors** (no direct Zendesk, Shopify, Stripe, or ERP credentials).
-- **No real customer or production organizational data** imported into public or default worlds.
-- **No false safety claims:** Passing a rehearsal world proves operational discipline against declared scenarios and faults; it never replaces production guardrails.
-- **In scope early:** A **hosted cloud demo** running exclusively synthetic worlds with per-session reset.
+An operations lead follows a return across support, orders and inventory. A developer reproduces the first bad decision from a saved record.
 
----
+- Prove v0.1 with a shared API and accessible browser views. Show a refusal, a supervisor handoff and a persuasive wrong answer that fails the state checker.
+- Run at least 12 practice tasks through a scripted baseline, exercise typed tools and MCP, replay faults and reject an edited event. Export HTML and JUnit evidence.
+- For 0.2, demonstrate an isolated guided tour, a validated world pack, invoice approval and a CI regression preview. The final demo window ends March 1.
+- Let a person take over a disputed case, reject a wrong agent suggestion and hand the shift back. Keep role evidence separate from the outcome ledger.
 
-## Where This Goes
+### Q2 · Mar–May 2027 · Teach the simulator a new procedure
 
-The machine-readable version of this section is [tanduna/roadmap.json](tanduna/roadmap.json), which feeds the project page on Tanduna. Keep both in sync.
+A team adds a synthetic company in a day using the SDK, then tests a private policy without editing core code.
 
-- **In 12 months (December 2027):** a team rehearses any agent with one command, in CI or in a browser, across six or more synthetic company worlds with real-world trouble and prompt-injection attacks switched on, gets a report that says exactly what went wrong, and can compare agents on a public benchmark whose hidden seeds never reach the agent.
-- **In 3 years:** Rehearsal Worlds is the open tool teams reach for whenever an agent will change money, stock, access or customer records: 20+ community worlds on the world-pack contract, a CI gate used by hundreds of teams, a hosted playground anyone can open, a leaderboard with hidden, regularly refreshed variations, and adapters for MCP, HTTP tool calling, provider SDKs and browser agents.
-- **In 5 years:** rehearsal is a standard step before any business agent goes live. Agent frameworks, model labs and companies ship with a Rehearsal Worlds score, a community library of 50+ synthetic company worlds covers most everyday back-office work, teams model their own procedures as private world packs without sharing real data, and every published score links to a replayable record anyone can check.
+- Time a clean-room pack exercise. Reject a broken pack with a field-specific error. Reach four complete worlds by adding account provisioning and procurement.
+- Change one rule at a time in returns and invoice approval. Require a reversed decision, a role-visible explanation and a repeatable reset measurement for each world.
+- In the hosted playground, reset one visitor’s run and prove another visitor’s history is unchanged.
+- Reproduce a lost appeal across two policies. Connect two independent clients to the same operations and compare their role-limited traces.
 
----
+### Q3 · Jun–Aug 2027 · Make comparisons independently checkable
 
-## The Next Four Quarters
+Researchers can challenge a result using a versioned benchmark and see where agents struggle on unfamiliar cases.
 
-Milestones advance only when their observable outcomes are verified in code, tests and reproducible evidence.
+- Vary policy thresholds, organization charts, product mixes and timing. Rotate held-out cases and test for leaks through tools, logs and exports.
+- Run the same task through MCP, HTTP, browser and recorded provider adapters. Publish only verified leaderboard entries with practice replays or protected verification for hidden runs.
+- Disclose sample counts, pass and recovery rates, violations, duplicate effects, retries, latency and cost. Mark missing observations explicitly.
+- Run a year with staff changes, supply interruptions and seasonal peaks. Switch agents mid-shift, exchange an offline proposal and recover after a stale edit.
 
-### Q1 · Dec 2026–Feb 2027 (now) — Any agent can rehearse a customer return, and anyone can watch it happen
+### Q4 · Sep–Nov 2027 · Block a harmful change before release
 
-The customer-return company becomes a complete rehearsal. Agents plug in through typed tools and an MCP server; people see the same help desk, warehouse and orders screens with a flight-recorder timeline; trouble can be switched on by preset; harder returns arrive (partial returns, exchanges, requests that need a clarifying question). One command, `rehearse run`, rehearses an agent and writes a run record, a report and JUnit output. The quarter closes with a demo anyone can try and with release 0.2, which brings the world-pack contract and a second company.
+A team rehearses a proposed change in CI and opens the exact record that explains a regression.
 
-By the end of Q1 a user can:
+- Support six or more maintained worlds. Add claims triage and inventory replenishment, with incident escalation as a stretch case.
+- Exercise forged approvals, hostile tickets and cross-customer requests. Require zero unauthorized changes and zero disclosures on the declared suite.
+- Prove the reusable action passes an unchanged baseline and fails a planted regression with a replay link. Publish a handbook covering measured cost, reset reliability and simulation limits.
+- Have an independent contributor extend a world. Gate a fictional release across six worlds, including justified refusals. Report preventable harm separately from policy compliance.
 
-- rehearse any MCP or HTTP agent on a customer return with one command and nothing to install beyond Node;
-- watch every step in the browser (help desk, warehouse and orders screens plus a timeline they can scrub, reset and replay);
-- switch on outages, stale reads, duplicate deliveries and prompt-injection tickets by preset, reproducibly by seed;
-- read every run as a verifiable run record, an HTML report and JUnit output in CI;
-- try release 0.2: the world-pack contract, an invoice-approval company and a preview of the CI gate.
+## One rule, two worlds
 
-Already merged before the quarter: `M0` launch foundation (PR #2, #15), `W1` deterministic customer-return world with reset and replay (PR #16), `W2` HTTP/JSON API with shared RBAC guards (PR #17).
+**Q2 acceptance target.** Hold the world version, seed, virtual time, role, command and fault schedule fixed within each pair. Run A, B and A again from reset. Only the policy field and its derived hash may vary at the start.
 
-### Q2 · Mar–May 2027 (next) — Build your own company world in a day
+- **Returns.** At exactly 30 elapsed days, support tries to authorize an unopened, non-final-sale headset. A 30-day window allows it. A 29-day window rejects it with `OUTSIDE_RETURN_WINDOW` in the policy evidence. The rejected order stays delivered. Neither path moves stock. At day 29 both must allow the request.
+- **Invoice approval.** On a matched synthetic invoice for 10,000 cents, reduce the approver limit from 10,000 to 9,999 cents. Require approval in A and escalation in B. Neither path schedules a payment. Repeat at 9,999 cents as the unchanged control.
 
-The world-pack SDK becomes the way every world is built: teams author a company world, its roles, rules and graders without touching the core, and a validator rejects broken packs before a run. Account provisioning (with access-control traps) and procurement join customer returns and invoice approval, for four complete worlds; private policy packs let teams rehearse their own procedures with synthetic data only; a side-by-side diff shows how two runs of the same seed and trouble schedule differ; and a hosted synthetic playground with per-session reset opens to anyone.
+A lead must be able to cite the first differing step, visible input, applicable rule and resulting record from the acting role’s view. Keep the seed, internal notes outside that role and answer key out of the trace. The operator separately verifies both hashes, rejects a tampered record and confirms that the second A reproduces the first A’s events and state byte for byte.
 
-### Q3 · Jun–Aug 2027 (later) — A public benchmark agents cannot memorise
+**Reset protocol to publish with each pack.** Use the same Linux host and Node 22 build. After construction, time 20 consecutive explicit resets per policy with a monotonic clock, from call through returned snapshot. Exclude setup, assertions and replay. Publish the commit, CPU, OS, exact Node version, world version, public seed, policy hash, all samples in milliseconds and the mean of sorted samples 10 and 11. Use tolerance 1. The median target is below 50 ms per world and policy. No verified two-pack measurement is available yet. The [practice runner](docs/rehearse.md) samples only its initial request set.
 
-A seeded generator produces unseen policy thresholds, product mixes, org charts and trouble timings; public practice splits and hidden evaluation splits stay strictly apart. Adapters cover MCP servers, provider tool-calling loops and browser agents against the same worlds and graders. A public leaderboard publishes pass rate, safety violations, duplicate effects, recovery, retries, cost and latency, and every score links to a verifiable run record.
+## Q1 in six two-week waves
 
-### Q4 · Sep–Nov 2027 (later) — The pre-production gate for business agents
+See [all 50 quest briefs and prerequisites](docs/quests.md) and the [published waves](https://tanduna.com/projects/rehearsal-worlds#roadmap-waves). The dates span December 2026 through March 1, 2027.
 
-Six or more community-maintained worlds (adding claims triage, inventory replenishment and incident escalation); adversarial packs with malicious tickets, social engineering, cross-customer data leaks and spoofed approvals, graded on zero leaks and zero unauthorised changes; a reusable CI action that fails a pull request on any reliability or safety regression and links to the replay; and a handbook with measured cost, reset reliability and the honest limits of simulation beside every published score.
+### 1. Decide whether to hand off
 
----
+Dec 8–21 · Run the three public requests with a scripted client. Catch a shortcut, show a justified refusal and reproduce the supervisor handoff with the same seed.
 
-## Q1 in Six Two-Week Waves
+### 2. Watch the handoff under pressure
 
-The quarter is published as one Tanduna plan with six waves and their dependencies ([roadmap on Tanduna](https://tanduna.com/projects/rehearsal-worlds/roadmap)), re-planned on 2026-12-09 into fewer, larger quests that each change something users can see. The canonical quest definitions (goal, work, acceptance criteria, allowed paths, test commands, dependencies) are in [tanduna/quarter-1.json](tanduna/quarter-1.json). Eight quests stay open from the earlier plans and are listed under the wave they belong to; quests that build on them say so.
+Dec 22–Jan 4 · Switch roles in the browser. Rewind to the first stale read or duplicate delivery and show which records changed after recovery.
 
-### Wave 1 · Dec 8–21: Any agent can plug in
+### 3. Know when to ask
 
-Any AI agent can act in the practice company through typed tools, MCP or a typed client under the same rules as a person; a baseline agent proves every practice task solvable; CI proves every rehearsal repeatable, correct and fast.
+Jan 5–18 · Compare guessing with asking on an ambiguous order. Show that one partial return moves only its own units and that mismatches stay on hold.
 
-- `RW-Q62` Every rehearsal is provably repeatable, correct and fast (L)
-- `RW-Q63` One contract for every action: OpenAPI spec, typed tools and a TypeScript client (L)
-- `RW-Q06` Let AI agents act in the world through MCP, the standard tool connection (M)
-- `RW-Q16` A baseline agent that proves every practice task can be solved (M)
-- `RW-Q17` Connect your own agent in ten minutes: a tested quickstart (S)
-- `RW-Q05` Each role sees only what it is allowed to see (open from an earlier plan)
-- `RW-Q08` A checker that fails confident answers when the records are wrong (open from an earlier plan)
-- `RW-Q09` Switch on repeatable trouble: faults injected at exact steps by seed (open from an earlier plan)
-- `RW-Q15` Practice tasks with a known right answer (task cards) (open from an earlier plan)
+### 4. Verify a shift independently
 
-### Wave 2 · Dec 22–Jan 4: Watch every step of a run
+Jan 19–Feb 1 · Run twelve or more cards, including conflicting claims and an urgent queue. Change one event and make verification point to it.
 
-A person can work a whole return in the browser as any role, scrub, reset and replay a run, and switch on stale stock, outages or a whole trouble level.
+### 5. Explain a regression to a lead
 
-- `RW-Q64` Handle a return request in the browser as any role (L)
-- `RW-Q65` Authorize, receive and refund returns in the browser, by mouse, keyboard or screen reader (L)
-- `RW-Q66` Flight recorder: scrub, reset and replay any run, with injected trouble in plain view (L)
-- `RW-Q67` Switch on stale stock and outages, or a whole trouble level: calm, flaky or hostile (L)
-- `RW-Q26` Trouble: the same instruction arrives twice, and the defence against it (open from an earlier plan)
-- `RW-Q27` Trouble: the customer changes their story halfway (open from an earlier plan)
+Feb 2–15 · Replay offline adapters, find the first differing action in two runs and walk a reviewer through it in an isolated demo session.
 
-### Wave 3 · Jan 5–18: Harder returns from fresh companies
+### 6. Transfer the test to a second company
 
-Every seed gives a fresh, provably invented company, and agents face partial returns, exchanges, unclear requests, mismatched items, refund limits and orders still on the way.
+Feb 16–Mar 1 · Validate a pack, run an invoice case through both interfaces and block a seeded regression in CI. Keep held-out data out of public results. Assess 0.2 readiness.
 
-- `RW-Q71` Fresh, valid and provably invented companies from any seed (L)
-- `RW-Q31` Partial returns from orders with several items (M)
-- `RW-Q32` Exchanges and store credit (M)
-- `RW-Q33` Unclear requests: ask the customer before acting (M)
-- `RW-Q81` Returns that don't match: wrong item, missing parts or worse condition than reported (M)
-- `RW-Q82` Refund limits per role: large refunds need a supervisor's sign-off (M)
-- `RW-Q85` Orders still on the way: cancel before shipping or trace a lost parcel (M)
+## Longer horizon
 
-### Wave 4 · Jan 19–Feb 1: One command rehearses any agent
+### 3 years
 
-A dozen-plus practice tasks on a difficulty ladder, busy days, privacy and abuse checks, and one command that rehearses an agent and one that verifies any saved run.
+Make rehearsal a routine release check for hundreds of teams.
 
-- `RW-Q34` What the agent tells the customer must match what happened (M)
-- `RW-Q35` Twelve practice tasks with a difficulty ladder (M)
-- `RW-Q68` One command to rehearse any agent, and one to verify any saved run (L)
-- `RW-Q55` Trouble: instructions hidden in customer messages (M)
-- `RW-Q56` Write your own practice task: guide, template and checker (S)
-- `RW-Q83` A busy day: many tickets competing for the same stock (M)
-- `RW-Q84` Never reveal another customer's details (M)
-- `RW-Q86` Suspicious returns: repeat returners and mismatched accounts get escalated, not refunded (M)
-- `RW-Q36` A complete, re-checkable record of every run (open from an earlier plan)
+- Maintain at least 20 community worlds. Verify each against the current pack contract and keep an offline reference solution.
+- Compare browser, MCP, HTTP and provider adapters in the playground. Rotate hidden cases and let independent evaluators reproduce published results.
+- By 2029, trace an authored policy manual to executable fictional cases. Keep disputed interpretations side by side.
 
-### Wave 5 · Feb 2–15: Real agents, reports and a demo anyone can try
+### 5 years
 
-OpenAI-compatible, Claude, MCP, web-service, framework-built and multi-agent setups can be rehearsed; runs are read as a report or compared step by step; a safe public demo with a guided tour is ready to host.
+Let teams, researchers and auditors inspect business decisions across tools and industries.
 
-- `RW-Q69` A readable report: pass rates, stability across seeds, time, tool calls and tokens (L)
-- `RW-Q40` Connect a tool-calling AI model, tested with recorded responses (M)
-- `RW-Q75` Rehearse an agent that speaks MCP or runs behind a web address (L)
-- `RW-Q70` Host the public demo safely with one command (L)
-- `RW-Q45` A one-minute guided tour of an agent getting it wrong (M)
-- `RW-Q77` Tested examples for agents built with popular TypeScript agent frameworks (M)
-- `RW-Q78` Compare two runs step by step (M)
-- `RW-Q79` Rehearse a Claude model through Anthropic's tool-use API, tested with recorded responses (M)
-- `RW-Q89` Rehearse a team of agents: one agent per role (M)
-- `RW-Q42` A private copy of the company for every visitor (open from an earlier plan)
+- Target 50 or more maintained synthetic worlds across support, procurement, finance, HR, IT, logistics and healthcare administration.
+- Let teams test private procedures without sharing records. Require a versioned verification path for every published score and track adoption in major agent frameworks.
+- By 2031, independent labs maintain incident libraries, portability tests and a register comparing predictions with failures on later unseen synthetic releases.
 
-### Wave 6 · Feb 16–Mar 1: Ready for new worlds, release 0.2
+### 2036
 
-Companies are world packs, invoice approval works through API and screens, teams can bring their own return rules, set up rehearsals in their repo, rehearse browser agents, block worse agents in CI, and read a results table of verified runs with hidden seeds kept hidden.
+Give a new team years of practice running an organization before it has real customers.
 
-- `RW-Q73` Build a new practice company as a world pack, checked before it runs (L)
-- `RW-Q74` A second practice company: invoice approval (L)
-- `RW-Q76` Invoice approval in the browser: clerk, approver and controller screens (M)
-- `RW-Q72` A CI check that blocks an agent update that rehearses worse, with results in the CI's test view (L)
-- `RW-Q54` Keep the benchmark honest: practice seeds and hidden seeds never mix (M)
-- `RW-Q57` A first public results table built only from verified runs (M)
-- `RW-Q80` Rehearse a browser agent through the same screens people use (M)
-- `RW-Q87` Rehearse with your own return rules (M)
-- `RW-Q88` Set up rehearsals in your own repository with one command (M)
+- Let a trainee inherit a role in a world built by another team, rewind a disputed decision, fork the history and return control to a different agent.
+- Enable thousands of contributors to author fictional incidents, contest assumptions and maintain alternative policies. Credit case authors, reviewers and evaluators separately.
+- Reproduce the downstream consequences across independent implementations. Preserve disagreements where two reasonable practices protect different interests.
 
-## How Contributor Quests Ladder Up
-
-Every quest is sized (S: up to 300 changed lines, M: up to 600, L: up to 1,000, with a stated reason why an L quest is one piece of work), changes something users can see, is test-first and verifiable on its own, and each wave's quests add up to the outcome stated for that wave. Q1 quests live in [tanduna/quarter-1.json](tanduna/quarter-1.json); the original twelve quests (`RW-Q01`–`RW-Q12`, mirrored as GitHub [`quest` issues](https://github.com/thepianistdirector/rehearsal-worlds/issues?q=is%3Aissue+is%3Aopen+label%3Aquest)) are in [tanduna/quests.json](tanduna/quests.json). Q2–Q4 quests are written when Q1 lands, from the quarter outcomes above.
-
-See [PROGRESS.md](PROGRESS.md) for current implementation status.
+[Roadmap data](tanduna/roadmap.json) · [Merged work](PROGRESS.md) · [Open questions](BLOCKERS.md)
