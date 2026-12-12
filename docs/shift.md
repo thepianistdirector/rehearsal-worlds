@@ -78,3 +78,16 @@ Here the two actions are sequential. Look for a rejected authorization followed 
 | POST | `/api/orders/:id/{authorize-return,deny-return,refund}`, `/api/inventory/receive-return` | Synthetic records only |
 
 See the [parser and status mapping](../src/server/http.ts) and [workflow tests](../tests/domain/world-workflows.test.ts). A malformed request may be rejected before it reaches the command log. The log records domain attempts, including denials. Keep replay bundles on the operator side.
+
+## Operator review draft
+
+[PR #28](https://github.com/thepianistdirector/rehearsal-worlds/pull/28) extends the handoff example to a final decision. On the PR branch `feat/return-evaluator`, run the following in a fresh checkout. These commands require that branch until it merges.
+
+```sh
+npm ci
+npm run build
+node dist/evaluator/cli.js review dock-shift
+node dist/evaluator/cli.js compare dock-shift
+```
+
+The summary shows the first difference at step 2. Immediate closure leaves the ticket approved with a delivered order and no decision. Escalation leads to a supervisor refusal and matching denied records. Both runs leave six sellable docks, zero quarantined and no ledger entries. The JSON includes the full event sequence, violation codes and replay checks. This example compares two fixed scripts. It cannot load arbitrary agent logs.

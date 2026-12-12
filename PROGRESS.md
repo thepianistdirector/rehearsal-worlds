@@ -8,6 +8,17 @@ At `85ab63c6`, the TypeScript customer-return world and HTTP API are merged. All
 
 [Tanduna](https://tanduna.com/projects/rehearsal-worlds) listed 50 active quests, zero claimed or completed, and 50 cancelled or replaced. The six [demo windows](docs/quests.md) combine 42 re-planned quests with eight carried forward across 11 active wave records. The older 52-quest story describes the previous publication. Of 11 available claim buttons, nine had no documented prerequisites. Cross-publication references add 21 requirements across 14 briefs. Read both sets before starting. No open GitHub PR appeared at the audit baseline.
 
+## Draft work · December 12, 2026
+
+Check these pull requests before claiming overlapping work. Each targets the same main baseline. Submission does not change the published quest status.
+
+| Review | What to inspect |
+| --- | --- |
+| [#28 · RW-Q08](https://github.com/thepianistdirector/rehearsal-worlds/pull/28) | Compare a premature close with a supervisor refusal at step 2. |
+| [#29 · RW-Q05](https://github.com/thepianistdirector/rehearsal-worlds/pull/29) | Check the customer view and require an operator token for history. |
+| [#30 · RW-Q15](https://github.com/thepianistdirector/rehearsal-worlds/pull/30) | Replay three public briefs with separate state checks. |
+| [#31 · RW-Q62](https://github.com/thepianistdirector/rehearsal-worlds/pull/31) | Inspect fixture drift, policy boundaries and conservation across seeded attempts. |
+
 ## Merged Milestones / PRs
 
 - Founding commits (`c59fdd2`..`efd4adf`): Vision document, concept art, initial wave/task contracts, and `rehearsal-worlds-validation` skill.

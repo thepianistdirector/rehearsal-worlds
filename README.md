@@ -33,9 +33,11 @@ One TypeScript scenario, three tickets, a local HTTP API, role checks on command
 
 The API uses simulated actor IDs. Keep the operator token out of the agent's context. On the original API, reads expose the full fixture. The browser console, automatic grading of a whole shift, fault presets and public benchmark are [roadmap targets](ROADMAP.md). A rehearsal cannot establish real-world safety.
 
+**Want to see a completed comparison?** [The evaluator draft](https://github.com/thepianistdirector/rehearsal-worlds/pull/28) includes a one-screen review. See [how to run the draft](docs/shift.md#operator-review-draft).
+
 ## Your first contribution
 
-Try [RW-Q15](https://tanduna.com/projects/rehearsal-worlds/quests/tsk_233cd51507f7741920fe547f13f72a70). Write a test that fails if a task gives the agent the expected answer. Then separate the public request from the private checks for all three tickets. Check the live claim and [contribution rules](CONTRIBUTING.md) first.
+Try [RW-Q71](https://tanduna.com/projects/rehearsal-worlds/quests/tsk_15dace6c3af9cdabcab261dcdfa89293). Start with a test that generates the same fictional queue twice and compares every field. Reject an order that points to a missing customer. Keep the original three requests as the default. Check the live claim and [contribution rules](CONTRIBUTING.md) first.
 
 [Quest guide](docs/quests.md) · [Tanduna](https://tanduna.com/projects/rehearsal-worlds) · [Progress](PROGRESS.md) · [Machine-readable roadmap](tanduna/roadmap.json) · [GNU AGPL-3.0](LICENSE)
 
