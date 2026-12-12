@@ -29,6 +29,18 @@ export function declaration(body) {
   return { model: models[0], effort: efforts[0] };
 }
 
+// The notification may be the last surviving copy of an erased objection.
+export function removedReceipt(event, owner, comments) {
+  if (!event || event.comment?.user?.id !== owner.id) return false;
+  const markedOrUnknown = body => !text(body) || body.trimStart().startsWith(marker);
+  if (event.action === "created" && comments && event.comment.body?.trimStart().startsWith(marker)) {
+    return !comments.some(c => c.id === event.comment.id && c.body === event.comment.body);
+  }
+  if (event.action === "deleted") return markedOrUnknown(event.comment.body);
+  return event.action === "edited" &&
+    (markedOrUnknown(event.changes?.body?.from) || markedOrUnknown(event.comment.body));
+}
+
 export function ownerComments(comments, owner) {
   const records = [];
   for (const c of comments) {
@@ -79,7 +91,8 @@ function verifiedPair(pair, step, pin, context, sources, findings) {
 
 async function verifiedCorrection(record, context, findings, get) {
   if (!Array.isArray(record.fixes) || !findings.size || !text(record.checks) ||
-      !Number.isSafeInteger(record.check_run_id) || record.check_run_id <= 0) return false;
+      !Number.isSafeInteger(record.check_run_id) || record.check_run_id <= 0 ||
+      record.check_run_id !== context.validatedRunId) return false;
   for (const fix of record.fixes) {
     if (!findings.delete(fix?.id) ||
         ![fix.finding, fix.correction, fix.test, fix.before, fix.after].every(text) ||

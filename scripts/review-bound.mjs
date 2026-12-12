@@ -64,14 +64,7 @@ function planFor(context, items) {
   return { plan, current };
 }
 
-function grouped(items, current, plan) {
-  const fixes = current.filter(x => x.kind === "BUILDER_FIXED");
-  requireThat(fixes.length === 1, "Need one correction record");
-  const fix = fixes[0];
-  requireThat(Array.isArray(fix.roundIds) && fix.roundIds.length === 3 &&
-    new Set(fix.roundIds).size === 3, "Need exactly three review rounds");
-  requireThat(items.filter(x => x.kind === "round").length === 3, "Unexpected review rounds");
-  const rounds = fix.roundIds.map(id => items.find(x => x.id === id));
+function checkRounds(plan, rounds) {
   const findings = new Set();
   const proofs = new Set();
   for (const [index, r] of rounds.entries()) {
@@ -88,6 +81,33 @@ function grouped(items, current, plan) {
     r.findings.forEach(f => findings.add(f));
     proofs.add(r.evidence);
   }
+  requireThat(proofs.size === rounds.length, "Reused round evidence");
+  return { findings, proofs };
+}
+
+// A verified prefix permits planning the next round only. It cannot satisfy
+// reviewLineage or decide, even if someone supplies two premature votes.
+export function pendingRounds(context, comments) {
+  const items = read(context, comments);
+  const { plan, current } = planFor(context, items);
+  if (plan.mode !== "grouped") return;
+  const rounds = items.filter(x => x.kind === "round");
+  if (rounds.length >= 3) return;
+  requireThat(!items.some(x => x.kind === "BUILDER_FIXED") &&
+    current.every(x => x.kind === "author" || x.kind === "round"), "Unexpected evidence before final round");
+  checkRounds(plan, rounds);
+  return rounds.map(r => r.head);
+}
+
+function grouped(items, current, plan) {
+  const fixes = current.filter(x => x.kind === "BUILDER_FIXED");
+  requireThat(fixes.length === 1, "Need one correction record");
+  const fix = fixes[0];
+  requireThat(Array.isArray(fix.roundIds) && fix.roundIds.length === 3 &&
+    new Set(fix.roundIds).size === 3, "Need exactly three review rounds");
+  requireThat(items.filter(x => x.kind === "round").length === 3, "Unexpected review rounds");
+  const rounds = fix.roundIds.map(id => items.find(x => x.id === id));
+  const { findings, proofs } = checkRounds(plan, rounds);
   const heads = rounds.map(r => r.head);
   requireThat(heads[2] !== plan.head && rounds[2].findings.length > 0 &&
     typeof fix.correction === "string" && fix.correction.trim() &&
@@ -116,7 +136,8 @@ export function preflight(context, comments) {
   try {
     requireThat(context.deployed === true, "No verified live consumer");
     const items = read(context, comments);
-    planFor(context, items);
+    const { plan } = planFor(context, items);
+    if (plan.mode === "grouped") requireThat(pendingRounds(context, comments) !== undefined, "Grouped rounds exhausted");
     requireThat(!items.some(x => x.kind === "round" && x.round >= 3), "Final round already recorded");
     return { ok: true };
   } catch (error) { return { ok: false, reason: error.message }; }
