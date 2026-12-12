@@ -16,6 +16,8 @@ const rows: Row[] = [
   [30, "opened_good", threshold + 1, false, "eligible", normal],
   [29, "opened_cosmetic_damage", threshold - 1, false, "eligible", normal],
   [29, "opened_cosmetic_damage", threshold, false, "requires_supervisor", review],
+  // Anchor the documented inclusive boundary independently of the production constant.
+  [30, "opened_cosmetic_damage", 10_000, false, "requires_supervisor", review],
   [30, "opened_cosmetic_damage", threshold + 1, false, "requires_supervisor", review],
   [31, "opened_cosmetic_damage", threshold, false, "ineligible", ["OUTSIDE_RETURN_WINDOW"]],
   [30, "defective", threshold, false, "eligible", ["DEFECTIVE_ITEM_ELIGIBLE"]],

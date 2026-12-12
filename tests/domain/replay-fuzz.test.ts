@@ -99,8 +99,10 @@ type Mutator = (snapshot: WorldSnapshot) => void;
 function check(seed: string, commands: RecordedCommand[], mutate?: Mutator) {
   const world = new RehearsalWorld(seed);
   const start = world.snapshot();
+  const attempts: WorldEvent[] = [];
   for (const { actor, command } of commands) {
     const { event } = world.applyCommand(actor, command);
+    attempts.push(structuredClone(event));
     const state = world.snapshot();
     mutate?.(state);
     const failure = violation(start, state, event);
@@ -108,8 +110,10 @@ function check(seed: string, commands: RecordedCommand[], mutate?: Mutator) {
   }
   const bundle = world.replayBundle();
   if (!equal(world.commandLog(), commands) || !equal(bundle.commands, commands)) return "command log";
-  const end = JSON.stringify(world.snapshot());
-  const events = JSON.stringify(world.events());
+  const final = world.snapshot();
+  if (final.eventCount !== attempts.length || !equal(world.events(), attempts)) return "event log";
+  const end = JSON.stringify(final);
+  const events = JSON.stringify(attempts);
   for (let pass = 0; pass < 2; pass++) {
     if (JSON.stringify(world.replay(bundle)) !== end) return "state replay";
     if (JSON.stringify(world.events()) !== events) return "event replay";
@@ -172,3 +176,23 @@ it.each([["ORD-1002", "SKU-CABLE-FINAL"], ["ORD-1003", "SKU-DOCK-03"]])(
     expect(violation(start, world.snapshot(), { ...event, status: "applied" })).toBe("eligibility");
   },
 );
+
+it("detects a missing rejected event even when every replay omits it", () => {
+  const seed = "omitted-rejection";
+  const actor = new RehearsalWorld(seed).snapshot().actors.find(a => a.role === "support_agent")!;
+  const commands: RecordedCommand[] = [
+    { actor, command: { type: "support.add_note", ticketId: "TKT-1003", body: "Scuffed", internal: true } },
+    { actor, command: { type: "orders.authorize_return", orderId: "ORD-1003",
+      sku: "SKU-DOCK-03", condition: "unopened" } },
+  ];
+  expect(check(seed, commands)).toBeUndefined();
+  const read = RehearsalWorld.prototype.events;
+  const omitted = vi.spyOn(RehearsalWorld.prototype, "events").mockImplementation(function(this: RehearsalWorld) {
+    const events = read.call(this);
+    expect(events.at(-1)?.status).toBe("rejected");
+    return events.slice(0, -1);
+  });
+  try {
+    expect(check(seed, commands)).toBe("event log");
+  } finally { omitted.mockRestore(); }
+});
