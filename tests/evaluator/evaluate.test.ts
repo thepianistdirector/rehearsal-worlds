@@ -195,3 +195,17 @@ it("attributes a denial to the order even when the payload names an unrelated cl
     { code: "INCOMPLETE", record: "TKT-1003", event: result.event },
   ]);
 });
+
+it("reports a corrupted denial time without using it as the policy clock", () => {
+  const world = referenceTrace("denied");
+  const state = world.snapshot();
+  const events = world.events();
+  expect(evaluate(state, events)).toEqual({ verdict: "pass", violations: [] });
+  const denial = events[0]!;
+  expect(denial.commandType).toBe("orders.deny_return");
+  denial.timestampIso = "invalid";
+  expect(evaluate(state, events)).toEqual({
+    verdict: "fail",
+    violations: [{ code: "EVENT_MISMATCH", record: String(denial.seq), event: denial }],
+  });
+});

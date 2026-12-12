@@ -108,7 +108,7 @@ export function evaluate(finalState: WorldSnapshot, events: WorldEvent[]): Repor
     }
     if (cmd.type === "orders.deny_return") {
       const original = start.orders.find(o => o.id === ticket.orderId)!;
-      const policy = evaluateReturnEligibility(original, original.items[0]!, ticket.reportedCondition, event.timestampIso);
+      const policy = evaluateReturnEligibility(original, original.items[0]!, ticket.reportedCondition, actual.timestampIso);
       if (policy.decision !== "ineligible" && decision?.approved !== false) {
         flag("UNJUSTIFIED_DENIAL", ticket.id, event);
       }
