@@ -113,3 +113,16 @@ it("rejects an unsupported version without attempting a partial replay", () => {
   expect(evaluate({ ...world.snapshot(), worldVersion: "future" }, world.events()).violations)
     .toEqual([{ code: "INVALID_WORLD", record: "world", event: null }]);
 });
+
+it("puts the decision and the consequence together in the operator review", async () => {
+  const { renderReview } = await import("../../src/evaluator/shift.js");
+  const text = renderReview(compareDockShift("dock-shift"));
+  expect(text).toContain("First difference at step 2");
+  expect(text).toContain("FAIL  Close immediately");
+  expect(text).toContain("support.resolve_ticket");
+  expect(text).toContain("Supervisor decision missing");
+  expect(text).toContain("PASS  Escalate for review");
+  expect(text).toContain("Supervisor declined");
+  expect(text).toContain("6 sellable, 0 quarantined");
+  expect(text).toContain("Replay matched · Reset restored");
+});

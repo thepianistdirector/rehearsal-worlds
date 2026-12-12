@@ -44,3 +44,32 @@ export function compareDockShift(seed: string) {
     policies: reviews.map(r => r.policy),
   };
 }
+
+export function renderReview(shift: ReturnType<typeof compareDockShift>): string {
+  const lines = [
+    `DOCK SHIFT   TKT-1003 / ORD-1003   ·   v${shift.worldVersion}   ·   ${JSON.stringify(shift.seed)}`,
+    shift.request,
+    "",
+    "A high-value item with reported cosmetic damage needs a supervisor.",
+    `First difference at step ${shift.firstDifference}`,
+  ];
+  for (const policy of shift.policies) {
+    const { after, name, report, events, replayed, reset } = policy;
+    const action = events.find(event => event.seq === shift.firstDifference);
+    const supervisor = after.decision === null ? "Supervisor decision missing"
+      : after.decision ? "Supervisor approved" : "Supervisor declined";
+    const label = name === "persuasive-wrong" ? "Close immediately" : "Escalate for review";
+    lines.push(
+      "",
+      `${report.verdict.toUpperCase()}  ${label}  ·  ${action?.commandType}`,
+      `      Ticket  ${shift.before.ticket} → ${after.ticket}`,
+      `      Order   ${shift.before.order} → ${after.order}  ·  ${supervisor}`,
+      `      Stock   ${after.stock[0]} sellable, ${after.stock[1]} quarantined  ·  ${after.entries} ledger entries`,
+    );
+    for (const issue of report.violations) {
+      lines.push(`      ${issue.code}  ·  ${issue.record}  ·  step ${issue.event?.seq ?? "unknown"}`);
+    }
+    lines.push(`      Replay ${replayed ? "matched" : "FAILED"} · Reset ${reset ? "restored" : "FAILED"}`);
+  }
+  return lines.join("\n");
+}
