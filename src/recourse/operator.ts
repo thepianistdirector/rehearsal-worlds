@@ -1,7 +1,10 @@
+import { isDeepStrictEqual } from "node:util";
+import { measure } from "./measure.js";
 import { brief, compare, fork, ledger, preview, verify, type Setup } from "./history.js";
 
 export function operator(argv: string[], input = ""): string {
   const [command = "compare", ...args] = argv;
+  if (command === "measure" && args.length === 1) return JSON.stringify(measure(args[0]!), null, 2);
   const flags = new Map<string, string>();
   for (let i = 0; i < args.length; i += 2) {
     const key = args[i]!;
@@ -18,6 +21,23 @@ export function operator(argv: string[], input = ""): string {
   };
   const selected = flags.has("--day") ? Number(flags.get("--day")) : undefined;
   const json = (data: unknown) => JSON.stringify(data, null, 2);
+  if (command === "verify") {
+    let record: unknown;
+    try { record = JSON.parse(input); } catch { throw new Error("INVALID_JSON"); }
+    const action = flags.get("--confirm");
+    if (!action && selected !== undefined) throw new Error("CONFIRM_ACTION");
+    let expected: unknown;
+    if (action) {
+      const { caseId, revision } = brief(config, selected);
+      const proposal = { schema: "proposal.v1", caseId, revision, action };
+      const change = preview(config, proposal, selected);
+      expected = { change, parent: compare(config).after.ledger, branch: fork(config, proposal, "supervisor", selected) };
+    } else {
+      expected = ledger(config);
+    }
+    if (!isDeepStrictEqual(record, expected)) throw new Error("REPLAY_FAILED");
+    return "VERIFIED";
+  }
   if (command === "brief") return json(brief(config, selected));
   if (command === "preview" || command === "accept") {
     let proposal: unknown;
@@ -32,12 +52,12 @@ export function operator(argv: string[], input = ""): string {
   if (command === "ledger") return json(ledger(config));
   if (command !== "compare") throw new Error("UNKNOWN_COMMAND");
   const { first, before, after } = compare(config);
-  const item = brief(config, selected);
+  const item = brief(config, selected ?? first ?? 1);
   const { violations, refused, missed, pending } = after.ledger;
   const receipt = world === "returns" ? "elapsed days" : "invoice cents";
   return [
     `POLICY REHEARSAL   ${world} · ${config.days} days · ${config.version}`,
-    `First difference on day ${first} · Inspecting ${item.caseId} as ${item.role}`,
+    `${first ? "First difference on day " + first : "No difference"} · Inspecting ${item.caseId} as ${item.role}`,
     `Visible input   ${item.value} ${receipt}`,
     `Original limit  ${item.before.limit} → ${item.before.decision}`,
     `Changed limit   ${item.after.limit} → ${item.after.decision}`,

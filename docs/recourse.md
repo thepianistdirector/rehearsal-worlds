@@ -35,6 +35,20 @@ Look for R-0002, promised 30 days. The supervisor reopens this single refusal. T
 
 Run `node dist/recourse/cli.js ledger` for the original and changed operator records. Keep them private. In a trusted local program, import `reset`, `play`, `compare`, `brief`, `preview`, `fork` and `verify` from `dist/recourse/history.js`. Supply an explicit world, version `practice-1`, seed and days. The default CLI uses returns, winter and 365 days. `verify` recreates an entire changed record or a branch given its proposal. Digests detect drift and are not signatures.
 
+## Check a saved record
+
+Reconstruct the full original ledger and the expected branch from trusted arguments. Use the directory from the takeover example. A mismatch exits with an error. Matching data proves reproducibility only. It cannot prove who accepted a proposal.
+
+```sh
+node dist/recourse/cli.js ledger > "$dir/ledger.json"
+node dist/recourse/cli.js verify < "$dir/ledger.json"
+node dist/recourse/cli.js verify --day 2 --confirm reopen < "$dir/branch.json"
+```
+
+For a private reset sample on Linux with Node 22, build from a clean checkout and run
+`node dist/recourse/cli.js measure "$(git rev-parse HEAD)" > "$dir/reset.json"`.
+The command records the supplied commit, host details, runtime, seed and policy hashes. It checks an A/B/A replay and takes 20 monotonic samples per rule for the same 365-day initial request set. Policy is applied after reset. The median averages sorted samples 10 and 11. Replay, assertions and the full customer-return server are outside the timed interval. No timing or machine data enters a practice record.
+
 ## Limits
 
 This exercise models the eligibility decision and the appeal queue, separate from the existing three-ticket server. Requests are independent except for the scheduled review. Only one intervention is supported per branch. The reference agent is deterministic. Running local code with access to the repository or operator files is outside the role boundary. No hidden benchmark cases or real records are included. Test with `npm test -- tests/recourse`.

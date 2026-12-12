@@ -147,7 +147,7 @@ export function ledger(config: Setup) {
 export function brief(config: Setup, day?: number) {
   const { before, after, first } = compare(config);
   const selected = day ?? first;
-  if (!selected) throw new Error("NO_DIVERGENCE");
+  if (selected === null) throw new Error("NO_DIVERGENCE");
   const old = before.events[selected - 1];
   const current = after.events[selected - 1];
   if (!Number.isInteger(selected) || !old || !current) throw new Error("INVALID_DAY");
