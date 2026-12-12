@@ -1,0 +1,17 @@
+{
+  "schema": "decision.v1",
+  "world": "returns",
+  "role": "support",
+  "revision": "6453afbb5ac2fb803f3f65e052a1cb1dca49943b7a9caff88ede2326ebbfbabd",
+  "caseId": "R-0002",
+  "day": 2,
+  "value": 30,
+  "before": {
+    "limit": 30,
+    "decision": "eligible"
+  },
+  "after": {
+    "limit": 29,
+    "decision": "refused"
+  }
+}
