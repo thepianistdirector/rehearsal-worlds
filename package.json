@@ -7,7 +7,7 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "validate:quests": "node scripts/validate-quests.mjs",
-    "golden:update": "vite-node tests/golden/update.ts",
+    "golden:update": "tsc -p tests/golden/tsconfig.json && node dist/golden/tests/golden/update.js",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/cli.js",
@@ -19,7 +19,6 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "typescript": "^5.7.2",
-    "vite-node": "3.2.4",
     "vitest": "^3.0.4"
   }
 }
