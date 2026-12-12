@@ -12,6 +12,16 @@ npm ci && npx playwright install --with-deps chromium && npm run build && npm ru
 
 **Review hold on RW-Q26.** The published unkeyed case expects two records. The current [domain guard](../src/domain/world.ts) rejects a second effect with `DUPLICATE_REFUND`. Preserve the guard. Seek a reviewed clarification to test two delivery attempts and one effect, with duplicate records confined to a deliberately corrupted evaluator fixture. Leave the published check open until resolved.
 
+## Evidence for the two-world milestone
+
+The [Q2 comparison](../ROADMAP.md#one-rule-two-worlds) combines the following evidence. These are milestone checks only. Published dependencies and scope stay intact.
+
+| Milestone | Existing quests | Evidence still needed |
+| --- | --- | --- |
+| Q1 · Explain the return | RW-Q05, RW-Q08, RW-Q78, RW-Q87 | Isolate the window change and identify the first differing decision using only support-visible records. |
+| Q1 · Prepare the second world | RW-Q73, RW-Q74, RW-Q76 | Show the matched invoice, role limit and resulting decision through the approver view. |
+| Q2 · Reproduce across worlds | RW-Q62, RW-Q68, RW-Q87, RW-Q74 | Pair the replays with per-policy reset samples. Changing the invoice limit independently still needs proof. RW-Q87 covers returns only. |
+
 ## 1. Decide whether to hand off
 
 Dec 8–21 · Run the three public requests with a scripted client. Catch a shortcut, show a justified refusal and reproduce the supervisor handoff with the same seed.

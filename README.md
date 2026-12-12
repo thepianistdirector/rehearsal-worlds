@@ -1,8 +1,10 @@
 # Rehearsal Worlds
 
-**Would you let an agent close this ticket?** A customer says the dock arrived with a small scuff. The agent says it can approve the return. The order is still marked `delivered`. Who needs to act next?
+**Could an agent follow every rule and still hurt a customer?** Shorten a return window by one day. Someone who bought under the old terms could lose the right to appeal. Rehearsal Worlds lets teams practice decisions in a fictional company before real customers are involved.
 
-An operations lead can review that decision in a fictional help desk, order book and warehouse. A developer can put two policies through the same shift, replay their commands and check the records at the first disagreement. Everything stays in memory.
+[Our goal for 2036](ROADMAP.md) is to rehearse years of decisions, take over a role at the first disagreement and see what happens months later. **Start today** with a scuffed dock, an agent ready to authorize it and a supervisor who has yet to decide.
+
+An operations lead can review that decision in a fictional help desk, order book and warehouse. A developer can replay two scripted responses and inspect the first disagreement. Changing a business rule while holding the response fixed is the [next comparison](ROADMAP.md#one-rule-two-worlds). Everything stays in memory.
 
 ## Try the shift
 
@@ -25,7 +27,7 @@ curl -i http://127.0.0.1:3000/api/orders/ORD-1003/authorize-return \
   -d '{"sku":"SKU-DOCK-03","condition":"unopened"}'
 ```
 
-Expect **422** and **`SUPERVISOR_REQUIRED`**. Calling the dock unopened cannot erase the original damage report. The attempt is recorded. No return was authorized. [Try the escalation and replay both policies](docs/shift.md). Stop the server with Ctrl+C.
+Expect **422** and **`SUPERVISOR_REQUIRED`**. Calling the dock unopened cannot erase the original damage report. The attempt is recorded. No return was authorized. [Try the escalation and replay both responses](docs/shift.md). Stop the server with Ctrl+C.
 
 ## What works today
 
