@@ -20,7 +20,7 @@ The [Q2 comparison](../ROADMAP.md#one-rule-two-worlds) combines the following ev
 | --- | --- | --- |
 | Q1 · Explain the return | RW-Q05, RW-Q08, RW-Q78, RW-Q87 | Isolate the window change and identify the first differing decision using only support-visible records. |
 | Q1 · Prepare the second world | RW-Q73, RW-Q74, RW-Q76 | Show the matched invoice, role limit and resulting decision through the approver view. |
-| Q2 · Reproduce across worlds | RW-Q62, RW-Q68, RW-Q87, RW-Q74 | Pair the replays with per-policy reset samples. Changing the invoice limit independently still needs proof. RW-Q87 covers returns only. |
+| Q2 · Reproduce across worlds | RW-Q62, RW-Q68, RW-Q87, RW-Q74 | Pair the replays with per-policy reset samples. The [draft exercise](rehearse.md) isolates the threshold. The full invoice pack still needs proof. RW-Q87 covers returns only. |
 
 ## 1. Decide whether to hand off
 

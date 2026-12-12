@@ -63,7 +63,7 @@ A team rehearses a proposed change in CI and opens the exact record that explain
 
 A lead must be able to cite the first differing step, visible input, applicable rule and resulting record from the acting role’s view. Keep the seed, internal notes outside that role and answer key out of the trace. The operator separately verifies both hashes, rejects a tampered record and confirms that the second A reproduces the first A’s events and state byte for byte.
 
-**Reset protocol to publish with each pack.** Use the same Linux host and Node 22 build. After construction, time 20 consecutive explicit resets per policy with a monotonic clock, from call through returned snapshot. Exclude setup, assertions and replay. Publish the commit, CPU, OS, exact Node version, world version, public seed, policy hash, all samples in milliseconds and the mean of sorted samples 10 and 11. Use tolerance 1. The median target is below 50 ms per world and policy. No two-world measurement is available yet.
+**Reset protocol to publish with each pack.** Use the same Linux host and Node 22 build. After construction, time 20 consecutive explicit resets per policy with a monotonic clock, from call through returned snapshot. Exclude setup, assertions and replay. Publish the commit, CPU, OS, exact Node version, world version, public seed, policy hash, all samples in milliseconds and the mean of sorted samples 10 and 11. Use tolerance 1. The median target is below 50 ms per world and policy. No verified two-pack measurement is available yet. The [practice runner](docs/rehearse.md) samples only its initial request set.
 
 ## Q1 in six two-week waves
 

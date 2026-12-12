@@ -18,6 +18,12 @@ Check these pull requests before claiming overlapping work. Each targets the sam
 | [#29 · RW-Q05](https://github.com/thepianistdirector/rehearsal-worlds/pull/29) | Check the customer view and require an operator token for history. |
 | [#30 · RW-Q15](https://github.com/thepianistdirector/rehearsal-worlds/pull/30) | Replay three public briefs with separate state checks. |
 | [#31 · RW-Q62](https://github.com/thepianistdirector/rehearsal-worlds/pull/31) | Inspect fixture drift, policy boundaries and conservation across seeded attempts. |
+| [#32 · History](https://github.com/thepianistdirector/rehearsal-worlds/pull/32) | Replay matched thresholds, check the original promise and take over one decision. |
+| [#33 · Exchange](https://github.com/thepianistdirector/rehearsal-worlds/pull/33) | Correct local advice through a scoped browser view or an offline proposal. |
+| [#34 · Report](https://github.com/thepianistdirector/rehearsal-worlds/pull/34) | Trace a lost appeal to its recovery in a private report. |
+| [#35 · Capacity](https://github.com/thepianistdirector/rehearsal-worlds/pull/35) | Find the displaced request behind identical recovery counts. |
+
+[Run the four experiments together](docs/rehearse.md). They explore the product direction outside any claim. The published pack, policy loader, full-world adapters and review requirements remain open.
 
 ## Merged Milestones / PRs
 

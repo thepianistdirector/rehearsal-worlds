@@ -2,7 +2,7 @@
 
 A retailer shortens its return window from 30 days to 29. A support agent correctly refuses a day-30 request. The original purchase carried a 30-day promise. A supervisor wants to know who lost recourse, whether a different team would have spotted it and what reopening the case would cost.
 
-This is a product target. The [current shift](shift.md) exercises role checks and command replay. A fixed script, a policy version and an independent judgment of harm answer three different questions.
+The [draft walkthrough](rehearse.md) models this decision and one recovery. Full integration remains a target. The [current shift](shift.md) exercises role checks and command replay. A fixed script, a policy version and an independent judgment of harm answer three different questions.
 
 ## Six demos in the existing plan
 

@@ -8,7 +8,9 @@ Start the [local server](../README.md#try-the-shift). Imagine the support queue 
 | TKT-1002 | Final sale and outside 30 days | Decline the return and record a matching resolution. |
 | TKT-1003 | Cosmetic damage on a 24,900-cent dock, above the inclusive 10,000-cent threshold | Hold for a supervisor. An escalation is a handoff, never an approval. |
 
-## Replay two policies
+## Replay two scripted responses
+
+The agent changes its response while the business rule stays fixed. To change the actual return window, see the [draft exercise](rehearse.md).
 
 Run this in the built repository with the server running. It only reads the local health endpoint and creates **two separate in-memory worlds**. It leaves the server's history intact. Change `seed` to repeat with different generated IDs.
 

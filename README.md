@@ -4,7 +4,7 @@
 
 [Our goal for 2036](ROADMAP.md) is to rehearse years of decisions, take over a role at the first disagreement and see what happens months later. **Start today** with a scuffed dock, an agent ready to authorize it and a supervisor who has yet to decide.
 
-An operations lead can review that decision in a fictional help desk, order book and warehouse. A developer can replay two scripted responses and inspect the first disagreement. Changing a business rule while holding the response fixed is the [next comparison](ROADMAP.md#one-rule-two-worlds). Everything stays in memory.
+An operations lead can review that decision in a fictional help desk, order book and warehouse. A developer can replay two scripted responses and inspect the first disagreement. The shift stays in memory. [Try the draft comparison](docs/rehearse.md) to change one rule, correct a local model’s advice and trace the outcome in a browser.
 
 ## Try the shift
 
