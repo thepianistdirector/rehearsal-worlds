@@ -15,7 +15,7 @@ function requireThat(condition, reason) {
 
 function identity(actor) {
   const group = family(actor?.model);
-  requireThat(group && actor.model !== "gemini-4-neon-medium" &&
+  requireThat(group && ["claude-opus-5-5", "gemini-4-neon", "gpt-6.3-astra"].includes(actor.model) &&
     ["high", "xhigh"].includes(actor.effort), "Model or effort unsupported");
   return group;
 }
@@ -27,13 +27,17 @@ function read(context, comments) {
   const items = [];
   for (const comment of comments) {
     if (comment.user?.type !== "User" || comment.user.id !== context.ownerId ||
-        !comment.body?.replaceAll("\r\n", "\n").startsWith(marker)) continue;
+        !comment.body?.trimStart().startsWith(marker.trim())) continue;
+    requireThat(comment.body.replaceAll("\r\n", "\n").startsWith(marker), "Malformed owner marker");
     let value;
     try { value = JSON.parse(comment.body.replaceAll("\r\n", "\n").slice(marker.length)); }
     catch { throw new Error("Malformed owner receipt"); }
     requireThat(value && typeof value === "object" && Number.isSafeInteger(comment.id), "Invalid receipt");
-    if (value.repository !== context.repository || value.pr !== context.pr ||
-        value.base !== context.base || value.authorId !== context.authorId) continue;
+    requireThat(sha(value.head), "Missing review revision");
+    if (value.head !== context.head && (value.base !== context.base || value.authorId !== context.authorId ||
+        value.repository !== context.repository || value.pr !== context.pr)) continue;
+    requireThat(value.repository === context.repository && value.pr === context.pr &&
+      value.base === context.base && value.authorId === context.authorId, "Conflicting receipt scope");
     items.push({ ...value, id: comment.id });
   }
   return items;
@@ -46,6 +50,9 @@ function planFor(context, items) {
   const plan = plans[0];
   requireThat(["standard", "grouped"].includes(plan.mode) && Array.isArray(plan.reviewers) &&
     plan.reviewers.length === 2, "Invalid review plan");
+  requireThat(same(plan.author, context.author) && digest(context.body) && sha(context.target) &&
+    current.every(x => x.pr_body_sha256 === context.body && x.target_sha === context.target),
+    "Stale declaration, description or target");
   const author = identity(plan.author);
   requireThat(new Set([author, ...plan.reviewers.map(identity)]).size === 3, "Families must be independent");
   if (author === "openai") {
@@ -74,7 +81,7 @@ function grouped(items, current, plan) {
       r.technical.model === "claude-opus-5-5" &&
       ["APPROVE", "CHANGES", "NEEDS_EVIDENCE"].includes(r.technical.verdict), "Invalid technical verdict");
     requireThat(identity(r.supplementary) === "openai" && r.supplementary.model === "gpt-6.3-astra" &&
-      ["CLEAR", "FINDINGS", "UNVERIFIED"].includes(r.supplementary.verdict), "Invalid supplementary outcome");
+      ["CLEAR", "FINDINGS"].includes(r.supplementary.verdict), "Invalid supplementary outcome");
     requireThat(Array.isArray(r.findings) && r.findings.every(f => typeof f === "string" && f.trim()) &&
       (r.findings.length || (r.technical.verdict === "APPROVE" && r.supplementary.verdict === "CLEAR")),
       "Missing findings");
@@ -123,9 +130,12 @@ export function decide(context, comments) {
     if (heads.length) requireThat(heads.every((h, i) => context.lineage?.[i] === h), "Unverified review lineage");
     // Builder evidence and a supplementary outcome never count as independent approvals.
     const votes = current.filter(x => x.kind === "review");
-    requireThat(votes.length === 2 && votes[0].id !== votes[1].id &&
-      votes[0].evidence !== votes[1].evidence && votes.every(v => v.verdict === "APPROVE" && digest(v.evidence)) &&
-      plan.reviewers.every(r => votes.some(v => same(r, v.reviewer))), "Need two current independent approvals");
+    requireThat(votes.length <= 2 && votes.every(v => v.verdict === "APPROVE" && digest(v.evidence) &&
+      (v.findings === undefined || (Array.isArray(v.findings) && !v.findings.length)) &&
+      plan.reviewers.some(r => same(r, v.reviewer))), "Conflicting or invalid votes");
+    requireThat(votes.length === 2, "Need two current independent approvals");
+    requireThat(votes[0].id !== votes[1].id && votes[0].evidence !== votes[1].evidence &&
+      plan.reviewers.every(r => votes.some(v => same(r, v.reviewer))), "Duplicate approval");
     return { ok: true, route: heads.length ? "BUILDER_FIXED" : "standard" };
   } catch (error) { return { ok: false, reason: error.message }; }
 }

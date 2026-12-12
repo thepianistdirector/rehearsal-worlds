@@ -2,7 +2,7 @@ name: Review evidence consumer
 
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Review metadata]
     types: [completed]
   issue_comment:
     types: [created, edited, deleted]

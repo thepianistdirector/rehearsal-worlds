@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
@@ -10,10 +11,13 @@ const neon = id("gemini-4-neon");
 const hash = (char: string) => char.repeat(40);
 const proof = (char: string) => char.repeat(64);
 const scope = { repository: "fixture/practice", pr: 7, head: hash("a"), base: hash("b"), authorId: 12 };
-const env = { ...scope, ownerId: 99, validate: true, deployed: true };
+const description = "Built-by: gpt-6.3-astra\nBuilt-by-effort: high\n## Grouped review evidence\nAPPROVE";
+const binding = { target_sha: hash("9"), pr_body_sha256: createHash("sha256").update(description).digest("hex") };
+const env = { ...scope, author, body: binding.pr_body_sha256, target: binding.target_sha, ownerId: 99, validate: true, deployed: true };
 const record = (data: object, index = 1, user = env.ownerId) => ({
-  id: index, user: { id: user, type: "User" },
-  body: "<!-- review-bound v1 -->\n" + JSON.stringify({ ...scope, author, ...data }),
+  id: index, user: { id: user, type: "User", login: "fixture" },
+  created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
+  body: "<!-- review-bound v1 -->\n" + JSON.stringify({ ...scope, ...binding, author, ...data }),
 });
 const plan = { kind: "author", mode: "standard", reviewers: [opus, neon] };
 const approval = (reviewer: typeof author, evidence: string) =>
@@ -58,9 +62,9 @@ it("keeps historical model identity separate from new work", () => {
   }
   const openAIPlan = { ...plan, author: opus, reviewers: [author, neon] };
   const reviewer = (effort: string) => ({ ...author, effort });
-  expect(decide(env, [record(openAIPlan), record({ ...first, author: opus, reviewer: author }, 2),
+  expect(decide({ ...env, author: opus }, [record(openAIPlan), record({ ...first, author: opus, reviewer: author }, 2),
     record({ ...second, author: opus }, 3)]).ok).toBe(true);
-  expect(preflight(env, [record({ ...openAIPlan, reviewers: [reviewer("medium"), neon] })]).ok).toBe(false);
+  expect(preflight({ ...env, author: opus }, [record({ ...openAIPlan, reviewers: [reviewer("medium"), neon] })]).ok).toBe(false);
 });
 
 it("blocks audit startup without a live consumer, receipt path or independent models", () => {
@@ -122,22 +126,23 @@ const adapter = "../scripts/review-github.mjs";
 const { evaluatePull, eventPulls, readyForAudit } = await import(adapter);
 
 function fixture() {
-  const repo = { full_name: scope.repository, owner: { id: env.ownerId }, default_branch: "main" };
+  const repo = { full_name: scope.repository, permissions: { push: true }, owner: { id: env.ownerId, login: "fixture" }, default_branch: "main" };
   const pull = { state: "open", number: scope.pr, user: { id: scope.authorId },
     base: { ref: "main", sha: hash("9"), repo }, head: { sha: scope.head },
-    body: "## Grouped review evidence\nAPPROVE" };
-  const run = { id: 4, head_sha: scope.head, event: "pull_request", conclusion: "success",
+    body: description, locked: false };
+  const run = { id: 4, path: ".github/workflows/ci.yml", repository: repo, status: "completed", head_sha: scope.head, event: "pull_request", conclusion: "success",
     pull_requests: [{ number: scope.pr, head: { sha: scope.head }, base: { sha: pull.base.sha } }] };
   const api = new Map<string, unknown>([
-    ["pulls/7", pull],
+    ["pulls/7", pull], ["branches/main", { commit: { sha: pull.base.sha } }],
+    ["pulls?state=open", [pull]], ["user", repo.owner],
     ["compare/" + pull.base.sha + "..." + scope.head, { merge_base_commit: { sha: scope.base } }],
     ["issues/7/comments", valid],
     ["actions/workflows/ci.yml/runs?event=pull_request&head_sha=" + scope.head, { workflow_runs: [run] }],
     ["actions/runs/4/jobs", { jobs: [{ name: "validate", conclusion: "success" }] }],
-    ["commits/" + scope.head + "/statuses", [{ context: "review-bound",
+    ["commits/" + scope.head + "/statuses", [{ context: "review-bound", state: "success",
       creator: { login: "github-actions[bot]" }, target_url: "https://github.com/fixture/practice/actions/runs/55" }]],
-    ["actions/runs/55", { head_sha: pull.base.sha, workflow_id: 6, conclusion: "success", event: "issue_comment" }],
-    ["actions/workflows/review-bound.yml", { id: 6, state: "active" }],
+    ["actions/runs/55", { path: ".github/workflows/review-bound.yml", status: "completed", head_sha: pull.base.sha, workflow_id: 6, conclusion: "success", event: "issue_comment" }],
+    ["actions/workflows/review-bound.yml", { id: 6, state: "active", path: ".github/workflows/review-bound.yml" }],
   ]);
   const get = async (key: string) => {
     if (!api.has(key)) throw new Error("Unexpected route " + key);
@@ -220,4 +225,54 @@ it("only records a result for an unchanged open PR on the trusted branch", async
     ? { ...pull, head: { sha: hash("f") } } : get(key);
   await expect(recordStatus(repo, 7, pull.base.sha, "test-run", changed, write)).rejects.toThrow();
   expect(writes).toHaveLength(2);
+});
+
+it("requires the exact live declaration, unedited plan and target for ordinary reviews", async () => {
+  for (const change of ["body", "target", "edit", "withdrawal", "alias"]) {
+    const { repo, pull, get, api } = fixture();
+    if (change === "body") pull.body += "!";
+    if (change === "target") api.set("branches/main", { commit: { sha: hash("f") } });
+    if (change === "edit") api.set("issues/7/comments", [{ ...valid[0], updated_at: "later" }, ...valid.slice(1)]);
+    if (change === "withdrawal") api.set("issues/7/comments", [...valid, record({ verdict: "CHANGES" }, 4)]);
+    if (change === "alias") api.set("issues/7/comments", [record({ ...plan, reviewers: [opus, id("gemini-4-neon-high")] }),
+      valid[1], record(approval(id("gemini-4-neon-high"), proof("2")), 3)]);
+    expect((await evaluatePull(repo, 7, get)).ok, change).toBe(false);
+  }
+});
+
+it("stops preflight on locked, stale, unavailable or untrusted receipt paths", async () => {
+  for (const reason of ["locked", "writer", "target", "status", "body"]) {
+    const { repo, pull, get, api } = fixture();
+    if (reason === "locked") pull.locked = true;
+    if (reason === "writer") api.set("user", { id: 1 });
+    if (reason === "target") api.set("branches/main", { commit: { sha: hash("1") } });
+    if (reason === "body") pull.body += "changed";
+    if (reason === "status") api.set("commits/" + scope.head + "/statuses", [{ context: "review-bound",
+      state: "failure", description: "Invalid evidence", creator: { login: "github-actions[bot]" },
+      target_url: "https://github.com/fixture/practice/actions/runs/55" }]);
+    expect((await readyForAudit(repo, 7, get)).ok, reason).toBe(false);
+  }
+});
+
+it("accepts only a genuine missing-votes status before spending a review", async () => {
+  const { repo, get, api, pull } = fixture();
+  const { recordStatus } = await import(adapter);
+  api.set("issues/7/comments", [valid[0]]);
+  const post = async (_: string, data: object) => api.set("commits/" + scope.head + "/statuses",
+    [{ ...data, creator: { login: "github-actions[bot]" } }]);
+  const url = "https://github.com/fixture/practice/actions/runs/55";
+  await recordStatus(repo, 7, pull.base.sha, url, get, post);
+  expect((await readyForAudit(repo, 7, get)).ok).toBe(true);
+  api.set("issues/7/comments", [...valid, record({ ...first, verdict: "CHANGES" }, 4)]);
+  // The notification may still be queued while the previous status is visible.
+  expect((await readyForAudit(repo, 7, get)).ok).toBe(false);
+  await recordStatus(repo, 7, pull.base.sha, url, get, post);
+  expect((await readyForAudit(repo, 7, get)).ok).toBe(false);
+});
+
+it("rejects unresolved findings or unverified supplementary evidence", () => {
+  expect(decide(env, [valid[0], record({ ...first, findings: ["F"] }, 2), valid[2]]).ok).toBe(false);
+  const { context, full, rounds } = grouped();
+  const unresolved = record({ ...rounds[0], supplementary: { ...author, verdict: "UNVERIFIED" } }, 10);
+  expect(decide(context, full.map(c => c.id === 10 ? unresolved : c)).ok).toBe(false);
 });
