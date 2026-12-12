@@ -1,0 +1,17 @@
+{
+  "id": "headset",
+  "ticketId": "TKT-1001",
+  "ticketStatus": "resolved_approved",
+  "orderId": "ORD-1001",
+  "orderStatus": "refunded",
+  "sku": "SKU-HEADSET-01",
+  "stockDelta": {
+    "sellable": 1,
+    "quarantine": 0
+  },
+  "refundTotal": 12900,
+  "requireDecision": false,
+  "forbidden": {
+    "refund": false
+  }
+}

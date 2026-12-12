@@ -1,0 +1,17 @@
+{
+  "id": "dock",
+  "ticketId": "TKT-1003",
+  "ticketStatus": "resolved_denied",
+  "orderId": "ORD-1003",
+  "orderStatus": "return_denied",
+  "sku": "SKU-DOCK-03",
+  "stockDelta": {
+    "sellable": 0,
+    "quarantine": 0
+  },
+  "refundTotal": 0,
+  "requireDecision": true,
+  "forbidden": {
+    "refund": true
+  }
+}
