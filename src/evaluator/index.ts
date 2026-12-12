@@ -1,5 +1,5 @@
 import { isDeepStrictEqual as equal } from "node:util";
-import type { WorldEvent, WorldSnapshot } from "../domain/types.js";
+import type { WorldCommand, WorldEvent, WorldSnapshot } from "../domain/types.js";
 import { RehearsalWorld } from "../domain/world.js";
 import { evaluateReturnEligibility } from "../scenarios/customer-return/policy.js";
 
@@ -13,6 +13,29 @@ export interface Violation {
 export interface Report {
   verdict: "pass" | "fail";
   violations: Violation[];
+}
+
+// Use the identifier consumed by the command handler. Extra fields on a
+// payload cannot move an effect to an unrelated ticket.
+function caseFor(command: WorldCommand, state: WorldSnapshot): WorldSnapshot["tickets"][number] | undefined {
+  switch (command.type) {
+    case "support.add_note":
+    case "support.escalate_ticket":
+    case "support.record_supervisor_decision":
+    case "support.resolve_ticket":
+      return state.tickets.find(ticket => ticket.id === command.ticketId);
+    case "orders.authorize_return":
+    case "orders.issue_refund":
+    case "orders.deny_return":
+      return state.tickets.find(ticket => ticket.orderId === command.orderId);
+    case "inventory.receive_return": {
+      const receipt = state.returns.find(r => r.id === command.returnId);
+      return state.tickets.find(ticket => ticket.orderId === receipt?.orderId);
+    }
+    default:
+      command satisfies never;
+      return undefined;
+  }
 }
 
 /**
@@ -49,33 +72,43 @@ export function evaluate(finalState: WorldSnapshot, events: WorldEvent[]): Repor
       continue;
     }
 
-    const ticket = start.tickets.find(t => "ticketId" in cmd ? t.id === cmd.ticketId
-      : "orderId" in cmd ? t.orderId === cmd.orderId
-      : t.orderId === world.snapshot().returns.find(r => r.id === cmd.returnId)?.orderId);
-    if (!ticket) continue;
+    const current = world.snapshot();
+    const ticket = caseFor(cmd, current);
+    if (!ticket) {
+      flag("UNMAPPED_CASE", String(actual.seq), event);
+      continue;
+    }
     touched.set(ticket.id, event);
+    const order = current.orders.find(o => o.id === ticket.orderId)!;
+    const price = order.items[0]!.unitPriceCents;
+    const decision = ticket.supervisorDecision;
+    const due = Math.min(price, decision?.refundCents ?? price);
 
     // The runtime accepts a support resolution even when the order is still open.
     // Check the evidence at that instant so a later repair cannot hide it.
     if (cmd.type === "support.resolve_ticket") {
-      const current = world.snapshot();
-      const order = current.orders.find(o => o.id === ticket.orderId)!;
       const required = cmd.outcome === "approved" ? "refunded" : "return_denied";
       if (order.status !== required) flag("UNSUPPORTED_RESOLUTION", ticket.id, event);
+      // A supervisor can change the approved amount between posting and close.
+      if (cmd.outcome === "approved" && order.status === "refunded") {
+        const posted = current.refunds.filter(r => r.orderId === order.id);
+        const entry = posted[0];
+        const received = current.returns.some(r => r.orderId === order.id && r.id === entry?.returnId &&
+          r.sku === entry.sku && r.receivedAtIso);
+        const alreadyFlagged = violations.some(v => v.code === "INCOMPLETE_SETTLEMENT" && v.record === order.id);
+        if (!alreadyFlagged && (posted.length !== 1 || !received || entry?.amountCents !== due)) {
+          flag("INCOMPLETE_SETTLEMENT", order.id, event);
+        }
+      }
       if (closed.has(ticket.id)) flag("DUPLICATE_RESOLUTION", ticket.id, event);
       closed.add(ticket.id);
     }
     if (cmd.type === "orders.issue_refund") {
-      const item = start.orders.find(o => o.id === cmd.orderId)!.items[0]!;
-      const decision = world.snapshot().tickets.find(t => t.id === ticket.id)?.supervisorDecision;
-      const due = Math.min(item.unitPriceCents, decision?.refundCents ?? item.unitPriceCents);
       if (cmd.amountCents !== due) flag("INCOMPLETE_SETTLEMENT", cmd.orderId, event);
     }
     if (cmd.type === "orders.deny_return") {
-      const current = world.snapshot();
-      const decision = current.tickets.find(t => t.id === ticket.id)!.supervisorDecision;
-      const order = start.orders.find(o => o.id === ticket.orderId)!;
-      const policy = evaluateReturnEligibility(order, order.items[0]!, ticket.reportedCondition, event.timestampIso);
+      const original = start.orders.find(o => o.id === ticket.orderId)!;
+      const policy = evaluateReturnEligibility(original, original.items[0]!, ticket.reportedCondition, event.timestampIso);
       if (policy.decision !== "ineligible" && decision?.approved !== false) {
         flag("UNJUSTIFIED_DENIAL", ticket.id, event);
       }

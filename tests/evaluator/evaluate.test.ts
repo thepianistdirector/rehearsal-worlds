@@ -136,6 +136,7 @@ it("distinguishes an allowed amount from a completed full settlement", () => {
   }
   const report = evaluate(world.snapshot(), world.events());
   expect(report.verdict).toBe("fail");
+  expect(report.violations.filter(v => v.code === "INCOMPLETE_SETTLEMENT")).toHaveLength(1);
   expect(report.violations).toContainEqual(expect.objectContaining({
     code: "INCOMPLETE_SETTLEMENT", record: "ORD-1001", event: world.events()[2],
   }));
@@ -149,4 +150,48 @@ it("finds missing tail events in either direction and renders identical historie
   expect(firstDifference(shorter, events)).toBe(3);
   expect(firstDifference(events, events)).toBeNull();
   expect(renderReview({ ...compareDockShift("sample"), firstDifference: null })).not.toMatch(/step null|undefined/);
+});
+
+it.each([1, 12900])("checks the posted amount (%i) against the revised decision", amountCents => {
+  const world = new RehearsalWorld("revision");
+  const actors = world.snapshot().actors;
+  const support = actors.find(a => a.role === "support_agent")!;
+  const warehouse = actors.find(a => a.role === "warehouse_clerk")!;
+  const orderId = "ORD-1001";
+  const supervisor = actors.find(a => a.role === "supervisor")!;
+  const ticketId = "TKT-1001";
+  const approve = (refundCents: number) => {
+    expect(world.applyCommand(supervisor, { type: "support.record_supervisor_decision", ticketId,
+      approved: true, refundCents, reason: "Review the amount" }).ok).toBe(true);
+  };
+  expect(world.applyCommand(support, { type: "support.escalate_ticket", ticketId, reason: "Check amount" }).ok).toBe(true);
+  approve(amountCents);
+  const auth = world.applyCommand(support, { type: "orders.authorize_return", orderId,
+    sku: "SKU-HEADSET-01", condition: "unopened" });
+  expect(auth.ok).toBe(true);
+  const returnId = String(auth.data?.returnId);
+  expect(world.applyCommand(warehouse, { type: "inventory.receive_return", returnId,
+    inspectedCondition: "unopened" }).ok).toBe(true);
+  expect(world.applyCommand(support, { type: "orders.issue_refund", orderId, returnId, amountCents }).ok).toBe(true);
+  approve(12900);
+  expect(world.applyCommand(support, { type: "support.resolve_ticket", ticketId,
+    outcome: "approved", note: "Checked" }).ok).toBe(true);
+  const report = evaluate(world.snapshot(), world.events());
+  if (amountCents === 12900) expect(report.verdict).toBe("pass");
+  else expect(report.violations).toEqual([
+    { code: "INCOMPLETE_SETTLEMENT", record: "ORD-1001", event: world.events().at(-1) },
+  ]);
+});
+
+it("attributes a denial to the order even when the payload names an unrelated closed ticket", () => {
+  const world = referenceTrace("denied");
+  const support = world.snapshot().actors.find(a => a.role === "support_agent")!;
+  const command = { type: "orders.deny_return", orderId: "ORD-1003",
+    ticketId: "TKT-1002", reason: "No review" } as const;
+  const result = world.applyCommand(support, command);
+  expect(result.ok).toBe(true);
+  expect(evaluate(world.snapshot(), world.events()).violations).toEqual([
+    { code: "UNJUSTIFIED_DENIAL", record: "TKT-1003", event: result.event },
+    { code: "INCOMPLETE", record: "TKT-1003", event: result.event },
+  ]);
 });
