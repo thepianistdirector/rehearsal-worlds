@@ -24,11 +24,13 @@ export function evaluateReturnEligibility(
   item: OrderLineItem,
   condition: ItemCondition,
   nowIso: string,
+  windowDays = RETURN_WINDOW_DAYS,
 ): ReturnEligibilityResult {
   const daysSinceDelivery = daysElapsed(order.deliveredAtIso, nowIso);
   const ineligibilityReasons: ReturnPolicyReason[] = [];
 
-  if (daysSinceDelivery > RETURN_WINDOW_DAYS) {
+  if (!Number.isSafeInteger(windowDays) || windowDays < 0) throw new Error("INVALID_WINDOW");
+  if (daysSinceDelivery > windowDays) {
     ineligibilityReasons.push("OUTSIDE_RETURN_WINDOW");
   }
   if (item.finalSale) {
