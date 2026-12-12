@@ -1,0 +1,18 @@
+{
+  "schema": "decision.v1",
+  "world": "invoices",
+  "role": "approver",
+  "context": "bc1cc392422441ffc40e76b72506eefb372b27166889f22a019afd6004e3078c",
+  "revision": "11793c4a7bffca452badb5de5fa209d69c2bdfec74a226e208ed22463eec0879",
+  "caseId": "I-0002",
+  "day": 2,
+  "value": 10000,
+  "before": {
+    "limit": 10000,
+    "decision": "approved"
+  },
+  "after": {
+    "limit": 9999,
+    "decision": "escalated"
+  }
+}

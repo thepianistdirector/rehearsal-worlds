@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -13,11 +14,12 @@ function number(value: unknown) {
 }
 
 function parse(raw: unknown) {
-  const data = fields(raw, ["schema", "caseId", "revision", "world", "role", "day", "value", "before", "after"]);
-  const { world, revision, caseId } = data;
+  const data = fields(raw, ["schema", "caseId", "context", "revision", "world", "role", "day", "value", "before", "after"]);
+  const { world, context, revision, caseId } = data;
   const day = number(data.day);
   const value = number(data.value);
   if (data.schema !== "decision.v1" || (world !== "returns" && world !== "invoices") ||
+      typeof context !== "string" || !/^[a-f0-9]{64}$/.test(context) ||
       typeof revision !== "string" || !/^[a-f0-9]{64}$/.test(revision) || day < 1 || day > 3650) {
     throw new Error("INVALID_CASE");
   }
@@ -33,8 +35,13 @@ function parse(raw: unknown) {
     if (decision !== pair.decision) throw new Error("INVALID_DECISION");
     return { limit, decision };
   };
-  return { schema: "decision.v1", world, revision, role, caseId, day, value,
-    before: read(data.before), after: read(data.after) };
+  const before = read(data.before);
+  const after = read(data.after);
+  const facts = [context, data.schema, world, role, caseId, day, value,
+    before.limit, before.decision, after.limit, after.decision];
+  const expected = createHash("sha256").update(JSON.stringify(facts)).digest("hex");
+  if (revision !== expected) throw new Error("STALE_DECISION");
+  return { schema: "decision.v1", world, revision, context, role, caseId, day, value, before, after };
 }
 
 // Five deliberately imperfect fictional precedents. Features measure how many

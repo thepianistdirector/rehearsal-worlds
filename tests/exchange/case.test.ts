@@ -38,8 +38,7 @@ it("refuses hidden fields, inconsistent selections and malformed role records", 
 });
 
 it("declines to suggest a return action on a matched invoice", () => {
-  const invoice = { ...sample, world: "invoices", role: "approver", caseId: "I-0002", value: 10000,
-    before: { limit: 10000, decision: "approved" }, after: { limit: 9999, decision: "escalated" } };
+  const invoice = JSON.parse(readFileSync("tests/exchange/invoice.json", "utf8"));
   const s = openCase(invoice);
   expect(s.suggest().proposal).toBeNull();
   expect(s.call("divergence.explain", {})).toMatchObject({ unit: "cents" });
@@ -56,4 +55,10 @@ it("keeps a manually corrected portable proposal when export repeats", () => {
   writeFileSync(join(directory, "proposal.json"), JSON.stringify(draft));
   expect(() => exportCase(sample, directory)).toThrow();
   expect(JSON.parse(get("proposal.json"))).toEqual(draft);
+});
+
+it("rejects internally consistent edits that retain the old review revision", () => {
+  expect(() => openCase({ ...sample, value: 31, before: { limit: 30, decision: "refused" } }))
+    .toThrow("STALE_DECISION");
+  expect(() => openCase({ ...sample, after: { ...sample.after, limit: 28 } })).toThrow("STALE_DECISION");
 });

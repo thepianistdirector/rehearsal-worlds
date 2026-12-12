@@ -2,6 +2,8 @@
 
 An operator selects a single public practice case. A local reviewer or tool-calling assistant sees the role's inputs and the two decisions. It can propose a change but cannot apply it. This works with the checked-in fictional example or a `decision.v1` brief produced by the companion recourse runner.
 
+The two fixtures in `tests/exchange` come from the [history runner](https://github.com/thepianistdirector/rehearsal-worlds/pull/32). Use `node dist/recourse/cli.js brief` for example.json and add `--world invoices` for invoice.json. Both use winter, 365 days and practice-1. The exchange recomputes the visible facts digest before giving advice. The operator checks the same revision against the original run. Public hashes cannot conceal a guessable seed. Regenerate earlier packets.
+
 ## Without an account or MCP
 
 Use Node 22+ from the repository root.
