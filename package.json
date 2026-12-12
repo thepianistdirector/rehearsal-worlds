@@ -7,6 +7,7 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "validate:quests": "node scripts/validate-quests.mjs",
+    "golden:update": "tsc -p tests/golden/tsconfig.json && node dist/golden/tests/golden/update.js",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/cli.js",
