@@ -47,7 +47,11 @@ node dist/recourse/cli.js verify --day 2 --confirm reopen < "$dir/branch.json"
 
 For a private reset sample on Linux with Node 22, build from a clean checkout and run
 `node dist/recourse/cli.js measure "$(git rev-parse HEAD)" > "$dir/reset.json"`.
-The command records the supplied commit, host details, runtime, seed and policy hashes. It checks an A/B/A replay and takes 20 monotonic samples per rule for the same 365-day initial request set. Policy is applied after reset. The median averages sorted samples 10 and 11. Replay, assertions and the full customer-return server are outside the timed interval. No timing or machine data enters a practice record.
+The command records the supplied commit, host details, runtime, seed and policy hashes. It checks an A/B/A replay and takes two repeat batches of 20 monotonic samples per world for the same 365-day initial request set. The hashes identify the replay controls. Both batches measure a policy-independent reset. Policy is applied after reset. The median averages sorted samples 10 and 11. Replay, assertions and the full customer-return server are outside the timed interval. No timing or machine data enters a practice record.
+
+The revision binds the case context, role, elapsed days or cents and both limits and decisions in a fixed order. The operator reconstructs those facts before preview or acceptance. Regenerate old briefs and proposals. Public, deterministic hashes can reveal a guessable seed through enumeration. Use only public practice seeds here. A hash provides neither confidentiality nor proof of authorship.
+
+A completed review can be declined. Only an honored remedy contributes to `recoveryDays`.
 
 ## Limits
 

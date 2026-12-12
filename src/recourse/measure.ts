@@ -13,7 +13,7 @@ export function measure(commit: string, now = () => performance.now()) {
     const baseline = play(reference, limit);
     const pair = [baseline, play(reset(config), limit - 1)];
     if (!isDeepStrictEqual(baseline, play(reset(config), limit))) throw new Error("UNSTABLE_REPLAY");
-    return pair.map(policy => {
+    return pair.map((policy, index) => {
       const samplesMs: number[] = [];
       const openings = [];
       for (let i = 0; i < 20; i++) {
@@ -27,9 +27,9 @@ export function measure(commit: string, now = () => performance.now()) {
       if (openings.some(x => !isDeepStrictEqual(x, reference))) throw new Error("UNSTABLE_RESET");
       const sorted = [...samplesMs].sort((a, b) => a - b);
       const medianMs = (sorted[9]! + sorted[10]!) / 2;
-      return { world, limit: policy.limit, policyHash: policy.policyHash, samplesMs, medianMs };
+      return { world, repeat: index + 1, replayPolicyHash: policy.policyHash, samplesMs, medianMs };
     });
   });
   return { commit, cpu: cpus()[0]?.model, os: type() + " " + release(), node: process.version,
-    ...setup, scope: "practice request reset only", tolerance: 1, rows };
+    ...setup, scope: "policy-independent request reset only, two repeat batches per world", tolerance: 1, rows };
 }

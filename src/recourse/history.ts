@@ -101,7 +101,7 @@ export function assess(opening: Opening, limit: number, events: Event[]) {
       } else {
         reviews.push({ caseId, day: due, result: protectedRequest ? "honored" : "declined" });
         counts.resolved++;
-        counts.recoveryDays += due - day;
+        if (protectedRequest) counts.recoveryDays += due - day;
       }
     }
   }
@@ -133,32 +133,33 @@ export function compare(config: Setup, baseline = config.world === "returns" ? 3
   return { before, after, first };
 }
 
-function revision(config: Setup, day: number, before: string, after: string) {
-  return hash([config.version, config.world, config.days, config.seed, day, before, after]);
+// A public drift check, never a signature. Keep the context specific to one day.
+function decision(world: World, pair: ReturnType<typeof compare>, day: number) {
+  const old = pair.before.events[day - 1];
+  const current = pair.after.events[day - 1];
+  if (!Number.isInteger(day) || !old || !current) throw new Error("INVALID_DAY");
+  const { caseId, value } = current;
+  const schema = "decision.v1";
+  const role = world === "returns" ? "support" : "approver";
+  const before = { limit: pair.before.limit, decision: old.decision };
+  const after = { limit: pair.after.limit, decision: current.decision };
+  const context = hash([pair.before.runId, day, pair.before.policyHash, pair.after.policyHash]);
+  const revision = hash([context, schema, world, role, caseId, day, value,
+    before.limit, before.decision, after.limit, after.decision]);
+  return { schema, world, role, context, revision, caseId, day, value, before, after };
 }
 
 export function ledger(config: Setup) {
   const pair = compare(config);
-  const revisions = pair.after.events.map(e => revision(config, e.day, pair.before.policyHash, pair.after.policyHash));
+  const revisions = pair.after.events.map(e => decision(config.world, pair, e.day).revision);
   return { schema: "ledger.v1", world: config.world, ...pair, revisions };
 }
 
-// Never spread a private run or an operator-supplied configuration onto a role surface.
 export function brief(config: Setup, day?: number) {
-  const { before, after, first } = compare(config);
-  const selected = day ?? first;
+  const pair = compare(config);
+  const selected = day ?? pair.first;
   if (selected === null) throw new Error("NO_DIVERGENCE");
-  const old = before.events[selected - 1];
-  const current = after.events[selected - 1];
-  if (!Number.isInteger(selected) || !old || !current) throw new Error("INVALID_DAY");
-  const { world } = config;
-  return {
-    schema: "decision.v1", world, role: world === "returns" ? "support" : "approver",
-    revision: revision(config, selected, before.policyHash, after.policyHash),
-    caseId: current.caseId, day: selected, value: current.value,
-    before: { limit: before.limit, decision: old.decision },
-    after: { limit: after.limit, decision: current.decision },
-  };
+  return decision(config.world, pair, selected);
 }
 
 export function preview(config: Setup, proposal: unknown, day?: number) {
@@ -174,6 +175,7 @@ export function preview(config: Setup, proposal: unknown, day?: number) {
   const action: Action = p.action;
   return {
     day: view.day, caseId: view.caseId, action, from: view.after.decision,
+    value: view.value, before: view.before, after: view.after,
     promisedDays: reset(config).promises.get(view.caseId),
     to: action === "reopen" ? "reopened" : "refused",
     warning: action === "uphold" ? "CHECK_ORIGINAL_PROMISE" : null,
@@ -184,7 +186,7 @@ export function preview(config: Setup, proposal: unknown, day?: number) {
 export function fork(config: Setup, proposal: unknown, role: string, day?: number) {
   if (role !== "supervisor") throw new Error("FORBIDDEN");
   const change = preview(config, proposal, day);
-  return run(reset(config), 29, change);
+  return run(reset(config), change.after.limit, change);
 }
 
 export function verify(config: Setup, record: unknown, proposal?: unknown, day?: number) {

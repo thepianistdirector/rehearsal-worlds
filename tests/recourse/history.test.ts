@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { compare, fork, brief, preview, reset, play, verify, type Setup } from "../../src/recourse/history.js";
 
@@ -70,7 +71,7 @@ it("keeps a reopened request pending at the cutoff and rejects stale edits", () 
 it("exports a single role projection and handles no divergence and invalid dimensions", () => {
   const visible = brief(setup);
   expect(Object.keys(visible).sort()).toEqual([
-    "after", "before", "caseId", "day", "revision", "role", "schema", "value", "world",
+    "after", "before", "caseId", "context", "day", "revision", "role", "schema", "value", "world",
   ]);
   expect(JSON.stringify(visible)).not.toMatch(/quiet-winter|promise|missed|ledger|seed|answer|private/i);
   expect(visible.after).toEqual({ limit: 29, decision: "refused" });
@@ -88,7 +89,18 @@ it("keeps an ordinary refusal distinct from a broken promise", () => {
   const proposal = { schema: "proposal.v1", caseId: late.caseId, revision: visible.revision, action: "reopen" };
   const edited = fork(setup, proposal, "supervisor", late.day);
   expect(edited.reviews[0]?.result).toBe("declined");
+  expect(edited.ledger.recoveryDays).toBe(0);
   expect(edited.ledger.missed).toBe(history.ledger.missed);
   expect(edited.events.slice(late.day)).toEqual(history.events.slice(late.day));
   expect(verify(setup, { ...history, policyHash: "tampered" })).toBe(false);
+});
+
+it("binds the exact role facts and shows the operator both limits", () => {
+  const d = brief(setup);
+  const edit = { schema: "proposal.v1", caseId: d.caseId, revision: d.revision, action: "reopen" };
+  expect(preview(setup, edit)).toMatchObject({ value: 30, before: d.before, after: d.after });
+  const digest = createHash("sha256").update(JSON.stringify([
+    d.context, d.schema, d.world, d.role, d.caseId, d.day, 31, 30, "refused", 29, "refused",
+  ])).digest("hex");
+  expect(() => preview(setup, { ...edit, revision: digest })).toThrow("STALE_PROPOSAL");
 });
